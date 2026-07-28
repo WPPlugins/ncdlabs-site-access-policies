@@ -1,0 +1,79 @@
+.wpapm-help-trigger {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--wpapm-radius-full);
+  border: 1px solid var(--wpapm-border-strong);
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: var(--wpapm-weight-semibold);
+  color: var(--wpapm-text-tertiary);
+  cursor: help;
+  position: relative;
+  background: var(--wpapm-panel);
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.wpapm-help-trigger:hover,
+.wpapm-help-trigger:focus-visible {
+  color: var(--wpapm-accent);
+  border-color: var(--wpapm-accent);
+}
+
+.wpapm-tooltip,
+.wpapm-help-popover {
+  position: absolute;
+  z-index: var(--wpapm-z-tooltip);
+  width: max-content;
+  max-width: min(320px, calc(100vw - 24px));
+  max-height: min(360px, 50vh);
+  overflow: auto;
+  background: #111827;
+  color: #fff;
+  padding: var(--wpapm-space-12);
+  border-radius: var(--wpapm-radius-md);
+  font-size: var(--wpapm-text-caption);
+  line-height: var(--wpapm-leading-normal);
+  box-shadow: var(--wpapm-shadow-tooltip);
+  text-align: left;
+}
+
+[data-theme="dark"] .wpapm-tooltip,
+[data-theme="dark"] .wpapm-help-popover {
+  background: #f2f4f7;
+  color: #101828;
+}
+
+.wpapm-tooltip h4,
+.wpapm-help-popover h4 {
+  margin: 0 0 var(--wpapm-space-6);
+  font-size: var(--wpapm-text-label);
+}
+
+.wpapm-tooltip p,
+.wpapm-help-popover p {
+  margin: 0 0 var(--wpapm-space-8);
+}
+
+.wpapm-tooltip ul,
+.wpapm-help-popover ul {
+  margin: 0 0 var(--wpapm-space-8);
+  padding-left: 1.1rem;
+}
+
+.wpapm-tooltip a,
+.wpapm-help-popover a {
+  color: #93c5fd;
+}
+
+[data-theme="dark"] .wpapm-tooltip a,
+[data-theme="dark"] .wpapm-help-popover a {
+  color: #175cd3;
+}
+
+/* Deprecated alias — remove after migration */
+.wpapm-help {
+  /* field hint fallback when misused as helper text */
+}

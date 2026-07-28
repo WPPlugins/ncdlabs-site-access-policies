@@ -1,0 +1,12 @@
+<?php
+
+declare(strict_types=1);
+
+namespace WPAccessPolicyManager\Enterprise;
+
+/**
+ * Free stub — SAML client ships in Premium.
+ */
+class SamlClient
+{
+}

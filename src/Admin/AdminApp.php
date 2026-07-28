@@ -1,0 +1,118 @@
+<?php
+
+declare(strict_types=1);
+
+namespace WPAccessPolicyManager\Admin;
+
+use WPAccessPolicyManager\Container;
+use WPAccessPolicyManager\Support\Capabilities;
+use WPAccessPolicyManager\Application\Pepper\PepperMessageCatalog;
+use WPAccessPolicyManager\Application\Pepper\PepperPoseRegistry;
+
+final class AdminApp
+{
+    public function __construct(private readonly Container $container)
+    {
+    }
+
+    public function registerMenu(): void
+    {
+        add_menu_page(
+            __('ncdLabs Site Access Policies', 'ncdlabs-site-access-policies'),
+            __('Access Policies', 'ncdlabs-site-access-policies'),
+            'manage_wpag',
+            'wpapm',
+            [$this, 'render'],
+            'dashicons-shield',
+            58
+        );
+    }
+
+    public function render(): void
+    {
+        if (! Capabilities::currentUserCan('manage_wpag')) {
+            wp_die(esc_html__('You do not have permission to access this page.', 'ncdlabs-site-access-policies'));
+        }
+
+        echo '<div class="wrap wpapm-admin-wrap"><div id="wpapm-admin-root"></div></div>';
+    }
+
+    public function enqueue(string $hook): void
+    {
+        if (! str_contains($hook, 'wpapm') || str_contains($hook, StyleGuide::PAGE_SLUG)) {
+            return;
+        }
+
+        $assetJs = WPAPM_PLUGIN_DIR . 'build/admin.js';
+        $assetCss = WPAPM_PLUGIN_DIR . 'build/admin.css';
+        $verCss = file_exists($assetCss) ? (string) filemtime($assetCss) : WPAPM_VERSION;
+        $verJs = file_exists($assetJs) ? (string) filemtime($assetJs) : WPAPM_VERSION;
+
+        if (file_exists($assetCss)) {
+            wp_enqueue_style('wpapm-admin', WPAPM_PLUGIN_URL . 'build/admin.css', [], $verCss);
+        }
+
+        if (file_exists($assetJs)) {
+            wp_enqueue_script('wpapm-admin', WPAPM_PLUGIN_URL . 'build/admin.js', [], $verJs, true);
+        }
+
+        wp_localize_script('wpapm-admin', 'wpapmAdmin', self::localizedData());
+    }
+
+    /**
+     * Auto-fold the WordPress admin menu on plugin screens so the product right rail is primary.
+     *
+     * @param string $classes
+     */
+    public function bodyClass(string $classes): string
+    {
+        if (! Capabilities::currentUserCan('manage_wpag')) {
+            return $classes;
+        }
+
+        $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+        if ($screen === null) {
+            return $classes;
+        }
+
+        $ids = [
+            'toplevel_page_wpapm',
+            'admin_page_' . StyleGuide::PAGE_SLUG,
+        ];
+        if (in_array($screen->id, $ids, true)) {
+            $classes .= ' folded auto-fold wpapm-admin-screen';
+        }
+
+        return $classes;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function localizedData(): array
+    {
+        $pepperCatalog = new PepperMessageCatalog();
+
+        return [
+            'root' => esc_url_raw(rest_url('wpapm/v1')),
+            'nonce' => wp_create_nonce('wp_rest'),
+            'pluginUrl' => WPAPM_PLUGIN_URL,
+            'version' => WPAPM_VERSION,
+            'wiki' => 'https://git.ncdlabs.com/ncdlabs/ncdlabs-site-access-policies/wiki',
+            'upgradeUrl' => \WPAccessPolicyManager\Support\AddonRegistry::instance()->upgradeUrl('pro'),
+            'features' => \WPAccessPolicyManager\Support\AddonRegistry::instance()->enabledFeatures(),
+            'assets' => [
+                'pepperBase' => WPAPM_PLUGIN_URL . 'resources/images/pepper/',
+            ],
+            'pepper' => [
+                'guidanceEnabled' => (bool) get_option('wpapm_pepper_guidance', true),
+                'messages' => $pepperCatalog->localizedFlat(),
+                'poses' => (new PepperPoseRegistry())->all(),
+            ],
+            'user' => [
+                'id' => get_current_user_id(),
+                'name' => wp_get_current_user()->display_name,
+            ],
+        ];
+    }
+}

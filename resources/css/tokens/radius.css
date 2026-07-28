@@ -1,0 +1,11 @@
+:root {
+  --wpapm-radius-sm: 6px;
+  --wpapm-radius-md: 8px;
+  --wpapm-radius-lg: 12px;
+  --wpapm-radius-xl: 16px;
+  --wpapm-radius-pill: 999px;
+  --wpapm-radius-full: 50%;
+
+  /* Legacy */
+  --wpapm-radius: var(--wpapm-radius-lg);
+}

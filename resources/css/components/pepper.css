@@ -1,0 +1,115 @@
+/* PePper guidance + motion hooks */
+
+.wpapm-pepper-guide__layout {
+  display: flex;
+  gap: var(--wpapm-space-16);
+  align-items: flex-start;
+}
+
+.wpapm-pepper-guide--compact {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.wpapm-pepper-guide__copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.wpapm-pepper-motion {
+  display: inline-flex;
+}
+
+.wpapm-pepper-motion--fade {
+  animation: wpapm-pepper-fade var(--wpapm-duration-deliberate) var(--wpapm-ease-enter);
+}
+
+.wpapm-pepper-motion--slide {
+  animation: wpapm-pepper-slide var(--wpapm-duration-deliberate) var(--wpapm-ease-enter);
+}
+
+.wpapm-pepper-motion--bounce {
+  animation: wpapm-pepper-bounce var(--wpapm-duration-deliberate) var(--wpapm-ease-enter);
+}
+
+.wpapm-pepper-motion--wave {
+  animation: wpapm-pepper-wave var(--wpapm-duration-deliberate) var(--wpapm-ease-standard);
+}
+
+.wpapm-pepper-motion--blink {
+  animation: wpapm-pepper-blink calc(var(--wpapm-duration-deliberate) * 2) var(--wpapm-ease-standard);
+}
+
+.wpapm-pepper-motion--none {
+  animation: none;
+}
+
+@keyframes wpapm-pepper-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes wpapm-pepper-slide {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes wpapm-pepper-bounce {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes wpapm-pepper-wave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(6deg);
+  }
+  60% {
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes wpapm-pepper-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wpapm-pepper-motion {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .wpapm-pepper-guide__layout {
+    flex-direction: column;
+  }
+}

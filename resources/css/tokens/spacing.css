@@ -1,0 +1,16 @@
+:root {
+  --wpapm-space-2: 0.125rem; /* 2 */
+  --wpapm-space-4: 0.25rem; /* 4 */
+  --wpapm-space-6: 0.375rem; /* 6 */
+  --wpapm-space-8: 0.5rem; /* 8 */
+  --wpapm-space-10: 0.625rem; /* 10 */
+  --wpapm-space-12: 0.75rem; /* 12 */
+  --wpapm-space-14: 0.875rem; /* 14 */
+  --wpapm-space-16: 1rem; /* 16 */
+  --wpapm-space-20: 1.25rem; /* 20 */
+  --wpapm-space-24: 1.5rem; /* 24 */
+  --wpapm-space-32: 2rem; /* 32 */
+  --wpapm-space-40: 2.5rem; /* 40 */
+  --wpapm-space-48: 3rem; /* 48 */
+  --wpapm-space-64: 4rem; /* 64 */
+}

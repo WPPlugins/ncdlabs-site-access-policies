@@ -1,0 +1,29 @@
+:root {
+  /* Challenge subset — shared product identity without admin chrome */
+  --wpapm-canvas: #0f1419;
+  --wpapm-panel: #1a222c;
+  --wpapm-text: #e7ecf1;
+  --wpapm-text-secondary: #9aa7b5;
+  --wpapm-border: #2a3542;
+  --wpapm-accent: #3d8bfd;
+  --wpapm-accent-hover: #5a9cff;
+  --wpapm-accent-text: #ffffff;
+  --wpapm-danger: #ff8e8e;
+  --wpapm-focus-ring: #3d8bfd;
+  --wpapm-radius-md: 10px;
+  --wpapm-radius-lg: 16px;
+  --wpapm-font: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+[data-theme="light"] {
+  --wpapm-canvas: #f4f6f8;
+  --wpapm-panel: #ffffff;
+  --wpapm-text: #101828;
+  --wpapm-text-secondary: #667085;
+  --wpapm-border: #e4e7ec;
+  --wpapm-accent: #175cd3;
+  --wpapm-accent-hover: #1849a9;
+  --wpapm-accent-text: #ffffff;
+  --wpapm-danger: #b42318;
+  --wpapm-focus-ring: #175cd3;
+}

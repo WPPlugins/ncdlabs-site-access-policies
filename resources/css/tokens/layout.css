@@ -1,0 +1,31 @@
+:root {
+  --wpapm-nav-collapsed: 56px;
+  --wpapm-nav-expanded: 220px;
+  --wpapm-content-max: 1120px;
+  --wpapm-page-gutter: var(--wpapm-space-32);
+  --wpapm-header-height: 56px;
+  --wpapm-drawer-sm: 360px;
+  --wpapm-drawer-md: 480px;
+  --wpapm-drawer-lg: 640px;
+  --wpapm-dialog-sm: 400px;
+  --wpapm-dialog-md: 520px;
+  --wpapm-dialog-lg: 720px;
+  --wpapm-bp-sm: 640px;
+  --wpapm-bp-md: 960px;
+  --wpapm-bp-lg: 1200px;
+  --wpapm-z-base: 1;
+  --wpapm-z-sticky: 20;
+  --wpapm-z-dropdown: 40;
+  --wpapm-z-overlay: 60;
+  --wpapm-z-drawer: 80;
+  --wpapm-z-dialog: 100;
+  --wpapm-z-toast: 120;
+  --wpapm-z-coachmark: 130;
+  --wpapm-z-tooltip: 140;
+}
+
+@media (max-width: 960px) {
+  :root {
+    --wpapm-page-gutter: var(--wpapm-space-16);
+  }
+}

@@ -1,0 +1,171 @@
+.wpapm-card,
+.wpapm-panel {
+  background: var(--wpapm-panel);
+  border: 1px solid var(--wpapm-border);
+  border-radius: var(--wpapm-radius-lg);
+  padding: var(--wpapm-space-16) var(--wpapm-space-20);
+}
+
+.wpapm-card .label,
+.wpapm-metric-card__label {
+  color: var(--wpapm-text-tertiary);
+  font-size: var(--wpapm-text-caption);
+}
+
+.wpapm-card .value,
+.wpapm-metric-card__value {
+  font-size: var(--wpapm-text-metric);
+  font-weight: var(--wpapm-weight-semibold);
+  letter-spacing: var(--wpapm-tracking-tight);
+  margin-top: var(--wpapm-space-6);
+  line-height: var(--wpapm-leading-tight);
+}
+
+.wpapm-card--interactive,
+.wpapm-setup-card {
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  transition:
+    border-color var(--wpapm-duration-fast) var(--wpapm-ease-standard),
+    box-shadow var(--wpapm-duration-fast) var(--wpapm-ease-standard);
+}
+
+.wpapm-card--interactive:hover:not(:disabled),
+.wpapm-setup-card:hover:not(:disabled) {
+  border-color: var(--wpapm-accent);
+  box-shadow: 0 0 0 3px var(--wpapm-accent-subtle);
+}
+
+.wpapm-card--interactive:focus-visible,
+.wpapm-setup-card:focus-visible {
+  outline: 2px solid var(--wpapm-focus-ring);
+  outline-offset: 2px;
+}
+
+.wpapm-card--selected {
+  border-color: var(--wpapm-accent);
+  background: var(--wpapm-accent-subtle);
+}
+
+.wpapm-card--warning {
+  border-color: var(--wpapm-warning-border);
+  background: var(--wpapm-warning-subtle);
+}
+
+.wpapm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--wpapm-space-16);
+  margin-bottom: var(--wpapm-space-20);
+}
+
+.wpapm-upgrade {
+  border: 1px dashed var(--wpapm-border-strong);
+  border-radius: var(--wpapm-radius-lg);
+  padding: var(--wpapm-space-24);
+  background: var(--wpapm-accent-subtle);
+}
+
+/* Policy Simulator layout */
+.wpapm-sim-layout {
+  display: grid;
+  gap: var(--wpapm-space-20);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  margin-bottom: var(--wpapm-space-20);
+}
+
+.wpapm-sim-timeline {
+  margin: var(--wpapm-space-12) 0 0;
+  padding-left: var(--wpapm-space-20);
+  display: flex;
+  flex-direction: column;
+  gap: var(--wpapm-space-8);
+}
+
+.wpapm-sim-timeline li {
+  line-height: var(--wpapm-leading-normal);
+}
+
+@media (max-width: 900px) {
+  .wpapm-sim-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Password vault cards */
+.wpapm-vault-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wpapm-space-16);
+}
+
+.wpapm-vault-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wpapm-space-16);
+  margin-bottom: var(--wpapm-space-16);
+  padding-bottom: var(--wpapm-space-16);
+  border-bottom: 1px solid var(--wpapm-border);
+}
+
+.wpapm-vault-card__identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wpapm-space-10);
+  min-width: 0;
+}
+
+.wpapm-vault-card__title {
+  margin: 0;
+  font-size: var(--wpapm-text-card-title);
+  font-weight: var(--wpapm-weight-semibold);
+  line-height: var(--wpapm-leading-tight);
+  color: var(--wpapm-text);
+}
+
+.wpapm-vault-card__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--wpapm-space-20);
+  align-items: start;
+}
+
+.wpapm-vault-card__section {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--wpapm-space-10);
+  min-width: 0;
+}
+
+.wpapm-vault-card__label {
+  margin: 0;
+  font-size: var(--wpapm-text-label);
+  font-weight: var(--wpapm-weight-medium);
+  color: var(--wpapm-text);
+}
+
+.wpapm-vault-card__section .wpapm-field {
+  margin-bottom: 0;
+}
+
+.wpapm-vault-card__section .wpapm-password-input,
+.wpapm-vault-card__section input[type="date"] {
+  width: 100%;
+  max-width: 100%;
+}
+
+.wpapm-vault-card__section > .wpapm-btn {
+  align-self: flex-start;
+}
+
+@media (max-width: 960px) {
+  .wpapm-vault-card__grid {
+    grid-template-columns: 1fr;
+  }
+}

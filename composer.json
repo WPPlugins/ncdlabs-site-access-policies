@@ -1,0 +1,61 @@
+{
+    "name": "ncdlabs/ncdlabs-site-access-policies",
+    "description": "Modern Identity and Access Management for WordPress",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "authors": [
+        {
+            "name": "Lou Grossi",
+            "homepage": "https://ncdlabs.com"
+        }
+    ],
+    "require": {
+        "php": ">=8.3",
+        "web-auth/webauthn-lib": "^5.0"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.2",
+        "phpunit/phpunit": "^11.0",
+        "szepeviktor/phpstan-wordpress": "^2.0",
+        "wp-coding-standards/wpcs": "^3.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "WPAccessPolicyManager\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "WPAccessPolicyManager\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "test:js": "npm run test",
+        "test:integration": "bash ./scripts/run-integration-smoke",
+        "test:packaging": "bash ./scripts/assert-org-packaging",
+        "test:github-public": "bash ./scripts/assert-github-public",
+        "test:e2e": "npm run test:e2e",
+        "test:all": [
+            "@test",
+            "@test:js"
+        ],
+        "phpstan": "phpstan analyse -c phpstan.neon.dist --memory-limit=1G",
+        "phpcs": "phpcs",
+        "phpcbf": "phpcbf",
+        "analyse": [
+            "@phpstan",
+            "@phpcs"
+        ]
+    },
+    "config": {
+        "sort-packages": true,
+        "platform": {
+            "php": "8.3.0"
+        },
+        "allow-plugins": {
+            "php-http/discovery": true,
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    }
+}

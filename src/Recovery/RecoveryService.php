@@ -1,0 +1,193 @@
+<?php
+
+declare(strict_types=1);
+
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Custom wp_wpapm_* tables; identifiers from TableNames only.
+
+namespace WPAccessPolicyManager\Recovery;
+
+use WPAccessPolicyManager\Support\TableNames;
+
+final class RecoveryService
+{
+    public function generateRecoveryCodes(int $count = 8): array
+    {
+        $codes = [];
+        global $wpdb;
+        $table = TableNames::recovery();
+        $now = current_time('mysql', true);
+
+        for ($i = 0; $i < $count; $i++) {
+            $code = strtoupper(wp_generate_password(10, false, false));
+            $codes[] = $code;
+            $wpdb->insert($table, [
+                'uuid' => wp_generate_uuid4(),
+                'recovery_type' => 'recovery_code',
+                'code_hash' => wp_hash_password($code),
+                'status' => 'enabled',
+                'created_at' => $now,
+            ]);
+        }
+
+        return $codes;
+    }
+
+    public function createBreakGlass(): array
+    {
+        $token = bin2hex(random_bytes(24));
+        global $wpdb;
+        $wpdb->insert(TableNames::recovery(), [
+            'uuid' => wp_generate_uuid4(),
+            'recovery_type' => 'break_glass',
+            'token_hash' => hash('sha256', $token),
+            'status' => 'disabled',
+            'metadata' => wp_json_encode(['label' => 'Break-glass recovery']),
+            'created_at' => current_time('mysql', true),
+        ]);
+
+        return [
+            'id' => (int) $wpdb->insert_id,
+            'token' => $token,
+            'status' => 'disabled',
+            'guidance' => __('Store this token offline. Enable it only for emergency recovery.', 'ncdlabs-site-access-policies'),
+        ];
+    }
+
+    public function setBreakGlassStatus(int $id, string $status): bool
+    {
+        if (! in_array($status, ['enabled', 'disabled'], true)) {
+            throw new \InvalidArgumentException('Invalid break-glass status.');
+        }
+
+        global $wpdb;
+        $table = TableNames::recovery();
+        $row = $wpdb->get_row($wpdb->prepare(
+            "SELECT id FROM %i WHERE id = %d AND recovery_type = 'break_glass'",
+            $table,
+            $id
+        ), ARRAY_A);
+
+        if (! $row) {
+            return false;
+        }
+
+        $wpdb->update($table, ['status' => $status], ['id' => $id], ['%s'], ['%d']);
+
+        return true;
+    }
+
+    public function consumeCode(string $code): bool
+    {
+        global $wpdb;
+        $table = TableNames::recovery();
+        $rows = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT * FROM %i WHERE recovery_type = 'recovery_code' AND status = 'enabled'",
+                $table
+            ),
+            ARRAY_A
+        );
+        foreach ($rows ?: [] as $row) {
+            if (wp_check_password($code, (string) $row['code_hash'])) {
+                $wpdb->update($table, [
+                    'status' => 'used',
+                    'used_at' => current_time('mysql', true),
+                ], ['id' => (int) $row['id']]);
+
+                return true;
+            }
+        }
+
+        // Also accept an enabled break-glass token via the same entry point.
+        return $this->consumeBreakGlass($code);
+    }
+
+    public function consumeBreakGlass(string $token): bool
+    {
+        if ($token === '') {
+            return false;
+        }
+
+        global $wpdb;
+        $table = TableNames::recovery();
+        $hash = hash('sha256', $token);
+        $row = $wpdb->get_row($wpdb->prepare(
+            "SELECT * FROM %i WHERE recovery_type = 'break_glass' AND status = 'enabled' AND token_hash = %s",
+            $table,
+            $hash
+        ), ARRAY_A);
+
+        if (! $row) {
+            return false;
+        }
+
+        $wpdb->update($table, [
+            'status' => 'used',
+            'used_at' => current_time('mysql', true),
+        ], ['id' => (int) $row['id']]);
+
+        return true;
+    }
+
+    public function list(): array
+    {
+        global $wpdb;
+        $table = TableNames::recovery();
+        $rows = $wpdb->get_results(
+            $wpdb->prepare(
+                'SELECT id, uuid, recovery_type, status, used_at, created_at, metadata FROM %i ORDER BY id DESC LIMIT 200',
+                $table
+            ),
+            ARRAY_A
+        );
+
+        return array_map(static function (array $row): array {
+            $row['id'] = (int) $row['id'];
+            $meta = json_decode((string) ($row['metadata'] ?? ''), true);
+            $row['metadata'] = is_array($meta) ? $meta : [];
+            unset($row['code_hash'], $row['token_hash']);
+
+            return $row;
+        }, $rows ?: []);
+    }
+
+    public function readiness(): array
+    {
+        global $wpdb;
+        $table = TableNames::recovery();
+        $codes = (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM %i WHERE recovery_type = 'recovery_code' AND status = 'enabled'",
+            $table
+        ));
+        $breakGlass = (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM %i WHERE recovery_type = 'break_glass'",
+            $table
+        ));
+        $breakGlassEnabled = (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM %i WHERE recovery_type = 'break_glass' AND status = 'enabled'",
+            $table
+        ));
+
+        return [
+            'recovery_codes' => $codes,
+            'break_glass_configured' => $breakGlass > 0,
+            'break_glass_enabled' => $breakGlassEnabled > 0,
+            'ready' => $codes > 0 || $breakGlass > 0,
+        ];
+    }
+
+    public function validatePolicySafety(array $policy): array
+    {
+        $errors = [];
+        $methods = $policy['auth_methods'] ?? [];
+        if ($methods === ['passkey'] && ! $this->readiness()['ready']) {
+            $errors[] = 'Passkey-only policies require a recovery path.';
+        }
+
+        if (empty($methods) && ($policy['authz']['mode'] ?? '') === 'default_deny' && empty($policy['is_default'])) {
+            $errors[] = 'Policy has no viable authentication method.';
+        }
+
+        return $errors;
+    }
+}

@@ -1,0 +1,202 @@
+:root {
+  /* Challenge subset — shared product identity without admin chrome */
+  --wpapm-canvas: #0f1419;
+  --wpapm-panel: #1a222c;
+  --wpapm-text: #e7ecf1;
+  --wpapm-text-secondary: #9aa7b5;
+  --wpapm-border: #2a3542;
+  --wpapm-accent: #3d8bfd;
+  --wpapm-accent-hover: #5a9cff;
+  --wpapm-accent-text: #ffffff;
+  --wpapm-danger: #ff8e8e;
+  --wpapm-focus-ring: #3d8bfd;
+  --wpapm-radius-md: 10px;
+  --wpapm-radius-lg: 16px;
+  --wpapm-font: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+[data-theme="light"] {
+  --wpapm-canvas: #f4f6f8;
+  --wpapm-panel: #ffffff;
+  --wpapm-text: #101828;
+  --wpapm-text-secondary: #667085;
+  --wpapm-border: #e4e7ec;
+  --wpapm-accent: #175cd3;
+  --wpapm-accent-hover: #1849a9;
+  --wpapm-accent-text: #ffffff;
+  --wpapm-danger: #b42318;
+  --wpapm-focus-ring: #175cd3;
+}
+
+
+.wpapm-challenge {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  font-family: var(--wpapm-font);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(61, 139, 253, 0.18), transparent),
+    var(--wpapm-canvas);
+  color: var(--wpapm-text);
+}
+
+.wpapm-challenge .card {
+  width: min(420px, 92vw);
+  background: var(--wpapm-panel);
+  border: 1px solid var(--wpapm-border);
+  border-radius: var(--wpapm-radius-lg);
+  padding: 28px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.wpapm-challenge h1 {
+  font-size: 1.25rem;
+  margin: 0 0 8px;
+}
+
+.wpapm-challenge p {
+  color: var(--wpapm-text-secondary);
+  margin: 0 0 20px;
+  line-height: 1.5;
+}
+
+.wpapm-challenge label {
+  display: block;
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+  color: var(--wpapm-text-secondary);
+}
+
+.wpapm-challenge input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--wpapm-radius-md);
+  border: 1px solid var(--wpapm-border);
+  background: color-mix(in srgb, var(--wpapm-canvas) 80%, black);
+  color: var(--wpapm-text);
+  margin-bottom: 14px;
+  font: inherit;
+}
+
+.wpapm-challenge .wpapm-password-input {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin-bottom: 14px;
+}
+
+.wpapm-challenge .wpapm-password-input > input {
+  margin-bottom: 0;
+  padding-right: 2.75rem;
+}
+
+.wpapm-challenge .wpapm-password-input__toggle {
+  appearance: none;
+  position: absolute;
+  right: 0.35rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--wpapm-radius-md);
+  background: transparent;
+  color: var(--wpapm-text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wpapm-challenge .wpapm-password-input__toggle:hover {
+  color: var(--wpapm-text);
+  background: color-mix(in srgb, var(--wpapm-canvas) 70%, white);
+}
+
+.wpapm-challenge .wpapm-password-input__toggle:focus-visible {
+  outline: 2px solid var(--wpapm-focus-ring);
+  outline-offset: 2px;
+}
+
+.wpapm-challenge input:focus-visible {
+  outline: 2px solid var(--wpapm-focus-ring);
+  outline-offset: 2px;
+}
+
+.wpapm-challenge button {
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: var(--wpapm-radius-md);
+  background: var(--wpapm-accent);
+  color: var(--wpapm-accent-text);
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 8px;
+  font: inherit;
+}
+
+.wpapm-challenge button:hover {
+  background: var(--wpapm-accent-hover);
+}
+
+.wpapm-challenge button.secondary {
+  background: transparent;
+  border: 1px solid var(--wpapm-border);
+  color: var(--wpapm-text);
+}
+
+.wpapm-challenge .alt {
+  margin-top: 14px;
+  text-align: center;
+}
+
+.wpapm-challenge .alt a {
+  color: var(--wpapm-accent);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.wpapm-challenge .err {
+  display: none;
+  color: var(--wpapm-danger);
+  font-size: 0.9rem;
+  margin-bottom: 10px;
+}
+
+.wpapm-challenge .progress {
+  font-size: 0.85rem;
+  color: var(--wpapm-text-secondary);
+  margin-bottom: 12px;
+}
+
+.wpapm-challenge .footer {
+  margin-top: 18px;
+  font-size: 0.75rem;
+  color: var(--wpapm-text-secondary);
+  text-align: center;
+}
+
+.wpapm-challenge details {
+  margin-top: 16px;
+}
+
+.wpapm-challenge summary {
+  cursor: pointer;
+  color: var(--wpapm-text-secondary);
+  font-size: 0.9rem;
+}
+
+.wpapm-challenge .pepper {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.wpapm-challenge .pepper img {
+  width: 72px;
+  height: auto;
+}

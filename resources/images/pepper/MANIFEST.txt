@@ -1,0 +1,20 @@
+PePper character assets (transparent PNG)
+
+Source: pepper-character-sheet.png (1024x682)
+
+Action poses (13):
+  pose-01-wave.png
+  pose-02-thumbs-up.png
+  pose-03-confident.png
+  pose-04-inspect.png
+  pose-05-checklist.png
+  pose-06-working.png
+  pose-07-idea.png
+  pose-08-pointing.png
+  pose-09-problem.png
+  pose-10-fighting.png
+  pose-11-standing-by.png
+  pose-12-on-the-way.png
+  pose-13-wizard.png
+
+Note: Source sheet is low-res (1024x682); slices are sprite-sized.

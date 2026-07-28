@@ -1,0 +1,266 @@
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { api } from '../lib/api';
+import { Alert } from '../components/feedback/Alert';
+import { TableSkeleton } from '../components/feedback/Skeleton';
+import { Button } from '../components/ui/Button';
+import { Badge } from '../components/ui/StatusBadge';
+import { PepperMascot } from '../components/Pepper';
+import { useToast } from '../components/providers/ToastProvider';
+
+type Autofix = {
+  available?: boolean;
+  id?: string;
+  label?: string;
+  description?: string;
+  destructive?: boolean;
+};
+
+type AlertDetail = {
+  id: string;
+  code: string;
+  title: string;
+  summary: string;
+  message: string;
+  severity: string;
+  policy_id?: number | null;
+  explanation: string[];
+  impact: string;
+  steps: string[];
+  autofix?: Autofix | null;
+  edit_path?: string | null;
+  docs_url?: string | null;
+  docs_label?: string | null;
+  resolved?: boolean;
+};
+
+export function AlertDetailPage() {
+  const { id = '' } = useParams();
+  const navigate = useNavigate();
+  const toast = useToast();
+  const [data, setData] = useState<AlertDetail | null>(null);
+  const [error, setError] = useState('');
+  const [resolved, setResolved] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const load = () => {
+    setError('');
+    api<AlertDetail>(`/alerts/${encodeURIComponent(id)}`)
+      .then((alert) => {
+        setData(alert);
+        setResolved(false);
+      })
+      .catch((e: Error) => {
+        if (e.message.toLowerCase().includes('resolved') || e.message.toLowerCase().includes('not found')) {
+          setResolved(true);
+          setData(null);
+          setError('');
+          return;
+        }
+        setError(e.message);
+      });
+  };
+
+  useEffect(load, [id]);
+
+  const goBack = () => navigate('/');
+
+  const openDocs = (url: string) => {
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
+  const applyFix = async () => {
+    if (!data?.autofix?.available) return;
+
+    setBusy(true);
+    try {
+      const result = await api<{ ok: boolean; message: string; alert: AlertDetail | null }>(
+        `/alerts/${encodeURIComponent(id)}/fix`,
+        { method: 'POST', body: '{}' },
+      );
+      if (!result.ok) {
+        throw new Error(result.message || 'Fix failed');
+      }
+      toast.push({ title: 'Fixed', message: result.message, variant: 'success' });
+      if (result.alert) {
+        setData(result.alert);
+      } else {
+        setResolved(true);
+        setData(null);
+      }
+    } catch (e) {
+      toast.push({
+        title: 'Could not apply fix',
+        message: e instanceof Error ? e.message : 'Unexpected error',
+        variant: 'danger',
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (error) {
+    return (
+      <article className="wpapm-alert-coach">
+        <div className="wpapm-alert-coach__stage">
+          <PepperMascot pose="concerned" size="large" alt="PePper looking concerned" />
+          <div className="wpapm-alert-coach__intro">
+            <h1 className="wpapm-alert-coach__title">Could not load this alert</h1>
+            <p className="wpapm-alert-coach__lead">{error}</p>
+          </div>
+        </div>
+        <footer className="wpapm-alert-coach__footer">
+          <div className="wpapm-actions wpapm-actions--spread">
+            <Button variant="secondary" onClick={goBack}>
+              Cancel
+            </Button>
+            <Button onClick={load}>Try again</Button>
+          </div>
+        </footer>
+      </article>
+    );
+  }
+
+  if (resolved) {
+    return (
+      <article className="wpapm-alert-coach wpapm-alert-coach--resolved">
+        <div className="wpapm-alert-coach__stage">
+          <PepperMascot pose="success" size="large" alt="PePper giving a thumbs up" />
+          <div className="wpapm-alert-coach__intro">
+            <p className="wpapm-alert-coach__eyebrow">All clear</p>
+            <h1 className="wpapm-alert-coach__title">This alert is resolved</h1>
+            <p className="wpapm-alert-coach__lead">
+              This configuration issue was fixed or no longer applies.
+            </p>
+          </div>
+        </div>
+        <footer className="wpapm-alert-coach__footer">
+          <div className="wpapm-actions wpapm-actions--spread">
+            <Button variant="secondary" onClick={() => navigate('/diagnostics')}>
+              Diagnostics
+            </Button>
+            <Button onClick={goBack}>Back to Dashboard</Button>
+          </div>
+        </footer>
+      </article>
+    );
+  }
+
+  if (!data) {
+    return (
+      <article className="wpapm-alert-coach">
+        <TableSkeleton rows={4} />
+      </article>
+    );
+  }
+
+  const autofix = data.autofix?.available ? data.autofix : null;
+  const docsUrl = data.docs_url?.trim() || '';
+  const guideOnly = !autofix && Boolean(docsUrl);
+  const canEdit = !autofix && !guideOnly && Boolean(data.edit_path);
+  const fixVariant = autofix?.destructive ? 'danger' : 'primary';
+
+  return (
+    <article className="wpapm-alert-coach" aria-labelledby="wpapm-alert-coach-title">
+      <div className="wpapm-alert-coach__stage">
+        <div className="wpapm-alert-coach__mascot">
+          <PepperMascot pose="concerned" size="large" alt="PePper explaining a critical alert" />
+        </div>
+        <div className="wpapm-alert-coach__intro">
+          <div className="wpapm-alert-coach__badges">
+            <Badge tone="danger">Critical</Badge>
+            {autofix ? <Badge tone="info">Auto-fix ready</Badge> : null}
+            {guideOnly ? <Badge tone="neutral">Manual setup</Badge> : null}
+            {data.policy_id ? <Badge tone="neutral">Policy #{data.policy_id}</Badge> : null}
+          </div>
+          <p className="wpapm-alert-coach__eyebrow">PePper found a problem</p>
+          <h1 id="wpapm-alert-coach-title" className="wpapm-alert-coach__title">
+            {data.title}
+          </h1>
+          <p className="wpapm-alert-coach__lead">{data.summary}</p>
+        </div>
+      </div>
+
+      <div className="wpapm-alert-coach__body">
+        <section className="wpapm-alert-coach__section">
+          <h2 className="wpapm-alert-coach__section-title">What&apos;s going on</h2>
+          <p className="wpapm-alert-coach__copy">{data.message}</p>
+          {data.explanation.slice(1).map((paragraph, index) => (
+            <p key={`explain-${index}`} className="wpapm-alert-coach__copy">
+              {paragraph}
+            </p>
+          ))}
+        </section>
+
+        <section className="wpapm-alert-coach__section">
+          <h2 className="wpapm-alert-coach__section-title">Why it matters</h2>
+          <p className="wpapm-alert-coach__copy">{data.impact}</p>
+        </section>
+
+        <section className="wpapm-alert-coach__section">
+          <h2 className="wpapm-alert-coach__section-title">
+            {autofix ? 'What Fix does' : 'How to fix it'}
+          </h2>
+          {autofix ? (
+            <p className="wpapm-alert-coach__copy">{autofix.description}</p>
+          ) : (
+            <>
+              {guideOnly ? (
+                <p className="wpapm-alert-coach__copy">
+                  PePper can’t install an SSL certificate on your server. Start with these steps,
+                  then use the Let’s Encrypt guide if you need more detail.
+                </p>
+              ) : (
+                <p className="wpapm-alert-coach__copy">
+                  PePper can’t apply this change for you. Here’s what to do:
+                </p>
+              )}
+              <ol className="wpapm-alert-coach__steps">
+                {data.steps.map((step, index) => (
+                  <li key={`step-${index}`}>{step}</li>
+                ))}
+              </ol>
+              {docsUrl ? (
+                <p className="wpapm-alert-coach__copy">
+                  <button
+                    type="button"
+                    className="wpapm-alert-coach__docs-link"
+                    onClick={() => openDocs(docsUrl)}
+                  >
+                    {data.docs_label || 'Open the full guide'}
+                  </button>
+                </p>
+              ) : null}
+            </>
+          )}
+          {!autofix && !docsUrl && !data.edit_path ? (
+            <Alert variant="info" compact>
+              Check Diagnostics if you want more detail about this environment.
+            </Alert>
+          ) : null}
+        </section>
+      </div>
+
+      <footer className="wpapm-alert-coach__footer">
+        <div className="wpapm-actions wpapm-actions--spread">
+          <Button variant="secondary" onClick={goBack} disabled={busy}>
+            Cancel
+          </Button>
+          {autofix ? (
+            <Button variant={fixVariant} loading={busy} disabled={busy} onClick={() => void applyFix()}>
+              Fix
+            </Button>
+          ) : null}
+          {guideOnly ? (
+            <Button onClick={() => openDocs(docsUrl)}>
+              {data.docs_label || 'Open guide'}
+            </Button>
+          ) : null}
+          {canEdit ? (
+            <Button onClick={() => navigate(data.edit_path!)}>Edit policy</Button>
+          ) : null}
+        </div>
+      </footer>
+    </article>
+  );
+}

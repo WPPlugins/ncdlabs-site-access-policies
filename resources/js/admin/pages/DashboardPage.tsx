@@ -1,0 +1,83 @@
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { api } from '../lib/api';
+import { PageHeader } from '../components/layout/PageHeader';
+import { Alert } from '../components/feedback/Alert';
+import { Button } from '../components/ui/Button';
+import {
+  ActivityTimelineWidget,
+  ChecklistWidget,
+  DashboardSkeleton,
+  HealthCardsWidget,
+  QuickActionsWidget,
+  RecommendationsWidget,
+  SecurityTipWidget,
+  StatusHeroWidget,
+  type DashboardData,
+} from '../components/dashboard';
+
+function isUrgent(maturity: string): boolean {
+  return maturity === 'critical' || maturity === 'needs_attention';
+}
+
+export function DashboardPage() {
+  const navigate = useNavigate();
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    api<DashboardData>('/dashboard')
+      .then(setData)
+      .catch((e: Error) => setError(e.message));
+  }, []);
+
+  const go = (href: string) => {
+    if (href.startsWith('http://') || href.startsWith('https://')) {
+      window.open(href, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    navigate(href.startsWith('/') ? href : `/${href}`);
+  };
+
+  if (error) {
+    return (
+      <Alert variant="danger" title="Could not load dashboard" role="alert">
+        {error}
+      </Alert>
+    );
+  }
+
+  if (!data) {
+    return <DashboardSkeleton />;
+  }
+
+  const urgent = isUrgent(data.maturity);
+
+  return (
+    <>
+      <PageHeader
+        title="Security Dashboard"
+        description="Is the site protected, what needs attention, and what to do next."
+        primaryAction={
+          <Button onClick={() => go(data.primary_action.href)}>{data.primary_action.label}</Button>
+        }
+        status={<span className="wpapm-badge">{data.license.edition}</span>}
+      />
+
+      <div className="wpapm-dashboard">
+        <div className="wpapm-dashboard__top">
+          <RecommendationsWidget recommendations={data.recommendations} elevate={urgent} />
+          <SecurityTipWidget messageKey={data.tip.message_key} upgrade={data.upgrade} />
+        </div>
+
+        <StatusHeroWidget data={data} onAction={go} />
+
+        <QuickActionsWidget actions={data.quick_actions} onAction={go} />
+        <HealthCardsWidget cards={data.health_cards} onAction={go} />
+
+        <ChecklistWidget items={data.checklist} />
+        <ActivityTimelineWidget items={data.activity} onOpenAudit={() => go('/audit')} />
+      </div>
+    </>
+  );
+}

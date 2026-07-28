@@ -1,0 +1,3 @@
+SIL Open Font License 1.1
+IBM Plex fonts from @fontsource (upstream IBM/plex)
+https://github.com/IBM/plex/blob/master/LICENSE.txt

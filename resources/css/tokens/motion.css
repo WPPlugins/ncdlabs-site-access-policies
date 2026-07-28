@@ -1,0 +1,18 @@
+:root {
+  --wpapm-duration-instant: 0ms;
+  --wpapm-duration-fast: 120ms;
+  --wpapm-duration-standard: 200ms;
+  --wpapm-duration-deliberate: 320ms;
+  --wpapm-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --wpapm-ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --wpapm-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --wpapm-duration-instant: 0ms;
+    --wpapm-duration-fast: 0ms;
+    --wpapm-duration-standard: 0ms;
+    --wpapm-duration-deliberate: 0ms;
+  }
+}

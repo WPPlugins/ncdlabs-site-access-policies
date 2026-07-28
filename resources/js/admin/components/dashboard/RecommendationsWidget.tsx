@@ -1,0 +1,84 @@
+import { useNavigate } from 'react-router-dom';
+import { Button } from '../ui/Button';
+import { Badge } from '../ui/StatusBadge';
+import { PepperMascot } from '../Pepper';
+import { pepperMessage } from '../../lib/pepper/messages';
+import type { DashboardRecommendation } from './types';
+
+type Props = {
+  recommendations: DashboardRecommendation[];
+  elevate?: boolean;
+};
+
+export function RecommendationsWidget({ recommendations, elevate }: Props) {
+  const navigate = useNavigate();
+  const empty = pepperMessage('dashboard.recommendations.empty');
+
+  return (
+    <section
+      className={`wpapm-dash-recs${elevate ? ' wpapm-overview-hero' : ''}`}
+      aria-label="Security recommendations"
+      data-widget-id="recommendations"
+    >
+      <div className="wpapm-dash-recs__header">
+        <div>
+          <h2 className="wpapm-section-title">Security recommendations</h2>
+          <p className="wpapm-section-lead">
+            {recommendations.length === 0
+              ? 'Nothing urgent right now.'
+              : recommendations.length === 1
+                ? '1 item needs attention.'
+                : `${Math.min(recommendations.length, 3)} highest-priority items.`}
+          </p>
+        </div>
+        <Button variant="secondary" onClick={() => navigate('/diagnostics')}>
+          Open diagnostics
+        </Button>
+      </div>
+
+      {recommendations.length === 0 ? (
+        <div className="wpapm-panel wpapm-dash-tip">
+          <PepperMascot pose="protected" size="medium" decorative />
+          <div>
+            <p className="wpapm-dash-tip__title">{empty.title}</p>
+            <p className="wpapm-dash-tip__body">{empty.body}</p>
+          </div>
+        </div>
+      ) : (
+        <div className="wpapm-dash-recs__grid" role="list">
+          {recommendations.slice(0, 3).map((rec) => {
+            const href = rec.href ?? (rec.kind === 'critical_alert' ? `/alerts/${encodeURIComponent(rec.id)}` : '/diagnostics');
+            return (
+              <button
+                key={rec.id}
+                type="button"
+                role="listitem"
+                className="wpapm-card wpapm-card--interactive wpapm-alert-card"
+                onClick={() => navigate(href)}
+              >
+                <div className="wpapm-alert-card__meta">
+                  {rec.severity === 'critical' || rec.kind === 'critical_alert' ? (
+                    <Badge tone="danger">Critical</Badge>
+                  ) : rec.severity === 'warning' ? (
+                    <Badge tone="warning">Warning</Badge>
+                  ) : (
+                    <Badge tone="info">Recommendation</Badge>
+                  )}
+                  {rec.autofix_available ? <Badge tone="info">Auto-fix</Badge> : null}
+                  {!rec.autofix_available && rec.docs_url ? <Badge tone="neutral">Guide</Badge> : null}
+                </div>
+                <h3 className="wpapm-alert-card__title">{rec.title}</h3>
+                <p className="wpapm-alert-card__summary">{rec.summary}</p>
+                {rec.why ? <p className="wpapm-dash-rec-card__why">{rec.why}</p> : null}
+                {rec.policy_id ? (
+                  <p className="wpapm-alert-card__meta-line">Policy #{rec.policy_id}</p>
+                ) : null}
+                <span className="wpapm-alert-card__cta">Review &amp; fix</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}

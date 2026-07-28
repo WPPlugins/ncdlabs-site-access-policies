@@ -1,0 +1,155 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { api } from '../lib/api';
+import { PageHeader } from '../components/layout/PageHeader';
+import { Alert } from '../components/feedback/Alert';
+import { TableSkeleton } from '../components/feedback/Skeleton';
+import { Button } from '../components/ui/Button';
+import { StatusBadge } from '../components/ui/StatusBadge';
+
+type Policy = {
+  id: number;
+  name: string;
+  status: string;
+  scope_type: string;
+  scope_value: string;
+  is_default: boolean;
+  sort_order: number;
+};
+
+export function PoliciesPage() {
+  const navigate = useNavigate();
+  const [policies, setPolicies] = useState<Policy[] | null>(null);
+  const [loadError, setLoadError] = useState('');
+  const [analysis, setAnalysis] = useState<{ errors: unknown[]; warnings: unknown[] } | null>(null);
+  const [draggedId, setDraggedId] = useState<number | null>(null);
+
+  const load = () => {
+    setLoadError('');
+    api<Policy[]>('/policies')
+      .then(setPolicies)
+      .catch((e: Error) => {
+        setPolicies([]);
+        setLoadError(e.message || 'Unable to load policies.');
+      });
+    api<{ errors: unknown[]; warnings: unknown[] }>('/analyze')
+      .then(setAnalysis)
+      .catch(() => setAnalysis(null));
+  };
+
+  useEffect(load, []);
+
+  const reorder = async (ids: number[]) => {
+    if (!policies) return;
+    const byId = new Map(policies.map((policy) => [policy.id, policy]));
+    const defaultPolicies = policies.filter((policy) => policy.is_default);
+    setPolicies([
+      ...ids.map((policyId) => byId.get(policyId)).filter((policy): policy is Policy => Boolean(policy)),
+      ...defaultPolicies,
+    ]);
+    await api('/policies/reorder', { method: 'POST', body: JSON.stringify({ ids }) });
+    load();
+  };
+
+  const move = async (id: number, dir: -1 | 1) => {
+    if (!policies) return;
+    const ids = policies.filter((p) => !p.is_default).map((p) => p.id);
+    const idx = ids.indexOf(id);
+    const swap = idx + dir;
+    if (idx < 0 || swap < 0 || swap >= ids.length) return;
+    const next = [...ids];
+    [next[idx], next[swap]] = [next[swap], next[idx]];
+    await reorder(next);
+  };
+
+  const drop = async (targetId: number) => {
+    if (!policies || draggedId === null || draggedId === targetId) return;
+    const ids = policies.filter((policy) => !policy.is_default).map((policy) => policy.id);
+    const from = ids.indexOf(draggedId);
+    const to = ids.indexOf(targetId);
+    if (from < 0 || to < 0) return;
+    ids.splice(from, 1);
+    ids.splice(to, 0, draggedId);
+    setDraggedId(null);
+    await reorder(ids);
+  };
+
+  return (
+    <>
+      <PageHeader
+        title="Policies"
+        description="Policies are checked in order — the first match wins. Each one defines what is protected, how people sign in, who may access, and what happens afterward."
+        help="Policies are evaluated top to bottom. The first matching scope wins. Default Policy stays last."
+        primaryAction={<Button onClick={() => navigate('/policies/new')}>Policy wizard</Button>}
+      />
+
+      {loadError ? (
+        <Alert variant="danger" title="Unable to load policies">
+          {loadError}
+        </Alert>
+      ) : null}
+
+      {analysis && (analysis.errors.length > 0 || analysis.warnings.length > 0) ? (
+        <Alert variant={analysis.errors.length > 0 ? 'danger' : 'warning'} title="Policy analyzer">
+          {analysis.errors.length} errors · {analysis.warnings.length} warnings
+        </Alert>
+      ) : null}
+
+      <div className="wpapm-panel">
+        {!policies ? (
+          <TableSkeleton rows={5} />
+        ) : (
+          <table className="wpapm-table wpapm-table--responsive">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Name</th>
+                <th>Scope</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {policies.map((p) => (
+                <tr
+                  key={p.id}
+                  draggable={!p.is_default}
+                  onDragStart={() => setDraggedId(p.id)}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={() => void drop(p.id)}
+                >
+                  <td data-label="Order">{p.is_default ? '—' : p.sort_order}</td>
+                  <td data-label="Name">
+                    <Link to={`/policies/${p.id}`}>{p.name}</Link>{' '}
+                    {p.is_default ? <span className="wpapm-badge">Default</span> : null}
+                  </td>
+                  <td data-label="Scope">
+                    {p.scope_type}
+                    {p.scope_value ? `: ${p.scope_value}` : ''}
+                  </td>
+                  <td data-label="Status">
+                    <StatusBadge status={p.status} />
+                  </td>
+                  <td data-label="Actions">
+                    {!p.is_default ? (
+                      <div className="wpapm-actions">
+                        <Button variant="secondary" size="compact" onClick={() => void move(p.id, -1)}>
+                          Up
+                        </Button>
+                        <Button variant="secondary" size="compact" onClick={() => void move(p.id, 1)}>
+                          Down
+                        </Button>
+                      </div>
+                    ) : (
+                      <span className="wpapm-field-hint">Fixed last</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </>
+  );
+}

@@ -1,0 +1,238 @@
+/* Monitoring status lights — use with visible text labels; never color alone. */
+
+.wpapm-status-light {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--wpapm-text-disabled);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.wpapm-status-light--ok {
+  background: var(--wpapm-success);
+  color: var(--wpapm-success);
+  box-shadow:
+    0 0 0 3px var(--wpapm-success-subtle),
+    inset 0 0 0 1px color-mix(in srgb, var(--wpapm-success) 28%, transparent);
+}
+
+.wpapm-status-light--warn {
+  background: var(--wpapm-warning);
+  color: var(--wpapm-warning);
+  box-shadow:
+    0 0 0 3px var(--wpapm-warning-subtle),
+    inset 0 0 0 1px color-mix(in srgb, var(--wpapm-warning) 28%, transparent);
+}
+
+.wpapm-status-light--fail {
+  background: var(--wpapm-danger);
+  color: var(--wpapm-danger);
+  box-shadow:
+    0 0 0 3px var(--wpapm-danger-subtle),
+    inset 0 0 0 1px color-mix(in srgb, var(--wpapm-danger) 28%, transparent);
+}
+
+.wpapm-status-light--info {
+  background: var(--wpapm-info);
+  color: var(--wpapm-info);
+  box-shadow:
+    0 0 0 3px var(--wpapm-info-subtle),
+    inset 0 0 0 1px color-mix(in srgb, var(--wpapm-info) 28%, transparent);
+}
+
+.wpapm-status-light--pulse {
+  animation: wpapm-status-pulse var(--wpapm-duration-deliberate) var(--wpapm-ease-standard) infinite alternate;
+}
+
+@keyframes wpapm-status-pulse {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0.72;
+    transform: scale(0.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wpapm-status-light--pulse {
+    animation: none;
+  }
+}
+
+.wpapm-status-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--wpapm-space-12);
+}
+
+.wpapm-status-row__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.wpapm-status-row__label {
+  margin: 0;
+  font-size: var(--wpapm-text-body);
+  font-weight: var(--wpapm-weight-semibold);
+  color: var(--wpapm-text);
+  line-height: var(--wpapm-leading-tight);
+}
+
+.wpapm-status-row__detail {
+  margin: var(--wpapm-space-4) 0 0;
+  color: var(--wpapm-text-secondary);
+  font-size: var(--wpapm-text-caption);
+  line-height: var(--wpapm-leading-normal);
+}
+
+.wpapm-status-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wpapm-space-12);
+  min-height: 100%;
+}
+
+.wpapm-status-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wpapm-space-12);
+}
+
+.wpapm-status-card__title {
+  margin: 0;
+  font-size: var(--wpapm-text-caption);
+  font-weight: var(--wpapm-weight-medium);
+  color: var(--wpapm-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.wpapm-status-card__state {
+  margin: 0;
+  font-size: var(--wpapm-text-body);
+  font-weight: var(--wpapm-weight-semibold);
+  color: var(--wpapm-text);
+  line-height: var(--wpapm-leading-tight);
+}
+
+.wpapm-status-card__detail {
+  margin: 0;
+  color: var(--wpapm-text-secondary);
+  font-size: var(--wpapm-text-caption);
+}
+
+.wpapm-status-card--ok {
+  border-color: var(--wpapm-success-border);
+}
+
+.wpapm-status-card--warn {
+  border-color: var(--wpapm-warning-border);
+  background: color-mix(in srgb, var(--wpapm-warning-subtle) 55%, var(--wpapm-panel));
+}
+
+.wpapm-status-card--fail {
+  border-color: var(--wpapm-danger-border);
+  background: color-mix(in srgb, var(--wpapm-danger-subtle) 55%, var(--wpapm-panel));
+}
+
+.wpapm-monitor-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--wpapm-space-16);
+  margin-bottom: var(--wpapm-space-20);
+}
+
+.wpapm-monitor-summary__counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wpapm-space-8);
+}
+
+.wpapm-monitor-footer {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--wpapm-space-20);
+  margin-top: var(--wpapm-space-24);
+  padding-top: var(--wpapm-space-16);
+  border-top: 1px solid var(--wpapm-border);
+}
+
+.wpapm-monitor-footer__mascot {
+  flex-shrink: 0;
+}
+
+.wpapm-monitor-footer__details {
+  flex: 1;
+  min-width: 0;
+}
+
+.wpapm-monitor-footer__details > summary {
+  cursor: pointer;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wpapm-space-8);
+  font-weight: var(--wpapm-weight-medium);
+  color: var(--wpapm-text);
+  padding: var(--wpapm-space-8) 0;
+}
+
+.wpapm-monitor-footer__details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.wpapm-monitor-footer__details > summary::before {
+  content: '';
+  width: 0.4rem;
+  height: 0.4rem;
+  border-right: 2px solid var(--wpapm-text-secondary);
+  border-bottom: 2px solid var(--wpapm-text-secondary);
+  transform: rotate(-45deg);
+  transition: transform var(--wpapm-duration-fast) var(--wpapm-ease-standard);
+}
+
+.wpapm-monitor-footer__details[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.wpapm-monitor-footer__details[open] .wpapm-code-block {
+  margin-top: var(--wpapm-space-12);
+}
+
+.wpapm-issue-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wpapm-space-12);
+}
+
+.wpapm-issue-list__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--wpapm-space-12);
+  padding: var(--wpapm-space-12) 0;
+  border-bottom: 1px solid var(--wpapm-border);
+}
+
+.wpapm-issue-list__item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.wpapm-issue-list__item:first-child {
+  padding-top: 0;
+}
+
+@media (max-width: 640px) {
+  .wpapm-monitor-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

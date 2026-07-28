@@ -1,0 +1,42 @@
+.wpapm-authz-tree {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wpapm-space-3);
+}
+
+.wpapm-authz-group {
+  border: 1px solid var(--wpapm-border);
+  border-radius: var(--wpapm-radius-md);
+  padding: var(--wpapm-space-3);
+  background: var(--wpapm-panel-raised);
+  display: flex;
+  flex-direction: column;
+  gap: var(--wpapm-space-2);
+}
+
+.wpapm-authz-group__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wpapm-space-2);
+}
+
+.wpapm-authz-node,
+.wpapm-authz-leaf {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: var(--wpapm-space-2);
+  align-items: stretch;
+}
+
+.wpapm-authz-leaf > select,
+.wpapm-authz-leaf > input {
+  min-width: 12rem;
+  max-width: 28rem;
+}
+
+.wpapm-authz-leaf .wpapm-field {
+  margin-bottom: 0;
+  width: 100%;
+}
