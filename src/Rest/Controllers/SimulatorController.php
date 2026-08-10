@@ -29,7 +29,7 @@ final class SimulatorController extends AbstractRestController
             is_array($params['request'] ?? null) ? $params['request'] : $params
         );
         $id = (string) ($params['id'] ?? '');
-        $name = (string) ($params['name'] ?? 'Untitled scenario');
+        $name = (string) ($params['name'] ?? __('Untitled scenario', 'ncdlabs-site-access-policies'));
         $now = gmdate('c');
         if ($id !== '') {
             $existing = $repo->find($id);
@@ -93,7 +93,7 @@ final class SimulatorController extends AbstractRestController
             $req = \WPAccessPolicyManager\Domain\Simulation\SimulationRequest::fromArray(
                 is_array($row['request'] ?? null) ? $row['request'] : $row
             );
-            $name = (string) ($row['name'] ?? 'Imported scenario');
+            $name = (string) ($row['name'] ?? __('Imported scenario', 'ncdlabs-site-access-policies'));
             $repo->create($name, $req);
             ++$imported;
         }

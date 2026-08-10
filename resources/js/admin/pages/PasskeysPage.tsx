@@ -7,6 +7,7 @@ import { EditableRowActions } from '../components/ui/EditableRowActions';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { ConfirmDialog } from '../components/overlays/ConfirmDialog';
 import { NoticeAlert, type Notice } from './shared/notice';
+import { __ } from '../lib/i18n';
 
 export function PasskeysPage() {
   const defaultLabel = window.wpapmAdmin?.user?.name?.trim() || 'Passkey';
@@ -131,16 +132,16 @@ export function PasskeysPage() {
   return (
     <>
       <PageHeader
-        title="Passkeys"
-        description="WebAuthn credentials with cryptographic attestation verification. Passkeys linked to WordPress users default to that user’s name."
+        title={__('Passkeys', 'ncdlabs-site-access-policies')}
+        description={__('WebAuthn credentials with cryptographic attestation verification. Passkeys linked to WordPress users default to that user’s name.', 'ncdlabs-site-access-policies')}
         primaryAction={
-          <Button onClick={() => void enroll()} loading={enrolling}>Enroll passkey</Button>
+          <Button onClick={() => void enroll()} loading={enrolling}>{__('Enroll passkey', 'ncdlabs-site-access-policies')}</Button>
         }
       />
       <NoticeAlert notice={notice} onDismiss={() => setNotice(null)} />
       <div className="wpapm-panel">
         <div className="wpapm-field">
-          <label htmlFor="wpapm-passkey-label">Label</label>
+          <label htmlFor="wpapm-passkey-label">{__('Label', 'ncdlabs-site-access-policies')}</label>
           <input
             id="wpapm-passkey-label"
             type="text"
@@ -149,23 +150,23 @@ export function PasskeysPage() {
             placeholder={defaultLabel}
             autoComplete="off"
           />
-          <p className="wpapm-field-hint">Defaults to your WordPress display name. You can rename any passkey later.</p>
+          <p className="wpapm-field-hint">{__('Defaults to your WordPress display name. You can rename any passkey later.', 'ncdlabs-site-access-policies')}</p>
         </div>
       </div>
       <div className="wpapm-panel">
         <table className="wpapm-table wpapm-table--responsive">
           <thead>
             <tr>
-              <th>Label</th>
-              <th>Associated User</th>
-              <th>Status</th>
+              <th>{__('Label', 'ncdlabs-site-access-policies')}</th>
+              <th>{__('Associated User', 'ncdlabs-site-access-policies')}</th>
+              <th>{__('Status', 'ncdlabs-site-access-policies')}</th>
               <th></th>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={4}>No passkeys enrolled yet.</td>
+                <td colSpan={4}>{__('No passkeys enrolled yet.', 'ncdlabs-site-access-policies')}</td>
               </tr>
             ) : (
               rows.map((r) => {
@@ -176,7 +177,7 @@ export function PasskeysPage() {
                 const dirty = draft.trim() !== currentLabel.trim();
                 return (
                   <tr key={id}>
-                    <td data-label="Label">
+                    <td data-label={__('Label', 'ncdlabs-site-access-policies')}>
                       {editing ? (
                         <input
                           type="text"
@@ -189,11 +190,11 @@ export function PasskeysPage() {
                         currentLabel || '—'
                       )}
                     </td>
-                    <td data-label="Associated User">{associatedUserCell(r)}</td>
-                    <td data-label="Status">
+                    <td data-label={__('Associated User', 'ncdlabs-site-access-policies')}>{associatedUserCell(r)}</td>
+                    <td data-label={__('Status', 'ncdlabs-site-access-policies')}>
                       <StatusBadge status={String(r.status ?? '—')} />
                     </td>
-                    <td data-label="Actions">
+                    <td data-label={__('Actions', 'ncdlabs-site-access-policies')}>
                       <EditableRowActions
                         editing={editing}
                         busy={savingLabelId === id}
@@ -220,7 +221,7 @@ export function PasskeysPage() {
       <ConfirmDialog
         open={revokeTarget !== null}
         title={revokeTarget?.title ?? 'Revoke passkey?'}
-        confirmLabel="Revoke passkey"
+        confirmLabel={__('Revoke passkey', 'ncdlabs-site-access-policies')}
         busy={busy}
         onConfirm={() => void confirmRevoke()}
         onClose={() => setRevokeTarget(null)}

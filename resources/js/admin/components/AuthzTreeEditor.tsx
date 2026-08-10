@@ -5,6 +5,7 @@ import { Button } from './ui/Button';
 import { UserMultiSelect } from './ui/UserMultiSelect';
 import { RoleMultiSelect } from './ui/RoleMultiSelect';
 import { AccessGroupMultiSelect } from './ui/AccessGroupMultiSelect';
+import { __ } from '../lib/i18n';
 
 type Props = {
   value: AuthzNode;
@@ -19,16 +20,16 @@ type LeafOption = {
 };
 
 const LEAF_OPTIONS: LeafOption[] = [
-  { type: 'allow_all', label: 'Anyone who completes authentication' },
-  { type: 'any_logged_in', label: 'Any logged-in user' },
-  { type: 'user_ids', label: 'Selected users' },
-  { type: 'roles', label: 'Roles' },
-  { type: 'capabilities', label: 'Capabilities' },
-  { type: 'password_holder', label: 'Password holder' },
-  { type: 'passkey_holder', label: 'Passkey holder' },
-  { type: 'authorized_user_record', label: 'Authorized user record' },
-  { type: 'email_domain', label: 'Email domain', feature: 'email_domains' },
-  { type: 'access_group_ids', label: 'Access groups', feature: 'access_groups' },
+  { type: 'allow_all', label: __('Anyone who completes authentication', 'ncdlabs-site-access-policies') },
+  { type: 'any_logged_in', label: __('Any logged-in user', 'ncdlabs-site-access-policies') },
+  { type: 'user_ids', label: __('Selected users', 'ncdlabs-site-access-policies') },
+  { type: 'roles', label: __('Roles', 'ncdlabs-site-access-policies') },
+  { type: 'capabilities', label: __('Capabilities', 'ncdlabs-site-access-policies') },
+  { type: 'password_holder', label: __('Password holder', 'ncdlabs-site-access-policies') },
+  { type: 'passkey_holder', label: __('Passkey holder', 'ncdlabs-site-access-policies') },
+  { type: 'authorized_user_record', label: __('Authorized user record', 'ncdlabs-site-access-policies') },
+  { type: 'email_domain', label: __('Email domain', 'ncdlabs-site-access-policies'), feature: 'email_domains' },
+  { type: 'access_group_ids', label: __('Access groups', 'ncdlabs-site-access-policies'), feature: 'access_groups' },
 ];
 
 function leafAvailable(option: LeafOption): boolean {
@@ -91,7 +92,7 @@ function PredEditor({
     <div className="wpapm-authz-leaf">
       <select
         value={node.type}
-        aria-label="Condition type"
+        aria-label={__('Condition type', 'ncdlabs-site-access-policies')}
         onChange={(e) => {
           const nextType = e.target.value as AuthzPredType;
           const next = LEAF_OPTIONS.find((o) => o.type === nextType);
@@ -120,7 +121,7 @@ function PredEditor({
       {node.type === 'user_ids' ? (
         <UserMultiSelect
           id={`${leafId}-users`}
-          label="Users"
+          label={__('Users', 'ncdlabs-site-access-policies')}
           value={parseIds(params.ids)}
           onChange={(ids) => onChange(path, pred('user_ids', { ids }))}
         />
@@ -128,7 +129,7 @@ function PredEditor({
       {node.type === 'access_group_ids' && hasFeature('access_groups') ? (
         <AccessGroupMultiSelect
           id={`${leafId}-groups`}
-          label="Access groups"
+          label={__('Access groups', 'ncdlabs-site-access-policies')}
           value={parseIds(params.ids)}
           onChange={(ids) => onChange(path, pred('access_group_ids', { ids }))}
         />
@@ -136,15 +137,15 @@ function PredEditor({
       {node.type === 'roles' ? (
         <RoleMultiSelect
           id={`${leafId}-roles`}
-          label="Roles"
+          label={__('Roles', 'ncdlabs-site-access-policies')}
           value={parseStrings(params.roles)}
           onChange={(roles) => onChange(path, pred('roles', { roles }))}
         />
       ) : null}
       {node.type === 'capabilities' ? (
         <input
-          aria-label="Capabilities"
-          placeholder="edit_posts, manage_options"
+          aria-label={__('Capabilities', 'ncdlabs-site-access-policies')}
+          placeholder={__('edit_posts, manage_options', 'ncdlabs-site-access-policies')}
           value={parseStrings(params.capabilities).join(', ')}
           onChange={(e) => {
             const capabilities = e.target.value
@@ -157,8 +158,8 @@ function PredEditor({
       ) : null}
       {node.type === 'email_domain' && hasFeature('email_domains') ? (
         <input
-          aria-label="Email domain"
-          placeholder="example.com"
+          aria-label={__('Email domain', 'ncdlabs-site-access-policies')}
+          placeholder={__('example.com', 'ncdlabs-site-access-policies')}
           value={String(params.domain || '')}
           onChange={(e) => onChange(path, pred('email_domain', { domain: e.target.value.trim() }))}
         />
@@ -184,7 +185,7 @@ function NodeEditor({
         <PredEditor node={node} path={path} onChange={onChange} />
         {path.length > 0 ? (
           <Button variant="secondary" type="button" onClick={() => onRemove(path)}>
-            Remove
+            {__('Remove', 'ncdlabs-site-access-policies')}
           </Button>
         ) : null}
       </div>
@@ -197,7 +198,7 @@ function NodeEditor({
         <strong>{node.op.toUpperCase()}</strong>
         {path.length > 0 ? (
           <Button variant="secondary" type="button" onClick={() => onRemove(path)}>
-            Remove group
+            {__('Remove group', 'ncdlabs-site-access-policies')}
           </Button>
         ) : null}
       </div>
@@ -222,7 +223,7 @@ function NodeEditor({
               })
             }
           >
-            Add condition
+            {__('Add condition', 'ncdlabs-site-access-policies')}
           </Button>
         </div>
       ) : null}
@@ -241,17 +242,17 @@ export function AuthzTreeEditor({ value, onChange, advanced }: Props) {
         <>
           <div className="wpapm-actions">
             <Button variant="secondary" type="button" onClick={() => onChange({ op: 'and', children: [value] })}>
-              Wrap AND
+              {__('Wrap AND', 'ncdlabs-site-access-policies')}
             </Button>
             <Button variant="secondary" type="button" onClick={() => onChange({ op: 'or', children: [value] })}>
-              Wrap OR
+              {__('Wrap OR', 'ncdlabs-site-access-policies')}
             </Button>
             <Button
               variant="secondary"
               type="button"
               onClick={() => onChange({ op: 'not', children: [value] })}
             >
-              Wrap NOT
+              {__('Wrap NOT', 'ncdlabs-site-access-policies')}
             </Button>
           </div>
           <NodeEditor node={value} path={[]} onChange={setAt} onRemove={dropAt} />

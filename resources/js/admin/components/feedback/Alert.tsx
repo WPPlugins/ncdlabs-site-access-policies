@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { __ } from '../../lib/i18n';
 
 type Variant = 'info' | 'success' | 'warning' | 'danger' | 'neutral';
 
@@ -46,7 +47,7 @@ export function Alert({
         <button
           type="button"
           className="wpapm-icon-btn"
-          aria-label="Dismiss"
+          aria-label={__('Dismiss', 'ncdlabs-site-access-policies')}
           onClick={onDismiss}
         >
           ×

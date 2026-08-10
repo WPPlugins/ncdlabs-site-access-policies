@@ -1,6 +1,7 @@
 import { Button } from '../ui/Button';
 import { EmptyState } from '../feedback/EmptyState';
 import type { ActivityItem } from './types';
+import { __ } from '../../lib/i18n';
 
 type Props = {
   items: ActivityItem[];
@@ -9,18 +10,18 @@ type Props = {
 
 export function ActivityTimelineWidget({ items, onOpenAudit }: Props) {
   return (
-    <section className="wpapm-panel" aria-label="Activity timeline" data-widget-id="activity">
-      <h2 className="wpapm-section-title">Activity</h2>
-      <p className="wpapm-section-lead">Recent policy, authentication, and admin changes.</p>
+    <section className="wpapm-panel" aria-label={__('Activity timeline', 'ncdlabs-site-access-policies')} data-widget-id="activity">
+      <h2 className="wpapm-section-title">{__('Activity', 'ncdlabs-site-access-policies')}</h2>
+      <p className="wpapm-section-lead">{__('Recent policy, authentication, and admin changes.', 'ncdlabs-site-access-policies')}</p>
 
       {items.length === 0 ? (
         <EmptyState
-          title="No recent activity"
+          title={__('No recent activity', 'ncdlabs-site-access-policies')}
           pose="standingBy"
           compact
           primaryAction={{ label: 'Open audit log', onClick: onOpenAudit }}
         >
-          When policies change or someone authenticates, events appear here in plain language.
+          {__('When policies change or someone authenticates, events appear here in plain language.', 'ncdlabs-site-access-policies')}
         </EmptyState>
       ) : (
         <>
@@ -43,7 +44,7 @@ export function ActivityTimelineWidget({ items, onOpenAudit }: Props) {
           </ol>
           <div className="wpapm-actions wpapm-actions--end">
             <Button variant="secondary" onClick={onOpenAudit}>
-              Open audit log
+              {__('Open audit log', 'ncdlabs-site-access-policies')}
             </Button>
           </div>
         </>

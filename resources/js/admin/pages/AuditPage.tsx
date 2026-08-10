@@ -17,6 +17,7 @@ import { PageHeader } from '../components/layout/PageHeader';
 import { Button } from '../components/ui/Button';
 import { Icons } from '../components/ui/icons';
 import { NoticeAlert, type Notice } from './shared/notice';
+import { __ } from '../lib/i18n';
 
 export function AuditPage() {
   const [rows, setRows] = useState<Array<Record<string, unknown>>>([]);
@@ -139,15 +140,15 @@ export function AuditPage() {
   return (
     <>
       <PageHeader
-        title="Audit Log"
-        description="Search and export security-relevant events for this site."
+        title={__('Audit Log', 'ncdlabs-site-access-policies')}
+        description={__('Search and export security-relevant events for this site.', 'ncdlabs-site-access-policies')}
         secondaryActions={
           <>
             <Button variant="secondary" onClick={() => void exportAudit('json')}>
-              Export JSON
+              {__('Export JSON', 'ncdlabs-site-access-policies')}
             </Button>
             <Button variant="secondary" onClick={() => void exportAudit('csv')}>
-              Export CSV
+              {__('Export CSV', 'ncdlabs-site-access-policies')}
             </Button>
           </>
         }
@@ -163,8 +164,8 @@ export function AuditPage() {
                 className="wpapm-input"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search events, users, results…"
-                aria-label="Search audit events"
+                placeholder={__('Search events, users, results…', 'ncdlabs-site-access-policies')}
+                aria-label={__('Search audit events', 'ncdlabs-site-access-policies')}
               />
             </div>
             <div className="wpapm-filter-menu" ref={filterRef}>
@@ -177,7 +178,7 @@ export function AuditPage() {
                 ]
                   .filter(Boolean)
                   .join(' ')}
-                aria-label="Filter by event type"
+                aria-label={__('Filter by event type', 'ncdlabs-site-access-policies')}
                 aria-expanded={filtersOpen}
                 aria-haspopup="true"
                 onClick={() => {
@@ -188,10 +189,10 @@ export function AuditPage() {
                 <Icons.filter />
               </button>
               {filtersOpen ? (
-                <div className="wpapm-filter-menu__panel" role="group" aria-label="Event type filters">
-                  <p className="wpapm-filter-menu__title">Event types</p>
+                <div className="wpapm-filter-menu__panel" role="group" aria-label={__('Event type filters', 'ncdlabs-site-access-policies')}>
+                  <p className="wpapm-filter-menu__title">{__('Event types', 'ncdlabs-site-access-policies')}</p>
                   {eventTypes.length === 0 ? (
-                    <p className="wpapm-filter-menu__empty">No event types yet.</p>
+                    <p className="wpapm-filter-menu__empty">{__('No event types yet.', 'ncdlabs-site-access-policies')}</p>
                   ) : (
                     <div className="wpapm-checkbox-stack">
                       {eventTypes.map((eventType) => (
@@ -209,7 +210,7 @@ export function AuditPage() {
                   {selectedEvents.length > 0 ? (
                     <div className="wpapm-actions wpapm-actions--end" style={{ marginTop: 12 }}>
                       <Button variant="secondary" size="compact" onClick={() => setSelectedEvents([])}>
-                        Clear
+                        {__('Clear', 'ncdlabs-site-access-policies')}
                       </Button>
                     </div>
                   ) : null}
@@ -226,7 +227,7 @@ export function AuditPage() {
                 ]
                   .filter(Boolean)
                   .join(' ')}
-                aria-label="Select columns"
+                aria-label={__('Select columns', 'ncdlabs-site-access-policies')}
                 aria-expanded={columnsOpen}
                 aria-haspopup="true"
                 onClick={() => {
@@ -240,9 +241,9 @@ export function AuditPage() {
                 <div
                   className="wpapm-filter-menu__panel wpapm-filter-menu__panel--columns"
                   role="group"
-                  aria-label="Column visibility"
+                  aria-label={__('Column visibility', 'ncdlabs-site-access-policies')}
                 >
-                  <p className="wpapm-filter-menu__title">Columns</p>
+                  <p className="wpapm-filter-menu__title">{__('Columns', 'ncdlabs-site-access-policies')}</p>
                   <ul className="wpapm-column-menu__list">
                     {pickerOrder.map((id) => {
                       const checked = visibleColumns.includes(id);
@@ -292,7 +293,7 @@ export function AuditPage() {
                         size="compact"
                         onClick={() => persistColumns([...AUDIT_COLUMN_DEFAULTS])}
                       >
-                        Reset defaults
+                        {__('Reset defaults', 'ncdlabs-site-access-policies')}
                       </Button>
                     </div>
                   ) : null}
@@ -312,7 +313,7 @@ export function AuditPage() {
           <tbody>
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={visibleColumns.length}>No audit events found.</td>
+                <td colSpan={visibleColumns.length}>{__('No audit events found.', 'ncdlabs-site-access-policies')}</td>
               </tr>
             ) : (
               filtered.map((row, index) => (

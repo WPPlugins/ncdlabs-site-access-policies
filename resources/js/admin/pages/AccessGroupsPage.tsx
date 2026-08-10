@@ -8,6 +8,7 @@ import { UserSelect } from '../components/ui/UserMultiSelect';
 import { RoleSelect } from '../components/ui/RoleMultiSelect';
 import { hasFeature } from '../lib/features';
 import { NoticeAlert, type Notice } from './shared/notice';
+import { __ } from '../lib/i18n';
 
 export function AccessGroupsPage() {
   const unlocked = hasFeature('access_groups');
@@ -25,7 +26,7 @@ export function AccessGroupsPage() {
   if (!unlocked) {
     return (
       <>
-        <PageHeader title="Access Groups" description="Reusable authorization collections (Pro)." />
+        <PageHeader title={__('Access Groups', 'ncdlabs-site-access-policies')} description={__('Reusable authorization collections (Pro).', 'ncdlabs-site-access-policies')} />
         <Upgrade edition="Pro" />
       </>
     );
@@ -49,11 +50,11 @@ export function AccessGroupsPage() {
 
   return (
     <>
-      <PageHeader title="Access Groups" description="Reusable authorization collections (Pro)." />
+      <PageHeader title={__('Access Groups', 'ncdlabs-site-access-policies')} description={__('Reusable authorization collections (Pro).', 'ncdlabs-site-access-policies')} />
       <div className="wpapm-panel">
-        <div className="wpapm-field"><label>Name</label><input value={name} onChange={(e) => setName(e.target.value)} /></div>
-        <div className="wpapm-field"><label>Description</label><textarea value={description} onChange={(e) => setDescription(e.target.value)} /></div>
-        <h3 className="wpapm-section-title">Members</h3>
+        <div className="wpapm-field"><label>{__('Name', 'ncdlabs-site-access-policies')}</label><input value={name} onChange={(e) => setName(e.target.value)} /></div>
+        <div className="wpapm-field"><label>{__('Description', 'ncdlabs-site-access-policies')}</label><textarea value={description} onChange={(e) => setDescription(e.target.value)} /></div>
+        <h3 className="wpapm-section-title">{__('Members', 'ncdlabs-site-access-policies')}</h3>
         {members.map((member, index) => (
           <div className="wpapm-actions wpapm-access-group-member" key={index}>
             <select
@@ -67,10 +68,10 @@ export function AccessGroupsPage() {
                 )
               }
             >
-              <option value="user">User</option>
-              <option value="role">Role</option>
-              <option value="capability">Capability</option>
-              <option value="email_domain">Email domain</option>
+              <option value="user">{__('User', 'ncdlabs-site-access-policies')}</option>
+              <option value="role">{__('Role', 'ncdlabs-site-access-policies')}</option>
+              <option value="capability">{__('Capability', 'ncdlabs-site-access-policies')}</option>
+              <option value="email_domain">{__('Email domain', 'ncdlabs-site-access-policies')}</option>
             </select>
             {member.type === 'user' ? (
               <UserSelect
@@ -120,27 +121,27 @@ export function AccessGroupsPage() {
                 size="compact"
                 onClick={() => setMembers((current) => current.filter((_, itemIndex) => itemIndex !== index))}
               >
-                Remove
+                {__('Remove', 'ncdlabs-site-access-policies')}
               </Button>
             ) : null}
           </div>
         ))}
         <div className="wpapm-actions">
-          <Button variant="secondary" onClick={() => setMembers((current) => [...current, { type: 'user', value: '' }])}>Add member</Button>
-          <Button disabled={!name.trim()} onClick={() => void create()}>Create group</Button>
+          <Button variant="secondary" onClick={() => setMembers((current) => [...current, { type: 'user', value: '' }])}>{__('Add member', 'ncdlabs-site-access-policies')}</Button>
+          <Button disabled={!name.trim()} onClick={() => void create()}>{__('Create group', 'ncdlabs-site-access-policies')}</Button>
         </div>
         <NoticeAlert notice={notice} onDismiss={() => setNotice(null)} />
       </div>
       <div className="wpapm-panel">
         <table className="wpapm-table wpapm-table--responsive">
-          <thead><tr><th>Name</th><th>Description</th><th>Status</th><th>Members</th></tr></thead>
+          <thead><tr><th>{__('Name', 'ncdlabs-site-access-policies')}</th><th>{__('Description', 'ncdlabs-site-access-policies')}</th><th>{__('Status', 'ncdlabs-site-access-policies')}</th><th>{__('Members', 'ncdlabs-site-access-policies')}</th></tr></thead>
           <tbody>
-            {rows.length === 0 ? <tr><td colSpan={4}>No access groups yet.</td></tr> : rows.map((row) => (
+            {rows.length === 0 ? <tr><td colSpan={4}>{__('No access groups yet.', 'ncdlabs-site-access-policies')}</td></tr> : rows.map((row) => (
               <tr key={String(row.id)}>
-                <td data-label="Name">{String(row.name)}</td>
-                <td data-label="Description">{String(row.description || '—')}</td>
-                <td data-label="Status"><StatusBadge status={String(row.status ?? '—')} /></td>
-                <td data-label="Members">{Array.isArray(row.members) ? row.members.map((member) => `${String((member as { type: unknown }).type)}: ${String((member as { value: unknown }).value)}`).join(', ') : '—'}</td>
+                <td data-label={__('Name', 'ncdlabs-site-access-policies')}>{String(row.name)}</td>
+                <td data-label={__('Description', 'ncdlabs-site-access-policies')}>{String(row.description || '—')}</td>
+                <td data-label={__('Status', 'ncdlabs-site-access-policies')}><StatusBadge status={String(row.status ?? '—')} /></td>
+                <td data-label={__('Members', 'ncdlabs-site-access-policies')}>{Array.isArray(row.members) ? row.members.map((member) => `${String((member as { type: unknown }).type)}: ${String((member as { value: unknown }).value)}`).join(', ') : '—'}</td>
               </tr>
             ))}
           </tbody>

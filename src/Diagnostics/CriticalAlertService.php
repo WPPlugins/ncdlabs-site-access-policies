@@ -243,7 +243,7 @@ final class CriticalAlertService
                 ],
                 'impact' => __('Protected content may remain open, or the wrong requests may be challenged.', 'ncdlabs-site-access-policies'),
                 'steps' => [
-                    __('Edit the policy Where settings and choose a supported scope (path, hostname, or entire site).', 'ncdlabs-site-access-policies'),
+                    __('Edit the policy Where settings and choose a supported scope (path, domain name, or entire site).', 'ncdlabs-site-access-policies'),
                     __('Disable the policy if you need to stop evaluation immediately.', 'ncdlabs-site-access-policies'),
                 ],
                 'autofix' => [

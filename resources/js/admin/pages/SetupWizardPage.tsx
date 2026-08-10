@@ -8,6 +8,7 @@ import { Button } from '../components/ui/Button';
 import { PasswordInput } from '../components/ui/PasswordInput';
 import { UserMultiSelect } from '../components/ui/UserMultiSelect';
 import { RoleMultiSelect } from '../components/ui/RoleMultiSelect';
+import { __ } from '../lib/i18n';
 
 export type SetupAxisOption = {
   id: string;
@@ -268,16 +269,16 @@ export function SetupWizardPage() {
   return (
     <div className="wpapm-setup">
       <PageHeader
-        title="Setup Assistant"
-        description="Choose how you want to protect this site. Everything can be changed later."
+        title={__('Setup Assistant', 'ncdlabs-site-access-policies')}
+        description={__('Choose how you want to protect this site. Everything can be changed later.', 'ncdlabs-site-access-policies')}
         secondaryActions={
           <Button variant="secondary" disabled={busy} onClick={() => void skip()}>
-            Skip for now
+            {__('Skip for now', 'ncdlabs-site-access-policies')}
           </Button>
         }
       />
 
-      <ol className="wpapm-wizard-steps" aria-label="Setup progress">
+      <ol className="wpapm-wizard-steps" aria-label={__('Setup progress', 'ncdlabs-site-access-policies')}>
         {(['Choose Recipe', 'Configure', 'Confirm'] as const).map((label, idx, all) => {
           const current = phase === 'pick' ? 0 : phase === 'configure' ? 1 : 2;
           const active = idx === current;
@@ -304,7 +305,7 @@ export function SetupWizardPage() {
       </ol>
 
       {error ? (
-        <Alert variant="danger" title="Setup error" role="alert" onDismiss={() => setError('')}>
+        <Alert variant="danger" title={__('Setup error', 'ncdlabs-site-access-policies')} role="alert" onDismiss={() => setError('')}>
           {error}
         </Alert>
       ) : null}
@@ -319,9 +320,9 @@ export function SetupWizardPage() {
           <div className="wpapm-setup-intro">
             <PepperGuide context={{ page: 'setup' }} size="medium" compact />
             <div>
-              <h2 className="wpapm-section-title">How should access work?</h2>
+              <h2 className="wpapm-section-title">{__('How should access work?', 'ncdlabs-site-access-policies')}</h2>
               <p className="wpapm-section-lead">
-                Pick a starting recipe. You can combine scope and access next.
+                {__('Pick a starting recipe. You can combine scope and access next.', 'ncdlabs-site-access-policies')}
               </p>
             </div>
           </div>
@@ -340,7 +341,7 @@ export function SetupWizardPage() {
                 <div className="wpapm-setup-card-top">
                   <strong>{recipe.label}</strong>
                   {recipe.edition !== 'free' ? <span className="wpapm-badge">{recipe.edition}</span> : null}
-                  {lastSetupMode === recipe.id ? <span className="wpapm-badge">Last used</span> : null}
+                  {lastSetupMode === recipe.id ? <span className="wpapm-badge">{__('Last used', 'ncdlabs-site-access-policies')}</span> : null}
                 </div>
                 <p>{recipe.description}</p>
                 {!recipe.available ? (
@@ -348,7 +349,7 @@ export function SetupWizardPage() {
                     Premium ({recipe.upgrade || recipe.edition}) — not in Free
                   </span>
                 ) : (
-                  <span className="wpapm-setup-cta">Select</span>
+                  <span className="wpapm-setup-cta">{__('Select', 'ncdlabs-site-access-policies')}</span>
                 )}
               </button>
             ))}
@@ -364,28 +365,28 @@ export function SetupWizardPage() {
 
           {selected.id === 'idp' ? (
             <p className="wpapm-field-hint">
-              SSO setup uses the Premium companion (Enterprise).
+              {__('SSO setup uses the Premium companion (Enterprise).', 'ncdlabs-site-access-policies')}
             </p>
           ) : null}
 
           {showAxes ? (
             <>
               <div className="wpapm-field">
-                <label htmlFor="wpapm-scope-type">Where should this apply?</label>
+                <label htmlFor="wpapm-scope-type">{__('Where should this apply?', 'ncdlabs-site-access-policies')}</label>
                 <select
                   id="wpapm-scope-type"
                   value={draft.scope_type}
                   onChange={(e) => setField('scope_type', e.target.value)}
                 >
-                  <option value="entire_site">Entire site</option>
-                  <option value="hostname">Hostname</option>
-                  <option value="path">Path</option>
-                  <option value="hostname_path">Hostname + path</option>
+                  <option value="entire_site">{__('Entire site', 'ncdlabs-site-access-policies')}</option>
+                  <option value="hostname">{__('Domain name', 'ncdlabs-site-access-policies')}</option>
+                  <option value="path">{__('Path', 'ncdlabs-site-access-policies')}</option>
+                  <option value="hostname_path">{__('Domain name + path', 'ncdlabs-site-access-policies')}</option>
                 </select>
               </div>
               {draft.scope_type !== 'entire_site' ? (
                 <div className="wpapm-field">
-                  <label htmlFor="wpapm-scope-value">Scope value</label>
+                  <label htmlFor="wpapm-scope-value">{__('Scope value', 'ncdlabs-site-access-policies')}</label>
                   <input
                     id="wpapm-scope-value"
                     value={draft.scope_value}
@@ -396,7 +397,7 @@ export function SetupWizardPage() {
               ) : null}
 
               <div className="wpapm-field">
-                <label htmlFor="wpapm-who">Who can get in?</label>
+                <label htmlFor="wpapm-who">{__('Who can get in?', 'ncdlabs-site-access-policies')}</label>
                 <select
                   id="wpapm-who"
                   value={draft.who === 'none' ? 'none' : draft.who}
@@ -416,19 +417,19 @@ export function SetupWizardPage() {
                   }}
                 >
                   {draft.who === 'none' || selected.id === 'observe' ? (
-                    <option value="none">Observe only (no gate)</option>
+                    <option value="none">{__('Observe only (no gate)', 'ncdlabs-site-access-policies')}</option>
                   ) : null}
                   {(whoOptions.length
                     ? whoOptions
                     : [
-                        { id: 'gate', label: 'Shared password', available: true },
-                        { id: 'staff', label: 'Any logged-in user', available: true },
-                        { id: 'users', label: 'Specific users', available: true },
-                        { id: 'roles', label: 'Specific roles', available: true },
-                        { id: 'custom', label: 'Custom (methods + authorization)', available: true },
-                        { id: 'email_domain', label: 'Email domain', available: false, edition: 'pro' },
-                        { id: 'access_groups', label: 'Access groups', available: false, edition: 'pro' },
-                        { id: 'idp', label: 'Identity provider (SSO)', available: false, edition: 'enterprise' },
+                        { id: 'gate', label: __('Shared password', 'ncdlabs-site-access-policies'), available: true },
+                        { id: 'staff', label: __('Any logged-in user', 'ncdlabs-site-access-policies'), available: true },
+                        { id: 'users', label: __('Specific users', 'ncdlabs-site-access-policies'), available: true },
+                        { id: 'roles', label: __('Specific roles', 'ncdlabs-site-access-policies'), available: true },
+                        { id: 'custom', label: __('Custom (methods + authorization)', 'ncdlabs-site-access-policies'), available: true },
+                        { id: 'email_domain', label: __('Email domain', 'ncdlabs-site-access-policies'), available: false, edition: 'pro' },
+                        { id: 'access_groups', label: __('Access groups', 'ncdlabs-site-access-policies'), available: false, edition: 'pro' },
+                        { id: 'idp', label: __('Identity provider (SSO)', 'ncdlabs-site-access-policies'), available: false, edition: 'enterprise' },
                       ]
                   ).map((opt) => (
                     <option key={opt.id} value={opt.id} disabled={opt.available === false}>
@@ -442,7 +443,7 @@ export function SetupWizardPage() {
               </div>
 
               <div className="wpapm-field">
-                <label htmlFor="wpapm-posture">How hard should it gate?</label>
+                <label htmlFor="wpapm-posture">{__('How hard should it gate?', 'ncdlabs-site-access-policies')}</label>
                 <select
                   id="wpapm-posture"
                   value={draft.posture}
@@ -455,9 +456,9 @@ export function SetupWizardPage() {
                     }));
                   }}
                 >
-                  <option value="enforce">Enforce now</option>
-                  <option value="observe">Observe only</option>
-                  <option value="lockdown">Lockdown unmatched traffic</option>
+                  <option value="enforce">{__('Enforce now', 'ncdlabs-site-access-policies')}</option>
+                  <option value="observe">{__('Observe only', 'ncdlabs-site-access-policies')}</option>
+                  <option value="lockdown">{__('Lockdown unmatched traffic', 'ncdlabs-site-access-policies')}</option>
                 </select>
               </div>
             </>
@@ -466,7 +467,7 @@ export function SetupWizardPage() {
           {draft.who === 'custom' ? (
             <>
               <fieldset className="wpapm-field">
-                <legend>Sign-in methods</legend>
+                <legend>{__('Sign-in methods', 'ncdlabs-site-access-policies')}</legend>
                 <div className="wpapm-checkbox-stack">
                   {['password', 'passkey', 'wordpress_login'].map((m) => (
                     <label key={m} className="wpapm-checkbox">
@@ -477,27 +478,27 @@ export function SetupWizardPage() {
                 </div>
               </fieldset>
               <div className="wpapm-field">
-                <label htmlFor="wpapm-auth-mode">Combination</label>
+                <label htmlFor="wpapm-auth-mode">{__('Combination', 'ncdlabs-site-access-policies')}</label>
                 <select
                   id="wpapm-auth-mode"
                   value={draft.auth_mode}
                   onChange={(e) => setField('auth_mode', e.target.value)}
                 >
-                  <option value="any">Any selected method</option>
-                  <option value="all">All selected methods</option>
-                  <option value="one">One selected method</option>
+                  <option value="any">{__('Any selected method', 'ncdlabs-site-access-policies')}</option>
+                  <option value="all">{__('All selected methods', 'ncdlabs-site-access-policies')}</option>
+                  <option value="one">{__('One selected method', 'ncdlabs-site-access-policies')}</option>
                 </select>
               </div>
               <div className="wpapm-field">
-                <label htmlFor="wpapm-authz-mode">Who may access after sign-in</label>
+                <label htmlFor="wpapm-authz-mode">{__('Who may access after sign-in', 'ncdlabs-site-access-policies')}</label>
                 <select
                   id="wpapm-authz-mode"
                   value={draft.authz_mode}
                   onChange={(e) => setField('authz_mode', e.target.value)}
                 >
-                  <option value="allow_all">Anyone who signs in</option>
-                  <option value="any_logged_in">Any logged-in WordPress user</option>
-                  <option value="default_deny">Only selected roles / users</option>
+                  <option value="allow_all">{__('Anyone who signs in', 'ncdlabs-site-access-policies')}</option>
+                  <option value="any_logged_in">{__('Any logged-in WordPress user', 'ncdlabs-site-access-policies')}</option>
+                  <option value="default_deny">{__('Only selected roles / users', 'ncdlabs-site-access-policies')}</option>
                 </select>
               </div>
             </>
@@ -514,7 +515,7 @@ export function SetupWizardPage() {
                   autoComplete="new-password"
                   value={draft.password}
                   onChange={(e) => setField('password', e.target.value)}
-                  placeholder="At least 8 characters"
+                  placeholder={__('At least 8 characters', 'ncdlabs-site-access-policies')}
                 />
                 <p className="wpapm-field-hint">
                   Saved to the Passwords vault and assigned to this setup policy. Leave blank to assign later
@@ -528,7 +529,7 @@ export function SetupWizardPage() {
                     checked={draft.include_passkey}
                     onChange={(e) => setField('include_passkey', e.target.checked)}
                   />
-                  Also allow passkeys
+                  {__('Also allow passkeys', 'ncdlabs-site-access-policies')}
                 </label>
               </div>
             </>
@@ -537,7 +538,7 @@ export function SetupWizardPage() {
           {draft.who === 'roles' || (draft.who === 'custom' && draft.authz_mode === 'default_deny') ? (
             <RoleMultiSelect
               id="wpapm-roles"
-              label="Roles to authorize"
+              label={__('Roles to authorize', 'ncdlabs-site-access-policies')}
               value={draft.roles}
               onChange={(roles) => setField('roles', roles)}
             />
@@ -546,7 +547,7 @@ export function SetupWizardPage() {
           {draft.who === 'users' || (draft.who === 'custom' && draft.authz_mode === 'default_deny') ? (
             <UserMultiSelect
               id="wpapm-user-ids"
-              label="Users to authorize"
+              label={__('Users to authorize', 'ncdlabs-site-access-policies')}
               value={draft.user_ids}
               onChange={(ids) => setField('user_ids', ids)}
               hint={
@@ -560,23 +561,23 @@ export function SetupWizardPage() {
           {draft.who === 'email_domain' ? (
             <>
               <div className="wpapm-field">
-                <label htmlFor="wpapm-email-domain">Company email domain</label>
+                <label htmlFor="wpapm-email-domain">{__('Company email domain', 'ncdlabs-site-access-policies')}</label>
                 <input
                   id="wpapm-email-domain"
                   value={draft.email_domain}
                   onChange={(e) => setField('email_domain', e.target.value)}
-                  placeholder="example.com"
+                  placeholder={__('example.com', 'ncdlabs-site-access-policies')}
                 />
               </div>
               <div className="wpapm-field">
-                <label htmlFor="wpapm-email-mode">Domain mode</label>
+                <label htmlFor="wpapm-email-mode">{__('Domain mode', 'ncdlabs-site-access-policies')}</label>
                 <select
                   id="wpapm-email-mode"
                   value={draft.email_mode}
                   onChange={(e) => setField('email_mode', e.target.value)}
                 >
-                  <option value="existing_only">Existing WordPress users only</option>
-                  <option value="create">Allow and create WordPress users</option>
+                  <option value="existing_only">{__('Existing WordPress users only', 'ncdlabs-site-access-policies')}</option>
+                  <option value="create">{__('Allow and create WordPress users', 'ncdlabs-site-access-policies')}</option>
                 </select>
               </div>
             </>
@@ -584,7 +585,7 @@ export function SetupWizardPage() {
 
           {draft.who === 'access_groups' ? (
             <div className="wpapm-field">
-              <label htmlFor="wpapm-group-name">Access Group name</label>
+              <label htmlFor="wpapm-group-name">{__('Access Group name', 'ncdlabs-site-access-policies')}</label>
               <input
                 id="wpapm-group-name"
                 value={draft.group_name}
@@ -596,7 +597,7 @@ export function SetupWizardPage() {
           {showSession ? (
             <div className="wpapm-field-row">
               <div className="wpapm-field wpapm-field--narrow">
-                <label htmlFor="wpapm-session">Session duration (seconds)</label>
+                <label htmlFor="wpapm-session">{__('Session duration (seconds)', 'ncdlabs-site-access-policies')}</label>
                 <input
                   id="wpapm-session"
                   type="number"
@@ -607,7 +608,7 @@ export function SetupWizardPage() {
                 />
               </div>
               <div className="wpapm-field wpapm-field--narrow">
-                <label htmlFor="wpapm-idle">Idle timeout (seconds)</label>
+                <label htmlFor="wpapm-idle">{__('Idle timeout (seconds)', 'ncdlabs-site-access-policies')}</label>
                 <input
                   id="wpapm-idle"
                   type="number"
@@ -622,13 +623,13 @@ export function SetupWizardPage() {
 
           <div className="wpapm-actions wpapm-actions--form">
             <Button variant="danger" className="wpapm-actions__destructive" disabled={busy} onClick={resetForm}>
-              Reset form
+              {__('Reset form', 'ncdlabs-site-access-policies')}
             </Button>
             <Button variant="secondary" onClick={() => setPhase('pick')}>
-              Back
+              {__('Back', 'ncdlabs-site-access-policies')}
             </Button>
             <Button loading={busy} onClick={() => void goConfirm()}>
-              Review changes
+              {__('Review changes', 'ncdlabs-site-access-policies')}
             </Button>
           </div>
         </div>
@@ -648,14 +649,14 @@ export function SetupWizardPage() {
           </ul>
           <div className="wpapm-actions wpapm-actions--end">
             <Button variant="secondary" onClick={() => setPhase('configure')}>
-              Back
+              {__('Back', 'ncdlabs-site-access-policies')}
             </Button>
             <Button loading={busy} disabled={!selected.available} onClick={() => void apply()}>
-              Apply setup
+              {__('Apply setup', 'ncdlabs-site-access-policies')}
             </Button>
           </div>
           <p className="wpapm-field-hint">
-            Prefer fine-tuning later? <Link to="/policies">Open Policies</Link> after apply.
+            Prefer fine-tuning later? <Link to="/policies">{__('Open Policies', 'ncdlabs-site-access-policies')}</Link> after apply.
           </p>
         </div>
       )}

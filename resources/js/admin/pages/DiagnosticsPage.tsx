@@ -7,6 +7,7 @@ import { PepperGuide, PepperMascot } from '../components/Pepper';
 import type { PepperPose } from '../components/pepper/poses';
 import { Button } from '../components/ui/Button';
 import { Badge, type BadgeTone } from '../components/ui/StatusBadge';
+import { __ } from '../lib/i18n';
 
 type StatusTone = 'ok' | 'warn' | 'fail' | 'info';
 
@@ -114,7 +115,7 @@ function buildChecks(data: DiagnosticsData): Check[] {
   return [
     {
       id: 'https',
-      title: 'HTTPS',
+      title: __('HTTPS', 'ncdlabs-site-access-policies'),
       state: data.https ? 'Secure' : 'Not SSL',
       detail: data.https
         ? 'Site is served over HTTPS.'
@@ -123,7 +124,7 @@ function buildChecks(data: DiagnosticsData): Check[] {
     },
     {
       id: 'webauthn',
-      title: 'Passkeys',
+      title: __('Passkeys', 'ncdlabs-site-access-policies'),
       state: data.webauthn_available ? 'Available' : 'Unavailable',
       detail: data.webauthn_available
         ? `Ceremony ${data.webauthn_ceremony ?? 'ready'}.`
@@ -132,7 +133,7 @@ function buildChecks(data: DiagnosticsData): Check[] {
     },
     {
       id: 'recovery',
-      title: 'Recovery',
+      title: __('Recovery', 'ncdlabs-site-access-policies'),
       state: recovery.ready ? 'Ready' : 'Missing',
       detail: recovery.ready
         ? `${recovery.recovery_codes ?? 0} recovery code(s); break-glass ${recovery.break_glass_enabled ? 'enabled' : recovery.break_glass_configured ? 'configured' : 'not set'}.`
@@ -141,7 +142,7 @@ function buildChecks(data: DiagnosticsData): Check[] {
     },
     {
       id: 'policies',
-      title: 'Policies',
+      title: __('Policies', 'ncdlabs-site-access-policies'),
       state:
         errors.length > 0
           ? `${errors.length} error${errors.length === 1 ? '' : 's'}`
@@ -158,7 +159,7 @@ function buildChecks(data: DiagnosticsData): Check[] {
     },
     {
       id: 'cache',
-      title: 'Object cache',
+      title: __('Object cache', 'ncdlabs-site-access-policies'),
       state: data.object_cache ? 'External' : 'Default',
       detail: data.object_cache
         ? 'Persistent object cache is active.'
@@ -167,21 +168,21 @@ function buildChecks(data: DiagnosticsData): Check[] {
     },
     {
       id: 'staging',
-      title: 'Staging',
+      title: __('Staging', 'ncdlabs-site-access-policies'),
       state: TONE_LABEL[stagingWorst],
       detail: stagingDetail,
       tone: stagingWorst,
     },
     {
       id: 'runtime',
-      title: 'Runtime',
+      title: __('Runtime', 'ncdlabs-site-access-policies'),
       state: `WP ${data.wordpress_version ?? '—'} · PHP ${data.php_version ?? '—'}`,
       detail: `Plugin ${data.plugin_version ?? '—'} · edition ${data.edition ?? '—'}${data.ldap_extension ? ' · LDAP available' : ''}.`,
       tone: 'info',
     },
     {
       id: 'enterprise',
-      title: 'Enterprise hooks',
+      title: __('Enterprise hooks', 'ncdlabs-site-access-policies'),
       state: data.scim?.enabled ? 'SCIM on' : 'SCIM off',
       detail: data.scim?.enabled
         ? data.scim.token_present
@@ -289,8 +290,8 @@ export function DiagnosticsPage() {
   if (error) {
     return (
       <>
-        <PageHeader title="Diagnostics" description="Site health and policy consistency checks." />
-        <Alert variant="danger" title="Could not load diagnostics" role="alert">
+        <PageHeader title={__('Diagnostics', 'ncdlabs-site-access-policies')} description={__('Site health and policy consistency checks.', 'ncdlabs-site-access-policies')} />
+        <Alert variant="danger" title={__('Could not load diagnostics', 'ncdlabs-site-access-policies')} role="alert">
           {error}
         </Alert>
       </>
@@ -300,7 +301,7 @@ export function DiagnosticsPage() {
   if (!data) {
     return (
       <>
-        <PageHeader title="Diagnostics" description="Site health and policy consistency checks." />
+        <PageHeader title={__('Diagnostics', 'ncdlabs-site-access-policies')} description={__('Site health and policy consistency checks.', 'ncdlabs-site-access-policies')} />
         <TableSkeleton rows={5} />
       </>
     );
@@ -311,8 +312,8 @@ export function DiagnosticsPage() {
   return (
     <>
       <PageHeader
-        title="Diagnostics"
-        description="Live health lights for HTTPS, passkeys, recovery, and policy consistency."
+        title={__('Diagnostics', 'ncdlabs-site-access-policies')}
+        description={__('Live health lights for HTTPS, passkeys, recovery, and policy consistency.', 'ncdlabs-site-access-policies')}
         status={<Badge tone={TONE_BADGE[overall]}>{TONE_LABEL[overall]}</Badge>}
       />
 
@@ -323,7 +324,7 @@ export function DiagnosticsPage() {
             System status: {TONE_LABEL[overall]}
           </h2>
           <p className="wpapm-section-lead" style={{ marginBottom: 0 }}>
-            Monitoring snapshot from this WordPress site.
+            {__('Monitoring snapshot from this WordPress site.', 'ncdlabs-site-access-policies')}
           </p>
           <div className="wpapm-monitor-summary__counts" style={{ marginTop: 12 }}>
             {counts.fail > 0 ? <Badge tone="danger">{counts.fail} critical</Badge> : null}
@@ -334,7 +335,7 @@ export function DiagnosticsPage() {
         </div>
       </div>
 
-      <div className="wpapm-grid" aria-label="Diagnostic checks">
+      <div className="wpapm-grid" aria-label={__('Diagnostic checks', 'ncdlabs-site-access-policies')}>
         {checks.map((check) => (
           <div key={check.id} className={`wpapm-card wpapm-status-card wpapm-status-card--${check.tone}`}>
             <div className="wpapm-status-card__header">
@@ -349,8 +350,8 @@ export function DiagnosticsPage() {
 
       {issues.length > 0 ? (
         <div className="wpapm-panel">
-          <h2 className="wpapm-section-title">Attention items</h2>
-          <p className="wpapm-section-lead">Policy and staging findings that need a closer look.</p>
+          <h2 className="wpapm-section-title">{__('Attention items', 'ncdlabs-site-access-policies')}</h2>
+          <p className="wpapm-section-lead">{__('Policy and staging findings that need a closer look.', 'ncdlabs-site-access-policies')}</p>
           <ul className="wpapm-issue-list">
             {issues.map((issue, index) => (
               <li key={`${issue.meta ?? 'issue'}-${index}`} className="wpapm-issue-list__item">
@@ -365,15 +366,15 @@ export function DiagnosticsPage() {
         </div>
       ) : (
         <div className="wpapm-panel">
-          <h2 className="wpapm-section-title">Attention items</h2>
-          <p className="wpapm-section-lead">No policy errors, warnings, or staging alerts.</p>
+          <h2 className="wpapm-section-title">{__('Attention items', 'ncdlabs-site-access-policies')}</h2>
+          <p className="wpapm-section-lead">{__('No policy errors, warnings, or staging alerts.', 'ncdlabs-site-access-policies')}</p>
         </div>
       )}
 
-      <div className="wpapm-panel" aria-label="Evaluation Trace">
-        <h2 className="wpapm-section-title">Evaluation Trace</h2>
+      <div className="wpapm-panel" aria-label={__('Evaluation Trace', 'ncdlabs-site-access-policies')}>
+        <h2 className="wpapm-section-title">{__('Evaluation Trace', 'ncdlabs-site-access-policies')}</h2>
         <p className="wpapm-section-lead">
-          Temporary live tracing for Support Mode. Disabled by default for performance. Full UI arrives later.
+          {__('Temporary live tracing for Support Mode. Disabled by default for performance. Full UI arrives later.', 'ncdlabs-site-access-policies')}
         </p>
         <div className="wpapm-actions">
           <Button
@@ -415,17 +416,17 @@ export function DiagnosticsPage() {
                         .finally(() => setTraceBusy(false));
                     }}
                   >
-                    Explain
+                    {__('Explain', 'ncdlabs-site-access-policies')}
                   </Button>
                 </div>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="wpapm-field-hint">No recent traces. Run the Policy Simulator or enable live tracing.</p>
+          <p className="wpapm-field-hint">{__('No recent traces. Run the Policy Simulator or enable live tracing.', 'ncdlabs-site-access-policies')}</p>
         )}
         {explanation ? (
-          <Alert variant="info" title="Explain decision">
+          <Alert variant="info" title={__('Explain decision', 'ncdlabs-site-access-policies')}>
             {explanation}
           </Alert>
         ) : null}
@@ -446,7 +447,7 @@ export function DiagnosticsPage() {
           <PepperMascot pose={pepper.pose} size="large" caption={pepper.caption} align="start" />
         </div>
         <details className="wpapm-monitor-footer__details">
-          <summary>Technical details (raw diagnostics)</summary>
+          <summary>{__('Technical details (raw diagnostics)', 'ncdlabs-site-access-policies')}</summary>
           {data.licensing_note ? <p className="wpapm-field-hint">{data.licensing_note}</p> : null}
           <pre className="wpapm-code-block">{JSON.stringify(data, null, 2)}</pre>
         </details>

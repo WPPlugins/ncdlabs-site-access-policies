@@ -5,6 +5,7 @@ import { Upgrade } from '../components/feedback/Upgrade';
 import { Button } from '../components/ui/Button';
 import { hasFeature } from '../lib/features';
 import { NoticeAlert, type Notice } from './shared/notice';
+import { __ } from '../lib/i18n';
 
 export function NotificationsPage() {
   const advancedUnlocked = hasFeature('advanced_notifications');
@@ -36,10 +37,10 @@ export function NotificationsPage() {
 
   return (
     <>
-      <PageHeader title="Notifications" description="Basic admin email is free. Advanced channels are Pro." />
+      <PageHeader title={__('Notifications', 'ncdlabs-site-access-policies')} description={__('Basic admin email is free. Advanced channels are Pro.', 'ncdlabs-site-access-policies')} />
       <div className="wpapm-panel">
-        <div className="wpapm-field"><label>Admin email</label><input type="email" value={settings.admin_email} onChange={(e) => setSettings((current) => ({ ...current, admin_email: e.target.value }))} /></div>
-        <label className="wpapm-checkbox"><input type="checkbox" checked={settings.email_all} onChange={(e) => setSettings((current) => ({ ...current, email_all: e.target.checked }))} />Email all events</label>
+        <div className="wpapm-field"><label>{__('Admin email', 'ncdlabs-site-access-policies')}</label><input type="email" value={settings.admin_email} onChange={(e) => setSettings((current) => ({ ...current, admin_email: e.target.value }))} /></div>
+        <label className="wpapm-checkbox"><input type="checkbox" checked={settings.email_all} onChange={(e) => setSettings((current) => ({ ...current, email_all: e.target.checked }))} />{__('Email all events', 'ncdlabs-site-access-policies')}</label>
         {(['webhook_url', 'slack_webhook', 'teams_webhook', 'discord_webhook'] as const).map((key) => (
           <div className="wpapm-field" key={key}>
             <label>
@@ -55,7 +56,7 @@ export function NotificationsPage() {
           </div>
         ))}
         {!advancedUnlocked ? <Upgrade edition="Pro" /> : null}
-        <Button onClick={() => void save()}>Save</Button>
+        <Button onClick={() => void save()}>{__('Save', 'ncdlabs-site-access-policies')}</Button>
         <NoticeAlert notice={notice} onDismiss={() => setNotice(null)} />
       </div>
     </>

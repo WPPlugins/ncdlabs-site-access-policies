@@ -1,3 +1,4 @@
+import { __ } from '../../lib/i18n';
 import type { ReactNode } from 'react';
 import { useId, useState } from 'react';
 
@@ -7,7 +8,7 @@ type Props = {
 };
 
 /** Instant help tooltip (no intentional delay). Opens on hover and keyboard focus. */
-export function HelpTooltip({ children, label = 'Help' }: Props) {
+export function HelpTooltip({ children, label = __('Help', 'ncdlabs-site-access-policies') }: Props) {
   const id = useId();
   const [open, setOpen] = useState(false);
 

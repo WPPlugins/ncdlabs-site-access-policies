@@ -1,3 +1,4 @@
+import { __, sprintf } from './i18n';
 /** Premium feature keys registered by the companion plugin via AddonRegistry. */
 
 export type PremiumFeature =
@@ -16,19 +17,19 @@ export type PremiumFeature =
   | 'compliance';
 
 const TIER_LABEL: Record<string, string> = {
-  access_groups: 'Pro',
-  email_domains: 'Pro',
-  verified_email: 'Pro',
-  appearance_profiles: 'Pro',
-  advanced_notifications: 'Pro',
-  full_import_export: 'Pro',
-  policy_templates: 'Agency',
-  white_label: 'Agency',
-  cloud_client: 'Agency',
-  identity_providers: 'Enterprise',
-  scim: 'Enterprise',
-  siem: 'Enterprise',
-  compliance: 'Enterprise',
+  access_groups: __('Pro', 'ncdlabs-site-access-policies'),
+  email_domains: __('Pro', 'ncdlabs-site-access-policies'),
+  verified_email: __('Pro', 'ncdlabs-site-access-policies'),
+  appearance_profiles: __('Pro', 'ncdlabs-site-access-policies'),
+  advanced_notifications: __('Pro', 'ncdlabs-site-access-policies'),
+  full_import_export: __('Pro', 'ncdlabs-site-access-policies'),
+  policy_templates: __('Agency', 'ncdlabs-site-access-policies'),
+  white_label: __('Agency', 'ncdlabs-site-access-policies'),
+  cloud_client: __('Agency', 'ncdlabs-site-access-policies'),
+  identity_providers: __('Enterprise', 'ncdlabs-site-access-policies'),
+  scim: __('Enterprise', 'ncdlabs-site-access-policies'),
+  siem: __('Enterprise', 'ncdlabs-site-access-policies'),
+  compliance: __('Enterprise', 'ncdlabs-site-access-policies'),
 };
 
 export function enabledFeatures(): string[] {
@@ -45,12 +46,16 @@ export function hasAnyFeature(...features: Array<PremiumFeature | string>): bool
 }
 
 export function featureTierLabel(feature: PremiumFeature | string): string {
-  return TIER_LABEL[feature] ?? 'Premium';
+  return TIER_LABEL[feature] ?? __('Premium', 'ncdlabs-site-access-policies');
 }
 
 /** Label for Premium-only options (tier name from AddonRegistry SKU). */
 export function companionRequirementLabel(feature: PremiumFeature | string): string {
-  return `Premium (${featureTierLabel(feature)})`;
+  return sprintf(
+    /* translators: %s: Premium edition name (Pro/Agency/Enterprise) */
+    __('Premium (%s)', 'ncdlabs-site-access-policies'),
+    featureTierLabel(feature)
+  );
 }
 
 export function upgradeUrl(tier = ''): string {

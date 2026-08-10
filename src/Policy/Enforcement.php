@@ -214,7 +214,11 @@ final class Enforcement
             $audit->log('policy_matched', [
                 'policy_id' => $decision->match->policyId,
                 'result' => 'observe',
-                'reason' => 'Observe mode — would ' . $would,
+                'reason' => sprintf(
+                    /* translators: %s: value */
+                    __('Observe mode — would %s', 'ncdlabs-site-access-policies'),
+                    $would
+                ),
                 'metadata' => [
                     'decision' => $would,
                     'host' => $decision->diagnostics['host'] ?? null,
@@ -238,7 +242,7 @@ final class Enforcement
             $audit->log('policy_matched', [
                 'policy_id' => $decision->match->policyId,
                 'result' => 'challenge',
-                'reason' => 'Authentication required',
+                'reason' => __('Authentication required', 'ncdlabs-site-access-policies'),
             ]);
 
             if ($renderChallenge && is_array($legacy)) {
@@ -294,12 +298,13 @@ final class Enforcement
 
         $path = (string) (wp_parse_url(RequestVars::server('REQUEST_URI', '/'), PHP_URL_PATH) ?: '/');
 
-        if (str_contains($path, 'wp-login.php')) {
+        // Exact login script only — substring matches let content paths evade policies.
+        if (\WPAccessPolicyManager\Support\WordpressCorePath::isWpLoginPath($path)) {
             return true;
         }
 
-        // Lockout prevention: administrators retain wp-admin access.
-        if (str_contains($path, 'wp-admin') && is_user_logged_in()
+        // Lockout prevention: administrators retain wp-admin access (path under admin_url only).
+        if (\WPAccessPolicyManager\Support\WordpressCorePath::isWpAdminPath($path) && is_user_logged_in()
             && (current_user_can('manage_options') || current_user_can('manage_wpag'))) {
             return true;
         }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
+import { __, sprintf } from '../lib/i18n';
 import { CommandPalette, type CommandItem } from './overlays/CommandPalette';
 import { WelcomeFlow } from './overlays/WelcomeFlow';
 import { hasAnyFeature, hasFeature } from '../lib/features';
@@ -23,90 +24,92 @@ type NavGroup = {
   items: NavItem[];
 };
 
-const NAV: NavGroup[] = [
-  {
-    id: 'overview',
-    items: [{ to: '/', label: 'Dashboard', icon: 'overview', end: true }],
-  },
-  {
-    id: 'policies',
-    items: [{ to: '/policies', label: 'Policies', icon: 'policies' }],
-  },
-  {
-    id: 'groups',
-    items: [
-      {
-        to: '/access-groups',
-        label: 'Access Groups',
-        icon: 'groups',
-        requiresFeature: 'access_groups',
-        badge: 'Pro',
-      },
-    ],
-  },
-  {
-    id: 'identity',
-    label: 'Identity',
-    items: [
-      { to: '/users', label: 'Users', icon: 'users' },
-      { to: '/passwords', label: 'Passwords', icon: 'lock' },
-      { to: '/passkeys', label: 'Passkeys', icon: 'key' },
-      {
-        to: '/email-domains',
-        label: 'Email Domains',
-        icon: 'mail',
-        requiresFeature: 'email_domains',
-        badge: 'Pro',
-      },
-    ],
-  },
-  {
-    id: 'monitoring',
-    label: 'Monitoring',
-    items: [
-      { to: '/sessions', label: 'Sessions', icon: 'sessions' },
-      { to: '/audit', label: 'Audit Log', icon: 'audit' },
-      { to: '/simulator', label: 'Simulator', icon: 'simulator' },
-      { to: '/diagnostics', label: 'Diagnostics', icon: 'diagnostics' },
-    ],
-  },
-  {
-    id: 'customization',
-    label: 'Customization',
-    items: [
-      {
-        to: '/appearance',
-        label: 'Appearance',
-        icon: 'appearance',
-        requiresFeature: 'appearance_profiles',
-        badge: 'Pro',
-      },
-      { to: '/notifications', label: 'Notifications', icon: 'bell' },
-    ],
-  },
-  {
-    id: 'system',
-    label: 'System',
-    items: [
-      { to: '/import-export', label: 'Import / Export', icon: 'export' },
-      {
-        to: '/enterprise',
-        label: 'Enterprise',
-        icon: 'enterprise',
-        requiresFeature: ['identity_providers', 'scim', 'compliance', 'siem'],
-        badge: 'Ent',
-      },
-      {
-        to: '/multisite',
-        label: 'Multisite',
-        icon: 'multisite',
-        requiresFeature: 'policy_templates',
-        badge: 'Agency',
-      },
-      { to: '/settings', label: 'Settings', icon: 'settings' },
-    ],
-  },
-];
+function getNav(): NavGroup[] {
+  return [
+    {
+      id: 'overview',
+      items: [{ to: '/', label: __('Dashboard', 'ncdlabs-site-access-policies'), icon: 'overview', end: true }],
+    },
+    {
+      id: 'policies',
+      items: [{ to: '/policies', label: __('Policies', 'ncdlabs-site-access-policies'), icon: 'policies' }],
+    },
+    {
+      id: 'groups',
+      items: [
+        {
+          to: '/access-groups',
+          label: __('Access Groups', 'ncdlabs-site-access-policies'),
+          icon: 'groups',
+          requiresFeature: 'access_groups',
+          badge: __('Pro', 'ncdlabs-site-access-policies'),
+        },
+      ],
+    },
+    {
+      id: 'identity',
+      label: __('Identity', 'ncdlabs-site-access-policies'),
+      items: [
+        { to: '/users', label: __('Users', 'ncdlabs-site-access-policies'), icon: 'users' },
+        { to: '/passwords', label: __('Passwords', 'ncdlabs-site-access-policies'), icon: 'lock' },
+        { to: '/passkeys', label: __('Passkeys', 'ncdlabs-site-access-policies'), icon: 'key' },
+        {
+          to: '/email-domains',
+          label: __('Email Domains', 'ncdlabs-site-access-policies'),
+          icon: 'mail',
+          requiresFeature: 'email_domains',
+          badge: __('Pro', 'ncdlabs-site-access-policies'),
+        },
+      ],
+    },
+    {
+      id: 'monitoring',
+      label: __('Monitoring', 'ncdlabs-site-access-policies'),
+      items: [
+        { to: '/sessions', label: __('Sessions', 'ncdlabs-site-access-policies'), icon: 'sessions' },
+        { to: '/audit', label: __('Audit Log', 'ncdlabs-site-access-policies'), icon: 'audit' },
+        { to: '/simulator', label: __('Simulator', 'ncdlabs-site-access-policies'), icon: 'simulator' },
+        { to: '/diagnostics', label: __('Diagnostics', 'ncdlabs-site-access-policies'), icon: 'diagnostics' },
+      ],
+    },
+    {
+      id: 'customization',
+      label: __('Customization', 'ncdlabs-site-access-policies'),
+      items: [
+        {
+          to: '/appearance',
+          label: __('Appearance', 'ncdlabs-site-access-policies'),
+          icon: 'appearance',
+          requiresFeature: 'appearance_profiles',
+          badge: __('Pro', 'ncdlabs-site-access-policies'),
+        },
+        { to: '/notifications', label: __('Notifications', 'ncdlabs-site-access-policies'), icon: 'bell' },
+      ],
+    },
+    {
+      id: 'system',
+      label: __('System', 'ncdlabs-site-access-policies'),
+      items: [
+        { to: '/import-export', label: __('Import / Export', 'ncdlabs-site-access-policies'), icon: 'export' },
+        {
+          to: '/enterprise',
+          label: __('Enterprise', 'ncdlabs-site-access-policies'),
+          icon: 'enterprise',
+          requiresFeature: ['identity_providers', 'scim', 'compliance', 'siem'],
+          badge: __('Ent', 'ncdlabs-site-access-policies'),
+        },
+        {
+          to: '/multisite',
+          label: __('Multisite', 'ncdlabs-site-access-policies'),
+          icon: 'multisite',
+          requiresFeature: 'policy_templates',
+          badge: __('Agency', 'ncdlabs-site-access-policies'),
+        },
+        { to: '/settings', label: __('Settings', 'ncdlabs-site-access-policies'), icon: 'settings' },
+      ],
+    },
+  ];
+}
 
 const NAV_STORAGE = 'wpapm-nav-expanded';
 
@@ -118,6 +121,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [navPath, setNavPath] = useState(location.pathname);
+  const nav = useMemo(() => getNav(), []);
   if (location.pathname !== navPath) {
     setNavPath(location.pathname);
     setMobileOpen(false);
@@ -140,25 +144,44 @@ export function Shell({ children }: { children: ReactNode }) {
 
   const commands: CommandItem[] = useMemo(
     () => [
-      ...NAV.flatMap((g) =>
+      ...nav.flatMap((g) =>
         g.items.map((item) => ({
           id: item.to,
           label: item.label,
-          group: g.label ?? 'Navigate',
+          group: g.label ?? __('Navigate', 'ncdlabs-site-access-policies'),
           to: item.to,
         }))
       ),
-      { id: 'new-policy', label: 'Create Policy', group: 'Actions', to: '/policies/new' },
-      { id: 'simulator', label: 'Open Policy Simulator', group: 'Actions', to: '/simulator' },
-      { id: 'setup', label: 'Re-run Setup Assistant', group: 'Actions', to: '/setup' },
+      {
+        id: 'new-policy',
+        label: __('Create Policy', 'ncdlabs-site-access-policies'),
+        group: __('Actions', 'ncdlabs-site-access-policies'),
+        to: '/policies/new',
+      },
+      {
+        id: 'simulator',
+        label: __('Open Policy Simulator', 'ncdlabs-site-access-policies'),
+        group: __('Actions', 'ncdlabs-site-access-policies'),
+        to: '/simulator',
+      },
+      {
+        id: 'setup',
+        label: __('Re-run Setup Assistant', 'ncdlabs-site-access-policies'),
+        group: __('Actions', 'ncdlabs-site-access-policies'),
+        to: '/setup',
+      },
       {
         id: 'theme',
-        label: `Theme: ${theme}`,
-        group: 'Preferences',
+        label: sprintf(
+          /* translators: %s: current theme mode (dark/light/system) */
+          __('Theme: %s', 'ncdlabs-site-access-policies'),
+          theme
+        ),
+        group: __('Preferences', 'ncdlabs-site-access-policies'),
         action: () => setTheme(theme === 'dark' ? 'light' : theme === 'light' ? 'system' : 'dark'),
       },
     ],
-    [theme, setTheme]
+    [nav, theme, setTheme]
   );
 
   const shellClass = [
@@ -173,7 +196,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className={shellClass} data-theme={resolved}>
       <a className="wpapm-skip-link" href="#wpapm-main">
-        Skip to content
+        {__('Skip to content', 'ncdlabs-site-access-policies')}
       </a>
       <div className="wpapm-content-frame">
         <div className="wpapm-topbar">
@@ -182,31 +205,33 @@ export function Shell({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 className="wpapm-icon-btn wpapm-nav-mobile-only"
-                aria-label="Open navigation"
+                aria-label={__('Open navigation', 'ncdlabs-site-access-policies')}
                 onClick={() => setMobileOpen(true)}
               >
                 <Icons.menu />
               </button>
             ) : (
-              <strong className="wpapm-topbar__title">ncdLabs Site Access Policies</strong>
+              <strong className="wpapm-topbar__title">
+                {__('ncdLabs Site Access Policies', 'ncdlabs-site-access-policies')}
+              </strong>
             )}
           </div>
           <div className="wpapm-topbar__actions">
             <Button variant="secondary" size="compact" onClick={() => setPaletteOpen(true)}>
               <Icons.search />
-              <span>Search</span>
+              <span>{__('Search', 'ncdlabs-site-access-policies')}</span>
               <kbd className="wpapm-kbd">⌘K</kbd>
             </Button>
             <button
               type="button"
               className="wpapm-icon-btn"
-              aria-label="Toggle theme"
+              aria-label={__('Toggle theme', 'ncdlabs-site-access-policies')}
               onClick={() => setTheme(resolved === 'dark' ? 'light' : 'dark')}
             >
               {resolved === 'dark' ? <Icons.sun /> : <Icons.moon />}
             </button>
             <a className="wpapm-btn secondary wpapm-btn--compact" href="admin.php">
-              WordPress admin
+              {__('WordPress admin', 'ncdlabs-site-access-policies')}
             </a>
           </div>
         </div>
@@ -217,23 +242,27 @@ export function Shell({ children }: { children: ReactNode }) {
       {!isSetup ? (
         <>
           <div className="wpapm-mobile-nav-backdrop" onClick={() => setMobileOpen(false)} />
-          <aside className="wpapm-nav" aria-label="Plugin navigation">
+          <aside className="wpapm-nav" aria-label={__('Plugin navigation', 'ncdlabs-site-access-policies')}>
             <div className="wpapm-nav__header">
               <div className="wpapm-nav__brand">
-                <span>Access Policies</span>
+                <span>{__('Access Policies', 'ncdlabs-site-access-policies')}</span>
                 <small>ncdLabs</small>
               </div>
               <button
                 type="button"
                 className="wpapm-icon-btn wpapm-nav__toggle wpapm-nav-desktop-only"
-                aria-label={expanded ? 'Collapse navigation' : 'Expand navigation'}
+                aria-label={
+                  expanded
+                    ? __('Collapse navigation', 'ncdlabs-site-access-policies')
+                    : __('Expand navigation', 'ncdlabs-site-access-policies')
+                }
                 aria-expanded={expanded}
                 onClick={() => setExpanded((v) => !v)}
               >
                 <Icons.panel />
               </button>
             </div>
-            {NAV.map((group) => (
+            {nav.map((group) => (
               <div key={group.id} className="wpapm-nav__group">
                 {group.label ? <div className="wpapm-nav__group-label">{group.label}</div> : null}
                 {group.items.map((item) => {
@@ -252,7 +281,16 @@ export function Shell({ children }: { children: ReactNode }) {
                       key={item.to}
                       to={item.to}
                       end={item.end}
-                      title={locked && item.badge ? `${item.label} (${item.badge})` : item.label}
+                      title={
+                        locked && item.badge
+                          ? sprintf(
+                              /* translators: 1: nav item label, 2: edition badge */
+                              __('%1$s (%2$s)', 'ncdlabs-site-access-policies'),
+                              item.label,
+                              item.badge
+                            )
+                          : item.label
+                      }
                       className={({ isActive }) => (isActive ? 'active' : undefined)}
                       {...tourAttr}
                     >

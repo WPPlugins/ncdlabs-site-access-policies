@@ -74,7 +74,7 @@ final class PasskeyService
             if ($storedLabel === '' && $wpUserName !== null) {
                 $row['label'] = $wpUserName;
             } else {
-                $row['label'] = $storedLabel !== '' ? $storedLabel : 'Passkey';
+                $row['label'] = $storedLabel !== '' ? $storedLabel : __('Passkey', 'ncdlabs-site-access-policies');
             }
 
             return $row;
@@ -102,14 +102,14 @@ final class PasskeyService
             return sanitize_text_field($login);
         }
 
-        return 'Passkey';
+        return __('Passkey', 'ncdlabs-site-access-policies');
     }
 
     public function updateLabel(int $id, string $label): bool
     {
         $clean = sanitize_text_field($label);
         if ($clean === '') {
-            throw new \InvalidArgumentException('Label is required.');
+            throw new \InvalidArgumentException(__('Label is required.', 'ncdlabs-site-access-policies'));
         }
 
         global $wpdb;
@@ -156,7 +156,7 @@ final class PasskeyService
     {
         $user = get_userdata($userId);
         if (! $user) {
-            throw new \InvalidArgumentException('User not found.');
+            throw new \InvalidArgumentException(__('User not found.', 'ncdlabs-site-access-policies'));
         }
 
         $rp = $this->relyingParty();
@@ -202,7 +202,7 @@ final class PasskeyService
     {
         $stored = get_transient(self::CHALLENGE_TRANSIENT . 'reg_' . $userId);
         if (! is_array($stored) || ($stored['expires'] ?? 0) < time() || empty($stored['options'])) {
-            throw new \RuntimeException('Challenge expired.');
+            throw new \RuntimeException(__('Challenge expired.', 'ncdlabs-site-access-policies'));
         }
         delete_transient(self::CHALLENGE_TRANSIENT . 'reg_' . $userId);
 
@@ -222,7 +222,7 @@ final class PasskeyService
         );
 
         if (! $publicKeyCredential->response instanceof AuthenticatorAttestationResponse) {
-            throw new \RuntimeException('Invalid attestation response.');
+            throw new \RuntimeException(__('Invalid attestation response.', 'ncdlabs-site-access-policies'));
         }
 
         $validators = $this->validators();

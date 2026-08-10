@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace WPAccessPolicyManager\Domain\Condition;
 
-use WPAccessPolicyManager\Domain\Condition\Support\HostnamePattern;
-use WPAccessPolicyManager\Domain\Condition\Support\PathPattern;
+use WPAccessPolicyManager\Domain\Condition\Support\HostnamePathValue;
 use WPAccessPolicyManager\Domain\Request\Hostname;
 use WPAccessPolicyManager\Domain\Request\RequestContext;
 use WPAccessPolicyManager\Domain\Request\RequestPath;
@@ -15,40 +14,12 @@ use WPAccessPolicyManager\Domain\Request\RequestPath;
  */
 final class HostnameAndPathCondition implements Condition
 {
-    private readonly string $hostPart;
-
-    private readonly string $pathPart;
-
-    private readonly ?HostnamePattern $hostPattern;
-
-    private readonly ?PathPattern $pathPattern;
-
-    private readonly bool $hostWildcard;
-
-    private readonly bool $pathWildcard;
+    private readonly HostnamePathValue $parsed;
 
     public function __construct(
         private readonly string $value,
     ) {
-        $trimmed = trim($value);
-        $slash = strpos($trimmed, '/');
-        if ($slash === false) {
-            $this->hostPart = $trimmed;
-            $this->pathPart = '';
-            $this->hostPattern = null;
-            $this->pathPattern = null;
-            $this->hostWildcard = false;
-            $this->pathWildcard = false;
-
-            return;
-        }
-
-        $this->hostPart = substr($trimmed, 0, $slash);
-        $this->pathPart = substr($trimmed, $slash);
-        $this->hostWildcard = str_contains($this->hostPart, '*');
-        $this->pathWildcard = str_contains($this->pathPart, '*');
-        $this->hostPattern = HostnamePattern::compile($this->hostPart);
-        $this->pathPattern = PathPattern::compile($this->pathPart);
+        $this->parsed = HostnamePathValue::parse($value);
     }
 
     public function type(): ConditionType
@@ -60,8 +31,10 @@ final class HostnameAndPathCondition implements Condition
     {
         $host = $context->hostname->value;
         $path = $context->path->value;
+        $hostPattern = $this->parsed->hostPattern();
+        $pathPattern = $this->parsed->pathPattern();
 
-        if ($this->hostPattern === null || $this->pathPattern === null || $this->pathPart === '') {
+        if (! $this->parsed->valid || $hostPattern === null || $pathPattern === null) {
             return ConditionResult::invalid(
                 ConditionType::HostnameAndPath,
                 'hostname_and_path value must include a path starting with /.',
@@ -70,13 +43,13 @@ final class HostnameAndPathCondition implements Condition
             );
         }
 
-        $hostOk = $this->hostWildcard
-            ? $this->hostPattern->matches($host)
-            : Hostname::normalize($this->hostPart) === $host;
+        $hostOk = $this->parsed->hostWildcard
+            ? $hostPattern->matches($host)
+            : Hostname::normalize($this->parsed->hostPart) === $host;
 
-        $pathOk = $this->pathWildcard
-            ? $this->pathPattern->matches($path)
-            : RequestPath::normalize($this->pathPart) === $path;
+        $pathOk = $this->parsed->pathWildcard
+            ? $pathPattern->matches($path)
+            : RequestPath::normalize($this->parsed->pathPart) === $path;
 
         $ok = $hostOk && $pathOk;
         $diagnostics = [
@@ -84,18 +57,18 @@ final class HostnameAndPathCondition implements Condition
             'value' => $this->value,
             'input_host' => $host,
             'input_path' => $path,
-            'host_part' => $this->hostPart,
-            'path_part' => $this->pathPart,
+            'host_part' => $this->parsed->hostPart,
+            'path_part' => $this->parsed->pathPart,
             'host_ok' => $hostOk,
             'path_ok' => $pathOk,
-            'host_wildcard' => $this->hostWildcard,
-            'path_wildcard' => $this->pathWildcard,
+            'host_wildcard' => $this->parsed->hostWildcard,
+            'path_wildcard' => $this->parsed->pathWildcard,
         ];
         $normalized = [
             'host' => $host,
             'path' => $path,
-            'host_pattern' => $this->hostPattern->normalizedPattern(),
-            'path_pattern' => $this->pathPattern->normalizedPattern(),
+            'host_pattern' => $hostPattern->normalizedPattern(),
+            'path_pattern' => $pathPattern->normalizedPattern(),
         ];
 
         return $ok

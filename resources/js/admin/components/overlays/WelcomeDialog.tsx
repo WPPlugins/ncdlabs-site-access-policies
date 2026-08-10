@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { PepperMascot } from '../pepper/PepperMascot';
 import { Button } from '../ui/Button';
+import { __ } from '../../lib/i18n';
 
 type Props = {
   open: boolean;
@@ -50,25 +51,27 @@ export function WelcomeDialog({ open, onStartNow, onMaybeLater }: Props) {
           <PepperMascot
             pose="wizard"
             size="hero"
-            alt="PePper the setup wizard"
+            alt={__('PePper the setup wizard', 'ncdlabs-site-access-policies')}
             lazy={false}
           />
         </div>
         <div className="wpapm-dialog__body wpapm-welcome-dialog__body">
           <h2 id={titleId} className="wpapm-dialog__title wpapm-welcome-dialog__title">
-            ncdLabs Site Access Policies
+            {__('ncdLabs Site Access Policies', 'ncdlabs-site-access-policies')}
           </h2>
           <p className="wpapm-welcome-dialog__lead">
-            I&apos;m PePper, your setup wizard. Protect this site with your first access policy —
-            about a minute to get started.
+            {__(
+              "I'm PePper, your setup wizard. Protect this site with your first access policy — about a minute to get started.",
+              'ncdlabs-site-access-policies'
+            )}
           </p>
         </div>
         <div className="wpapm-dialog__footer">
           <div className="wpapm-actions wpapm-actions--dialog">
             <Button variant="secondary" onClick={onMaybeLater}>
-              Maybe later
+              {__('Maybe later', 'ncdlabs-site-access-policies')}
             </Button>
-            <Button onClick={onStartNow}>Start setup now</Button>
+            <Button onClick={onStartNow}>{__('Start setup now', 'ncdlabs-site-access-policies')}</Button>
           </div>
         </div>
       </div>

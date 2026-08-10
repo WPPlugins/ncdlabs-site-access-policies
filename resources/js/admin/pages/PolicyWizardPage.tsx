@@ -19,6 +19,7 @@ import {
   pred,
   summarizeAuthz,
 } from '../lib/authzTree';
+import { __ } from '../lib/i18n';
 
 function parseIdList(values: Array<number | string> | undefined): number[] {
   return [...new Set((values || []).map((v) => Number(v)).filter((n) => Number.isInteger(n) && n > 0))];
@@ -60,12 +61,12 @@ const steps = [
 ] as const;
 
 const scopeTypes = [
-  { value: 'entire_site', label: 'Entire site' },
-  { value: 'exact_hostname', label: 'Exact hostname' },
-  { value: 'wildcard_hostname', label: 'Wildcard hostname' },
-  { value: 'exact_path', label: 'Exact path' },
-  { value: 'wildcard_path', label: 'Wildcard path' },
-  { value: 'hostname_and_path', label: 'Hostname and path' },
+  { value: 'entire_site', label: __('Entire site', 'ncdlabs-site-access-policies') },
+  { value: 'exact_hostname', label: __('Exact domain name', 'ncdlabs-site-access-policies') },
+  { value: 'wildcard_hostname', label: __('Wildcard domain name', 'ncdlabs-site-access-policies') },
+  { value: 'exact_path', label: __('Exact path', 'ncdlabs-site-access-policies') },
+  { value: 'wildcard_path', label: __('Wildcard path', 'ncdlabs-site-access-policies') },
+  { value: 'hostname_and_path', label: __('Domain name and path', 'ncdlabs-site-access-policies') },
 ] as const;
 
 type Policy = {
@@ -387,10 +388,10 @@ export function PolicyWizardPage() {
     <>
       <PageHeader
         title={editing ? 'Edit policy' : 'Policy wizard'}
-        description="What is protected? How should people sign in? Who should have access? What happens afterward?"
+        description={__('What is protected? How should people sign in? Who should have access? What happens afterward?', 'ncdlabs-site-access-policies')}
       />
 
-      <ol className="wpapm-wizard-steps" aria-label="Policy wizard progress">
+      <ol className="wpapm-wizard-steps" aria-label={__('Policy wizard progress', 'ncdlabs-site-access-policies')}>
         {steps.map((label, i) => {
           const active = i === step;
           const done = i < step;
@@ -419,7 +420,7 @@ export function PolicyWizardPage() {
         {step === 0 && (
           <div className="wpapm-field">
             <label>
-              Scope type <HelpTooltip>Choose the requests this policy applies to.</HelpTooltip>
+              Scope type <HelpTooltip>{__('Choose the requests this policy applies to.', 'ncdlabs-site-access-policies')}</HelpTooltip>
             </label>
             <select value={scopeType} onChange={(e) => setScopeType(e.target.value)}>
               {scopeTypes.map((s) => (
@@ -434,19 +435,19 @@ export function PolicyWizardPage() {
         {step === 1 && (
           <>
             <div className="wpapm-field">
-              <label>Policy name</label>
+              <label>{__('Policy name', 'ncdlabs-site-access-policies')}</label>
               <input value={name} onChange={(e) => setName(e.target.value)} />
             </div>
             {scopeType !== 'entire_site' && (
               <div className="wpapm-field">
                 <label>
-                  Scope value <HelpTooltip>Examples: staging.example.org, /private/*, *.example.org</HelpTooltip>
+                  Scope value <HelpTooltip>{__('Examples: staging.example.org, /private/*, *.example.org', 'ncdlabs-site-access-policies')}</HelpTooltip>
                 </label>
                 <input value={scopeValue} onChange={(e) => setScopeValue(e.target.value)} />
               </div>
             )}
             <Button variant="secondary" onClick={() => void validateScope()}>
-              Validate
+              {__('Validate', 'ncdlabs-site-access-policies')}
             </Button>
             {errors.length > 0 && <p className="wpapm-field-error" role="alert">{errors.join(' ')}</p>}
             {examples.length > 0 && (
@@ -484,10 +485,10 @@ export function PolicyWizardPage() {
               })}
             </div>
             <div className="wpapm-field">
-              <label>Combination</label>
+              <label>{__('Combination', 'ncdlabs-site-access-policies')}</label>
               <select value={authMode} onChange={(e) => setAuthMode(e.target.value)}>
-                <option value="any">Any selected method</option>
-                <option value="all">All selected methods</option>
+                <option value="any">{__('Any selected method', 'ncdlabs-site-access-policies')}</option>
+                <option value="all">{__('All selected methods', 'ncdlabs-site-access-policies')}</option>
               </select>
             </div>
             {methods.includes('password') ? (
@@ -497,32 +498,32 @@ export function PolicyWizardPage() {
                   other policies.
                 </p>
                 <div className="wpapm-field">
-                  <label htmlFor="wpapm-policy-password">Vault password</label>
+                  <label htmlFor="wpapm-policy-password">{__('Vault password', 'ncdlabs-site-access-policies')}</label>
                   <select
                     id="wpapm-policy-password"
                     value={passwordId ? String(passwordId) : ''}
                     onChange={(e) => setPasswordId(e.target.value ? Number(e.target.value) : null)}
                   >
-                    <option value="">Not assigned</option>
+                    <option value="">{__('Not assigned', 'ncdlabs-site-access-policies')}</option>
                     {vaultPasswords.map((pw) => (
                       <option key={pw.id} value={pw.id}>
                         {pw.name}
                       </option>
                     ))}
                   </select>
-                  <p className="wpapm-field-hint">Leave unset if you are not using a shared password yet.</p>
+                  <p className="wpapm-field-hint">{__('Leave unset if you are not using a shared password yet.', 'ncdlabs-site-access-policies')}</p>
                 </div>
                 <div className="wpapm-field">
-                  <label htmlFor="wpapm-policy-password-new-name">Create new vault password</label>
+                  <label htmlFor="wpapm-policy-password-new-name">{__('Create new vault password', 'ncdlabs-site-access-policies')}</label>
                   <input
                     id="wpapm-policy-password-new-name"
                     value={newPasswordName}
                     onChange={(e) => setNewPasswordName(e.target.value)}
-                    placeholder="Name"
+                    placeholder={__('Name', 'ncdlabs-site-access-policies')}
                   />
                 </div>
                 <div className="wpapm-field">
-                  <label htmlFor="wpapm-policy-password-new-value">Password value</label>
+                  <label htmlFor="wpapm-policy-password-new-value">{__('Password value', 'ncdlabs-site-access-policies')}</label>
                   <PasswordInput
                     id="wpapm-policy-password-new-value"
                     value={newPasswordValue}
@@ -530,7 +531,7 @@ export function PolicyWizardPage() {
                     autoComplete="new-password"
                   />
                   <p className="wpapm-field-hint">
-                    Creates the credential in the Passwords vault without leaving this wizard.
+                    {__('Creates the credential in the Passwords vault without leaving this wizard.', 'ncdlabs-site-access-policies')}
                   </p>
                 </div>
                 <Button
@@ -555,7 +556,7 @@ export function PolicyWizardPage() {
               )}
             </p>
             <div className="wpapm-field">
-              <label>Authorization style</label>
+              <label>{__('Authorization style', 'ncdlabs-site-access-policies')}</label>
               <select
                 value={authzAdvanced ? 'advanced' : 'simple'}
                 onChange={(e) => {
@@ -566,14 +567,14 @@ export function PolicyWizardPage() {
                   }
                 }}
               >
-                <option value="simple">Simple criteria</option>
-                <option value="advanced">Advanced boolean tree</option>
+                <option value="simple">{__('Simple criteria', 'ncdlabs-site-access-policies')}</option>
+                <option value="advanced">{__('Advanced boolean tree', 'ncdlabs-site-access-policies')}</option>
               </select>
             </div>
             {!authzAdvanced ? (
               <>
                 <div className="wpapm-field">
-                  <label>Who may access</label>
+                  <label>{__('Who may access', 'ncdlabs-site-access-policies')}</label>
                   <select
                     value={authzMode}
                     onChange={(e) => {
@@ -581,15 +582,15 @@ export function PolicyWizardPage() {
                       setAuthzTree(rebuildSimpleTree(e.target.value, whoMatch, roles, capabilities, users));
                     }}
                   >
-                    <option value="selected">Roles / selected users</option>
-                    <option value="any_logged_in">Any logged-in WordPress user</option>
-                    <option value="allow_all">Allow after authentication</option>
+                    <option value="selected">{__('Roles / selected users', 'ncdlabs-site-access-policies')}</option>
+                    <option value="any_logged_in">{__('Any logged-in WordPress user', 'ncdlabs-site-access-policies')}</option>
+                    <option value="allow_all">{__('Allow after authentication', 'ncdlabs-site-access-policies')}</option>
                   </select>
                 </div>
                 {authzMode === 'selected' ? (
                   <>
                     <div className="wpapm-field">
-                      <label htmlFor="wpapm-who-match">When multiple criteria are set</label>
+                      <label htmlFor="wpapm-who-match">{__('When multiple criteria are set', 'ncdlabs-site-access-policies')}</label>
                       <select
                         id="wpapm-who-match"
                         value={whoMatch}
@@ -599,16 +600,16 @@ export function PolicyWizardPage() {
                           setAuthzTree(rebuildSimpleTree(authzMode, match, roles, capabilities, users));
                         }}
                       >
-                        <option value="any">Match any (OR)</option>
-                        <option value="all">Match all (AND)</option>
+                        <option value="any">{__('Match any (OR)', 'ncdlabs-site-access-policies')}</option>
+                        <option value="all">{__('Match all (AND)', 'ncdlabs-site-access-policies')}</option>
                       </select>
                       <p className="wpapm-field-hint">
-                        Example: users AND editor+ uses Match all with users and roles filled in.
+                        {__('Example: users AND editor+ uses Match all with users and roles filled in.', 'ncdlabs-site-access-policies')}
                       </p>
                     </div>
                     <RoleMultiSelect
                       id="wpapm-policy-roles"
-                      label="Roles"
+                      label={__('Roles', 'ncdlabs-site-access-policies')}
                       value={roles}
                       onChange={(next) => {
                         setRoles(next);
@@ -616,7 +617,7 @@ export function PolicyWizardPage() {
                       }}
                     />
                     <div className="wpapm-field">
-                      <label>Capabilities (comma-separated)</label>
+                      <label>{__('Capabilities (comma-separated)', 'ncdlabs-site-access-policies')}</label>
                       <input
                         value={capabilities}
                         onChange={(e) => {
@@ -627,7 +628,7 @@ export function PolicyWizardPage() {
                     </div>
                     <UserMultiSelect
                       id="wpapm-policy-users"
-                      label="Selected users"
+                      label={__('Selected users', 'ncdlabs-site-access-policies')}
                       value={users}
                       onChange={(ids) => {
                         setUsers(ids);
@@ -646,11 +647,11 @@ export function PolicyWizardPage() {
         {step === 4 && (
           <>
             <div className="wpapm-field">
-              <label>Session duration (seconds)</label>
+              <label>{__('Session duration (seconds)', 'ncdlabs-site-access-policies')}</label>
               <input type="number" value={sessionDuration} onChange={(e) => setSessionDuration(Number(e.target.value))} />
             </div>
             <div className="wpapm-field">
-              <label>Idle timeout (seconds)</label>
+              <label>{__('Idle timeout (seconds)', 'ncdlabs-site-access-policies')}</label>
               <input type="number" value={idleTimeout} onChange={(e) => setIdleTimeout(Number(e.target.value))} />
             </div>
           </>
@@ -667,10 +668,10 @@ export function PolicyWizardPage() {
                   if (e.target.checked) setStatus('observe-only');
                 }}
               />
-              Observe only
+              {__('Observe only', 'ncdlabs-site-access-policies')}
             </label>
             <div className="wpapm-field">
-              <label>Status</label>
+              <label>{__('Status', 'ncdlabs-site-access-policies')}</label>
               <select
                 value={status}
                 onChange={(e) => {
@@ -678,10 +679,10 @@ export function PolicyWizardPage() {
                   setObserveOnly(e.target.value === 'observe-only');
                 }}
               >
-                <option value="draft">Draft</option>
-                <option value="enabled">Enabled</option>
-                <option value="disabled">Disabled</option>
-                <option value="observe-only">Observe only</option>
+                <option value="draft">{__('Draft', 'ncdlabs-site-access-policies')}</option>
+                <option value="enabled">{__('Enabled', 'ncdlabs-site-access-policies')}</option>
+                <option value="disabled">{__('Disabled', 'ncdlabs-site-access-policies')}</option>
+                <option value="observe-only">{__('Observe only', 'ncdlabs-site-access-policies')}</option>
               </select>
             </div>
           </>
@@ -696,21 +697,21 @@ export function PolicyWizardPage() {
             <div className="wpapm-setup-intro">
               <PepperGuide context={{ page: 'policies', action: 'wizard_complete' }} size="medium" compact />
               <div>
-                <strong>PePper is standing by to enforce your policies.</strong>
+                <strong>{__('PePper is standing by to enforce your policies.', 'ncdlabs-site-access-policies')}</strong>
                 <p className="wpapm-field-hint">
-                  Run the simulator, then activate when ready.
+                  {__('Run the simulator, then activate when ready.', 'ncdlabs-site-access-policies')}
                 </p>
               </div>
             </div>
             <div className="wpapm-actions">
               <Button variant="secondary" onClick={() => void runSim()}>
-                Run simulator
+                {__('Run simulator', 'ncdlabs-site-access-policies')}
               </Button>
               <Button variant="secondary" onClick={() => void save('draft')}>
-                Save draft
+                {__('Save draft', 'ncdlabs-site-access-policies')}
               </Button>
               <Button onClick={() => void save('enabled')}>
-                Activate
+                {__('Activate', 'ncdlabs-site-access-policies')}
               </Button>
             </div>
             {sim && <pre className="wpapm-code-block">{JSON.stringify(sim, null, 2)}</pre>}
@@ -725,10 +726,10 @@ export function PolicyWizardPage() {
 
         <div className="wpapm-actions wpapm-actions--form">
           <Button variant="danger" className="wpapm-actions__destructive" onClick={resetForm}>
-            Reset form
+            {__('Reset form', 'ncdlabs-site-access-policies')}
           </Button>
           <Button variant="secondary" disabled={step === 0} onClick={() => setStep((s) => s - 1)}>
-            Back
+            {__('Back', 'ncdlabs-site-access-policies')}
           </Button>
           {step < steps.length - 1 && (
             <Button
@@ -740,7 +741,7 @@ export function PolicyWizardPage() {
                 setStep((s) => s + 1);
               }}
             >
-              Continue
+              {__('Continue', 'ncdlabs-site-access-policies')}
             </Button>
           )}
         </div>

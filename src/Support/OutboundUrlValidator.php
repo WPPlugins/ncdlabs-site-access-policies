@@ -54,6 +54,51 @@ final class OutboundUrlValidator
         return $this->isSafeHttpsUrl($url) ? esc_url_raw($url) : '';
     }
 
+    /**
+     * Hostname-only check for outbound connectors.
+     *
+     * @param bool $allowPrivateOrReserved When true, skip private/reserved IP rejection
+     *                                     (enterprise LDAP commonly uses internal hosts).
+     */
+    public function isSafeHostname(string $host, bool $allowPrivateOrReserved = false): bool
+    {
+        $host = strtolower(trim($host));
+        if ($host === '') {
+            return false;
+        }
+
+        if (str_contains($host, '/') || str_contains($host, '\\') || str_contains($host, '@')) {
+            return false;
+        }
+
+        // Strip port for dns_get_record (IPv6 literals with brackets kept).
+        if (! str_starts_with($host, '[') && str_contains($host, ':')) {
+            $host = explode(':', $host, 2)[0];
+        }
+        $host = trim($host, '[]');
+
+        if ($this->isBlockedHost($host)) {
+            return false;
+        }
+
+        if ($allowPrivateOrReserved) {
+            return true;
+        }
+
+        $ips = $this->resolveIps($host);
+        if ($ips === [] && ! filter_var($host, FILTER_VALIDATE_IP)) {
+            // Unresolvable hostnames are rejected for public outbound IdP connections.
+            return false;
+        }
+        foreach ($ips as $ip) {
+            if ($this->isPrivateOrReservedIp($ip)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private function isBlockedHost(string $host): bool
     {
         $loopback = 'local' . 'host';

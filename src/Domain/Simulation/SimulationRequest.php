@@ -62,7 +62,7 @@ final readonly class SimulationRequest
         $email = (string) ($input['email'] ?? '');
         $domain = (string) ($input['email_domain'] ?? '');
         if ($domain === '' && $email !== '' && str_contains($email, '@')) {
-            $domain = strtolower(substr($email, (int) strrpos($email, '@') + 1));
+            $domain = \WPAccessPolicyManager\Support\EmailAddress::domain($email);
         }
 
         $roles = array_values(array_filter(array_map('strval', (array) ($input['roles'] ?? []))));

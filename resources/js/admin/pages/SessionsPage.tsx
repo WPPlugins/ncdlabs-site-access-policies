@@ -5,6 +5,7 @@ import { IconActionButton } from '../components/ui/IconActionButton';
 import { Icons } from '../components/ui/icons';
 import { ConfirmDialog } from '../components/overlays/ConfirmDialog';
 import { NoticeAlert, type Notice } from './shared/notice';
+import { __ } from '../lib/i18n';
 
 export function SessionsPage() {
   const [rows, setRows] = useState<Array<Record<string, unknown>>>([]);
@@ -33,19 +34,19 @@ export function SessionsPage() {
 
   return (
     <>
-      <PageHeader title="Sessions" description="View and revoke active authorization sessions." />
+      <PageHeader title={__('Sessions', 'ncdlabs-site-access-policies')} description={__('View and revoke active authorization sessions.', 'ncdlabs-site-access-policies')} />
       <NoticeAlert notice={notice} onDismiss={() => setNotice(null)} />
       <div className="wpapm-panel">
         <table className="wpapm-table wpapm-table--responsive">
-          <thead><tr><th>ID</th><th>Authentication</th><th>Type</th><th>IP address</th><th>Expires</th><th></th></tr></thead>
+          <thead><tr><th>{__('ID', 'ncdlabs-site-access-policies')}</th><th>{__('Authentication', 'ncdlabs-site-access-policies')}</th><th>{__('Type', 'ncdlabs-site-access-policies')}</th><th>{__('IP address', 'ncdlabs-site-access-policies')}</th><th>{__('Expires', 'ncdlabs-site-access-policies')}</th><th></th></tr></thead>
           <tbody>
-            {rows.length === 0 ? <tr><td colSpan={6}>No active sessions.</td></tr> : rows.map((row) => (
+            {rows.length === 0 ? <tr><td colSpan={6}>{__('No active sessions.', 'ncdlabs-site-access-policies')}</td></tr> : rows.map((row) => (
               <tr key={String(row.id)}>
                 <td>{String(row.id)}</td><td>{String(row.auth_method ?? '—')}</td><td>{String(row.session_type ?? '—')}</td>
                 <td>{String(row.ip_address ?? '—')}</td><td>{String(row.expires_at ?? '—')}</td>
                 <td>
                   <IconActionButton
-                    label="Revoke"
+                    label={__('Revoke', 'ncdlabs-site-access-policies')}
                     variant="danger"
                     onClick={() => setRevokeTarget({
                       path: `/sessions/${row.id}/revoke`,
@@ -64,7 +65,7 @@ export function SessionsPage() {
       <ConfirmDialog
         open={revokeTarget !== null}
         title={revokeTarget?.title ?? 'Revoke session?'}
-        confirmLabel="Revoke session"
+        confirmLabel={__('Revoke session', 'ncdlabs-site-access-policies')}
         busy={busy}
         onConfirm={() => void confirmRevoke()}
         onClose={() => setRevokeTarget(null)}

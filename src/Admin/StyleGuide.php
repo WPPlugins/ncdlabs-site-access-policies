@@ -61,9 +61,14 @@ final class StyleGuide
         wp_enqueue_script(
             'wpapm-style-guide',
             $js['url'],
-            [],
+            ['wp-i18n'],
             $js['ver'],
             true
+        );
+        wp_set_script_translations(
+            'wpapm-style-guide',
+            'ncdlabs-site-access-policies',
+            WPAPM_PLUGIN_DIR . 'languages'
         );
         wp_add_inline_script(
             'wpapm-style-guide',

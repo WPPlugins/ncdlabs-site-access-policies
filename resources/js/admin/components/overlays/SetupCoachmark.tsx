@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { Button } from '../ui/Button';
+import { __ } from '../../lib/i18n';
 
 export type CoachmarkStep = 'nav-settings' | 'setup-rerun';
 
@@ -10,12 +11,18 @@ type Props = {
 
 const COPY: Record<CoachmarkStep, { title: string; body: string }> = {
   'nav-settings': {
-    title: 'Find the setup wizard anytime',
-    body: 'Open Settings in the plugin nav. From there you can start PePper\'s setup wizard when you\'re ready.',
+    title: __('Find the setup wizard anytime', 'ncdlabs-site-access-policies'),
+    body: __(
+      "Open Settings in the plugin nav. From there you can start PePper's setup wizard when you're ready.",
+      'ncdlabs-site-access-policies'
+    ),
   },
   'setup-rerun': {
-    title: 'Start the wizard here',
-    body: 'Choose Re-run setup wizard on this page to open the assistant and build your first policy.',
+    title: __('Start the wizard here', 'ncdlabs-site-access-policies'),
+    body: __(
+      'Choose Re-run setup wizard on this page to open the assistant and build your first policy.',
+      'ncdlabs-site-access-policies'
+    ),
   },
 };
 
@@ -113,12 +120,12 @@ export function SetupCoachmark({ step, onDismiss }: Props) {
         <div className="wpapm-coachmark__scrim" aria-hidden="true" />
       )}
       <div className="wpapm-coachmark__tip" style={tipStyle}>
-        <p className="wpapm-coachmark__step">Step 1 of 1</p>
+        <p className="wpapm-coachmark__step">{__('Step 1 of 1', 'ncdlabs-site-access-policies')}</p>
         <h3 className="wpapm-coachmark__title">{copy.title}</h3>
         <p className="wpapm-coachmark__body">{copy.body}</p>
         <div className="wpapm-actions wpapm-actions--end">
           <Button size="compact" onClick={onDismiss}>
-            Got it
+            {__('Got it', 'ncdlabs-site-access-policies')}
           </Button>
         </div>
       </div>

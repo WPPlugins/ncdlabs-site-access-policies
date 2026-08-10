@@ -113,7 +113,7 @@ final class ChallengeAuthenticationService
                 'attempts' => $attempts,
             ]);
 
-            return ['status' => 429, 'body' => ['message' => 'Too many attempts. Try again later.']];
+            return ['status' => 429, 'body' => ['message' => __('Too many attempts. Try again later.', 'ncdlabs-site-access-policies')]];
         }
 
         $fail = function (string $auditReason, ?int $forPolicy = null) use ($key, $policyId): array {
@@ -125,7 +125,7 @@ final class ChallengeAuthenticationService
             ]);
             $this->limiter->hit($key);
 
-            return ['status' => 401, 'body' => ['message' => 'Invalid password']];
+            return ['status' => 401, 'body' => ['message' => __('Invalid password', 'ncdlabs-site-access-policies')]];
         };
 
         if ($policyId <= 0 || $password === '') {
@@ -159,7 +159,7 @@ final class ChallengeAuthenticationService
             ]);
             $this->limiter->hit($key);
 
-            return ['status' => 401, 'body' => ['message' => 'Invalid password']];
+            return ['status' => 401, 'body' => ['message' => __('Invalid password', 'ncdlabs-site-access-policies')]];
         }
 
         $this->limiter->clear($key);
@@ -180,20 +180,20 @@ final class ChallengeAuthenticationService
     {
         $policyId = isset($params['policy_id']) ? (int) $params['policy_id'] : 0;
         if ($policyId <= 0) {
-            return ['status' => 400, 'body' => ['message' => 'Invalid request']];
+            return ['status' => 400, 'body' => ['message' => __('Invalid request', 'ncdlabs-site-access-policies')]];
         }
 
         $policy = $this->findActivePolicy($policyId);
         if ($policy === null) {
-            return ['status' => 400, 'body' => ['message' => 'Invalid request']];
+            return ['status' => 400, 'body' => ['message' => __('Invalid request', 'ncdlabs-site-access-policies')]];
         }
 
         if (! $this->methodAllowed($policy, 'passkey')) {
-            return ['status' => 400, 'body' => ['message' => 'Passkey authentication is not enabled for this policy']];
+            return ['status' => 400, 'body' => ['message' => __('Passkey authentication is not enabled for this policy', 'ncdlabs-site-access-policies')]];
         }
 
         if (! $this->passkeys->isAvailable()) {
-            return ['status' => 400, 'body' => ['message' => 'Passkeys require HTTPS']];
+            return ['status' => 400, 'body' => ['message' => __('Passkeys require HTTPS', 'ncdlabs-site-access-policies')]];
         }
 
         try {
@@ -226,7 +226,7 @@ final class ChallengeAuthenticationService
                 'attempts' => $attempts,
             ]);
 
-            return ['status' => 429, 'body' => ['message' => 'Too many attempts. Try again later.']];
+            return ['status' => 429, 'body' => ['message' => __('Too many attempts. Try again later.', 'ncdlabs-site-access-policies')]];
         }
 
         $fail = function (?string $auditReason = null) use ($key, $policyId): array {
@@ -240,7 +240,7 @@ final class ChallengeAuthenticationService
             }
             $this->limiter->hit($key);
 
-            return ['status' => 401, 'body' => ['message' => 'Authentication failed']];
+            return ['status' => 401, 'body' => ['message' => __('Authentication failed', 'ncdlabs-site-access-policies')]];
         };
 
         if ($policyId <= 0 || $challengeKey === '' || ! is_array($credential)) {
@@ -276,7 +276,7 @@ final class ChallengeAuthenticationService
             ]);
             $this->limiter->hit($key);
 
-            return ['status' => 401, 'body' => ['message' => 'Authentication failed']];
+            return ['status' => 401, 'body' => ['message' => __('Authentication failed', 'ncdlabs-site-access-policies')]];
         }
 
         $this->limiter->clear($key);
@@ -299,10 +299,10 @@ final class ChallengeAuthenticationService
         $code = (string) ($params['code'] ?? '');
         $consumed = $this->consumeRecoveryCode($code, $via);
         if ($consumed['status'] === 'rate_limited') {
-            return ['status' => 429, 'body' => ['message' => 'Too many recovery attempts.']];
+            return ['status' => 429, 'body' => ['message' => __('Too many recovery attempts.', 'ncdlabs-site-access-policies')]];
         }
         if ($consumed['status'] !== 'ok') {
-            return ['status' => 401, 'body' => ['message' => 'Invalid recovery code']];
+            return ['status' => 401, 'body' => ['message' => __('Invalid recovery code', 'ncdlabs-site-access-policies')]];
         }
 
         $return = $this->safeRedirect->sanitize(
@@ -324,7 +324,7 @@ final class ChallengeAuthenticationService
             $this->audit->log('recovery_rate_limited', [
                 'result' => 'fail',
                 'severity' => 'warning',
-                'reason' => 'Too many recovery attempts',
+                'reason' => __('Too many recovery attempts', 'ncdlabs-site-access-policies'),
             ]);
             $this->notifications->notify('lockout_threshold', [
                 'channel' => 'recovery',
@@ -351,7 +351,7 @@ final class ChallengeAuthenticationService
         $this->audit->log('recovery_used', [
             'result' => 'ok',
             'severity' => 'warning',
-            'reason' => 'Recovery code consumed',
+            'reason' => __('Recovery code consumed', 'ncdlabs-site-access-policies'),
         ]);
         $this->notifications->notify('recovery_used', ['via' => $via]);
 
@@ -368,7 +368,7 @@ final class ChallengeAuthenticationService
         $ip = RequestVars::server('REMOTE_ADDR', 'unknown');
         $rlKey = TransientRateLimiter::authKey((string) $ip, 'email|' . $policyId);
         if ($this->limiter->isLimited($rlKey, 10)) {
-            return ['status' => 429, 'body' => ['message' => 'Too many attempts. Try again later.']];
+            return ['status' => 429, 'body' => ['message' => __('Too many attempts. Try again later.', 'ncdlabs-site-access-policies')]];
         }
         $this->limiter->hit($rlKey);
 
@@ -394,11 +394,11 @@ final class ChallengeAuthenticationService
             $policyId = (int) ($completed['policy_id'] ?? 0);
             $policy = $this->findActivePolicy($policyId);
             if ($policy === null) {
-                throw new \RuntimeException('Invalid policy for verified email.');
+                throw new \RuntimeException(__('Invalid policy for verified email.', 'ncdlabs-site-access-policies'));
             }
 
             if (! $this->methodAllowed($policy, 'verified_email', ['email'])) {
-                throw new \RuntimeException('Verified email is not enabled for this policy.');
+                throw new \RuntimeException(__('Verified email is not enabled for this policy.', 'ncdlabs-site-access-policies'));
             }
 
             $authz = $this->authorizePolicy($policy, [
@@ -406,7 +406,7 @@ final class ChallengeAuthenticationService
                 'wp_user_id' => $completed['wp_user_id'] ?? null,
             ]);
             if (! $authz['allowed']) {
-                throw new \RuntimeException('Not authorized for this policy.');
+                throw new \RuntimeException(__('Not authorized for this policy.', 'ncdlabs-site-access-policies'));
             }
 
             $this->sessions->create([
@@ -449,9 +449,17 @@ final class ChallengeAuthenticationService
         $ip = RequestVars::server('REMOTE_ADDR', 'unknown');
         $rlKey = TransientRateLimiter::authKey((string) $ip, 'idp|' . $policyId);
         if ($this->limiter->isLimited($rlKey, 20)) {
-            return ['status' => 429, 'body' => ['message' => 'Too many attempts. Try again later.']];
+            return ['status' => 429, 'body' => ['message' => __('Too many attempts. Try again later.', 'ncdlabs-site-access-policies')]];
         }
         $this->limiter->hit($rlKey);
+
+        $policy = $this->findActivePolicy($policyId);
+        if ($policy === null) {
+            return ['status' => 404, 'body' => ['message' => __('Policy not found.', 'ncdlabs-site-access-policies')]];
+        }
+        if (! $this->methodAllowed($policy, 'idp', ['sso', 'oidc', 'saml'])) {
+            return ['status' => 400, 'body' => ['message' => __('Identity Provider is not enabled for this policy.', 'ncdlabs-site-access-policies')]];
+        }
 
         try {
             $safeReturn = $this->safeRedirect->sanitize($return);
@@ -475,7 +483,7 @@ final class ChallengeAuthenticationService
             $policyId = (int) ($result['policy_id'] ?? 0);
             $policy = $this->findActivePolicy($policyId);
             if ($policy === null) {
-                throw new \RuntimeException('Invalid policy for IdP authentication.');
+                throw new \RuntimeException(__('Invalid policy for IdP authentication.', 'ncdlabs-site-access-policies'));
             }
 
             $authMethod = (string) ($result['auth_method'] ?? 'oidc');
@@ -486,7 +494,7 @@ final class ChallengeAuthenticationService
                 || ($authMethod === 'oidc' && in_array('oidc', $methods, true))
                 || ($authMethod === 'saml' && in_array('saml', $methods, true));
             if (! $idpAllowed) {
-                throw new \RuntimeException('Identity Provider authentication is not enabled for this policy.');
+                throw new \RuntimeException(__('Identity Provider authentication is not enabled for this policy.', 'ncdlabs-site-access-policies'));
             }
 
             $authz = $this->authorizePolicy($policy, [
@@ -494,7 +502,7 @@ final class ChallengeAuthenticationService
                 'wp_user_id' => $result['wp_user_id'] ?? null,
             ]);
             if (! $authz['allowed']) {
-                throw new \RuntimeException('Not authorized for this policy.');
+                throw new \RuntimeException(__('Not authorized for this policy.', 'ncdlabs-site-access-policies'));
             }
 
             $this->sessions->create([

@@ -45,7 +45,7 @@ final class AuditRecoveryController extends AbstractRestController
             $status = (string) (($request->get_json_params() ?: [])['status'] ?? 'enabled');
             $ok = $this->container->get(RecoveryService::class)->setBreakGlassStatus((int) $request['id'], $status);
             if (! $ok) {
-                return new WP_REST_Response(['message' => 'Not found'], 404);
+                return $this->notFound();
             }
             $this->container->get(AuditService::class)->log('break_glass_status', [
                 'result' => 'ok',

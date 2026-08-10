@@ -8,6 +8,7 @@ import { useTheme, type ThemeMode } from '../components/providers/ThemeProvider'
 import { hasAnyFeature, hasFeature } from '../lib/features';
 import { setPepperGuidanceEnabled } from '../lib/pepper/preferences';
 import { NoticeAlert, type Notice } from './shared/notice';
+import { __ } from '../lib/i18n';
 
 type RecoveryReadiness = {
   recovery_codes?: number;
@@ -129,19 +130,19 @@ export function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="Settings" description="Global behavior, recovery, and licensing." />
+      <PageHeader title={__('Settings', 'ncdlabs-site-access-policies')} description={__('Global behavior, recovery, and licensing.', 'ncdlabs-site-access-policies')} />
       <div className="wpapm-panel">
         <div className="wpapm-field">
-          <label>Theme</label>
+          <label>{__('Theme', 'ncdlabs-site-access-policies')}</label>
           <select value={theme} onChange={(e) => setTheme(e.target.value as ThemeMode)}>
-            <option value="system">System</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
+            <option value="system">{__('System', 'ncdlabs-site-access-policies')}</option>
+            <option value="light">{__('Light', 'ncdlabs-site-access-policies')}</option>
+            <option value="dark">{__('Dark', 'ncdlabs-site-access-policies')}</option>
           </select>
         </div>
         <label className="wpapm-checkbox">
           <input type="checkbox" checked={observe} onChange={(e) => setObserve(e.target.checked)} />
-          Global observe mode
+          {__('Global observe mode', 'ncdlabs-site-access-policies')}
         </label>
         <label className="wpapm-checkbox">
           <input
@@ -152,33 +153,33 @@ export function SettingsPage() {
               setPepperGuidanceEnabled(e.target.checked);
             }}
           />
-          Show PePper contextual guidance
+          {__('Show PePper contextual guidance', 'ncdlabs-site-access-policies')}
         </label>
         <label className="wpapm-checkbox">
           <input type="checkbox" checked={anonymizeIp} onChange={(e) => setAnonymizeIp(e.target.checked)} />
-          Anonymize IP addresses in audit records
+          {__('Anonymize IP addresses in audit records', 'ncdlabs-site-access-policies')}
         </label>
-        <div className="wpapm-field"><label>Audit retention (days)</label><input type="number" min="1" value={auditRetentionDays} onChange={(e) => setAuditRetentionDays(Number(e.target.value))} /></div>
+        <div className="wpapm-field"><label>{__('Audit retention (days)', 'ncdlabs-site-access-policies')}</label><input type="number" min="1" value={auditRetentionDays} onChange={(e) => setAuditRetentionDays(Number(e.target.value))} /></div>
         <div className="wpapm-field">
-          <label>Uninstall mode</label>
+          <label>{__('Uninstall mode', 'ncdlabs-site-access-policies')}</label>
           <select value={uninstallMode} onChange={(e) => setUninstallMode(e.target.value)}>
-            <option value="preserve">Preserve plugin data</option><option value="complete">Delete plugin data</option>
+            <option value="preserve">{__('Preserve plugin data', 'ncdlabs-site-access-policies')}</option><option value="complete">{__('Delete plugin data', 'ncdlabs-site-access-policies')}</option>
           </select>
         </div>
         <div className="wpapm-field">
-          <label htmlFor="wpapm-policy-ui">Policy editor mode</label>
+          <label htmlFor="wpapm-policy-ui">{__('Policy editor mode', 'ncdlabs-site-access-policies')}</label>
           <select id="wpapm-policy-ui" value={policyUi} onChange={(e) => setPolicyUi(e.target.value)}>
-            <option value="simple">Simple</option>
-            <option value="advanced">Advanced</option>
+            <option value="simple">{__('Simple', 'ncdlabs-site-access-policies')}</option>
+            <option value="advanced">{__('Advanced', 'ncdlabs-site-access-policies')}</option>
           </select>
           <p className="wpapm-field-hint">
             Advanced unlocks nested Who conditions (AND, OR, NOT). Either way, policies are still checked in order and the first match wins.
           </p>
         </div>
-        <Button onClick={() => void saveSettings()}>Save settings</Button>
+        <Button onClick={() => void saveSettings()}>{__('Save settings', 'ncdlabs-site-access-policies')}</Button>
       </div>
       <div className="wpapm-panel">
-        <h3 className="wpapm-section-title">Setup wizard</h3>
+        <h3 className="wpapm-section-title">{__('Setup wizard', 'ncdlabs-site-access-policies')}</h3>
         <p className="wpapm-field-hint">
           {setupMode
             ? <>Last setup recipe: <strong>{setupMode}</strong>.</>
@@ -191,30 +192,30 @@ export function SettingsPage() {
           data-wpapm-tour="setup-rerun"
           onClick={() => void rerunSetup()}
         >
-          Re-run setup wizard
+          {__('Re-run setup wizard', 'ncdlabs-site-access-policies')}
         </Button>
       </div>
       <div className="wpapm-panel">
-        <h3 className="wpapm-section-title">Recovery</h3>
+        <h3 className="wpapm-section-title">{__('Recovery', 'ncdlabs-site-access-policies')}</h3>
         <p className="wpapm-field-hint">{recoveryReadinessSummary(recoveryReadiness)}</p>
         <div className="wpapm-actions">
-          <Button variant="secondary" onClick={() => api<{ codes: string[] }>('/recovery/codes', { method: 'POST', body: '{}' }).then((r) => setCodes(r.codes)).catch((e: Error) => setNotice({ message: e.message, variant: 'danger' }))}>Generate recovery codes</Button>
-          <Button variant="secondary" onClick={() => api('/recovery/break-glass', { method: 'POST', body: '{}' }).then(() => { setNotice({ message: 'Break-glass token created. Keep a copy somewhere safe offline.', variant: 'success' }); return loadRecovery(); }).catch((e: Error) => setNotice({ message: e.message, variant: 'danger' }))}>Create break-glass</Button>
+          <Button variant="secondary" onClick={() => api<{ codes: string[] }>('/recovery/codes', { method: 'POST', body: '{}' }).then((r) => setCodes(r.codes)).catch((e: Error) => setNotice({ message: e.message, variant: 'danger' }))}>{__('Generate recovery codes', 'ncdlabs-site-access-policies')}</Button>
+          <Button variant="secondary" onClick={() => api('/recovery/break-glass', { method: 'POST', body: '{}' }).then(() => { setNotice({ message: 'Break-glass token created. Keep a copy somewhere safe offline.', variant: 'success' }); return loadRecovery(); }).catch((e: Error) => setNotice({ message: e.message, variant: 'danger' }))}>{__('Create break-glass', 'ncdlabs-site-access-policies')}</Button>
         </div>
         {codes.length > 0 && <pre className="wpapm-code-block">{codes.join('\n')}</pre>}
         <table className="wpapm-table wpapm-table--responsive">
-          <thead><tr><th>ID</th><th>Type</th><th>Status</th><th>Expires</th><th></th></tr></thead>
+          <thead><tr><th>{__('ID', 'ncdlabs-site-access-policies')}</th><th>{__('Type', 'ncdlabs-site-access-policies')}</th><th>{__('Status', 'ncdlabs-site-access-policies')}</th><th>{__('Expires', 'ncdlabs-site-access-policies')}</th><th></th></tr></thead>
           <tbody>
-            {recovery.length === 0 ? <tr><td colSpan={5}>No recovery records.</td></tr> : recovery.map((item) => {
+            {recovery.length === 0 ? <tr><td colSpan={5}>{__('No recovery records.', 'ncdlabs-site-access-policies')}</td></tr> : recovery.map((item) => {
               const status = String(item.status ?? 'enabled');
               const nextStatus = status === 'enabled' ? 'disabled' : 'enabled';
               return (
                 <tr key={String(item.id)}>
-                  <td data-label="ID">{String(item.id)}</td>
-                  <td data-label="Type">{String(item.type ?? item.kind ?? 'break-glass')}</td>
-                  <td data-label="Status"><StatusBadge status={status} /></td>
-                  <td data-label="Expires">{String(item.expires_at ?? '—')}</td>
-                  <td data-label="Actions">
+                  <td data-label={__('ID', 'ncdlabs-site-access-policies')}>{String(item.id)}</td>
+                  <td data-label={__('Type', 'ncdlabs-site-access-policies')}>{String(item.type ?? item.kind ?? 'break-glass')}</td>
+                  <td data-label={__('Status', 'ncdlabs-site-access-policies')}><StatusBadge status={status} /></td>
+                  <td data-label={__('Expires', 'ncdlabs-site-access-policies')}>{String(item.expires_at ?? '—')}</td>
+                  <td data-label={__('Actions', 'ncdlabs-site-access-policies')}>
                     <Button
                       variant="secondary"
                       size="compact"
@@ -237,7 +238,7 @@ export function SettingsPage() {
         </table>
       </div>
       <div className="wpapm-panel">
-        <h3 className="wpapm-section-title">License</h3>
+        <h3 className="wpapm-section-title">{__('License', 'ncdlabs-site-access-policies')}</h3>
         <pre className="wpapm-code-block">{JSON.stringify(license, null, 2)}</pre>
         <p className="wpapm-field-hint">
           Paid features need the Premium companion from{' '}
@@ -250,18 +251,18 @@ export function SettingsPage() {
           </a>
           . Free does not use license keys.{' '}
           <a href={window.wpapmAdmin.wiki} target="_blank" rel="noopener noreferrer">
-            Documentation
+            {__('Documentation', 'ncdlabs-site-access-policies')}
           </a>
         </p>
       </div>
       {enterpriseUnlocked ? (
         <div className="wpapm-panel">
-          <h3 className="wpapm-section-title">Enterprise IdPs</h3>
+          <h3 className="wpapm-section-title">{__('Enterprise IdPs', 'ncdlabs-site-access-policies')}</h3>
           <pre className="wpapm-code-block">{JSON.stringify(enterprise, null, 2)}</pre>
         </div>
       ) : (
         <div className="wpapm-panel">
-          <h3 className="wpapm-section-title">Enterprise</h3>
+          <h3 className="wpapm-section-title">{__('Enterprise', 'ncdlabs-site-access-policies')}</h3>
           <p className="wpapm-field-hint">
             Identity providers, SCIM, SIEM, and compliance evidence ship in Premium (Enterprise). See the Enterprise
             screen.
@@ -270,13 +271,13 @@ export function SettingsPage() {
       )}
       {cloudUnlocked ? (
         <div className="wpapm-panel">
-          <h3 className="wpapm-section-title">Cloud</h3>
+          <h3 className="wpapm-section-title">{__('Cloud', 'ncdlabs-site-access-policies')}</h3>
           <pre className="wpapm-code-block">{JSON.stringify(cloud, null, 2)}</pre>
         </div>
       ) : (
         <div className="wpapm-panel">
-          <h3 className="wpapm-section-title">Cloud</h3>
-          <p className="wpapm-field-hint">Cloud client features ship in Premium (Agency).</p>
+          <h3 className="wpapm-section-title">{__('Cloud', 'ncdlabs-site-access-policies')}</h3>
+          <p className="wpapm-field-hint">{__('Cloud client features ship in Premium (Agency).', 'ncdlabs-site-access-policies')}</p>
         </div>
       )}
       <NoticeAlert notice={notice} onDismiss={() => setNotice(null)} />

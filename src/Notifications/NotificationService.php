@@ -30,7 +30,8 @@ class NotificationService
         if ($email && (in_array($event, $basicEvents, true) || ! empty($settings['email_all']))) {
             wp_mail(
                 $email,
-                sprintf('[WPAPM] %s', $event),
+                /* translators: %s: value */
+                sprintf(__('[WPAPM] %s', 'ncdlabs-site-access-policies'), $event),
                 wp_json_encode($context, JSON_PRETTY_PRINT) ?: $event
             );
         }

@@ -6,6 +6,7 @@ import { Alert } from '../components/feedback/Alert';
 import { TableSkeleton } from '../components/feedback/Skeleton';
 import { Button } from '../components/ui/Button';
 import { StatusBadge } from '../components/ui/StatusBadge';
+import { __ } from '../lib/i18n';
 
 type Policy = {
   id: number;
@@ -77,20 +78,20 @@ export function PoliciesPage() {
   return (
     <>
       <PageHeader
-        title="Policies"
-        description="Policies are checked in order — the first match wins. Each one defines what is protected, how people sign in, who may access, and what happens afterward."
-        help="Policies are evaluated top to bottom. The first matching scope wins. Default Policy stays last."
-        primaryAction={<Button onClick={() => navigate('/policies/new')}>Policy wizard</Button>}
+        title={__('Policies', 'ncdlabs-site-access-policies')}
+        description={__('Policies are checked in order — the first match wins. Each one defines what is protected, how people sign in, who may access, and what happens afterward.', 'ncdlabs-site-access-policies')}
+        help={__('Policies are evaluated top to bottom. The first matching scope wins. Default Policy stays last.', 'ncdlabs-site-access-policies')}
+        primaryAction={<Button onClick={() => navigate('/policies/new')}>{__('Policy wizard', 'ncdlabs-site-access-policies')}</Button>}
       />
 
       {loadError ? (
-        <Alert variant="danger" title="Unable to load policies">
+        <Alert variant="danger" title={__('Unable to load policies', 'ncdlabs-site-access-policies')}>
           {loadError}
         </Alert>
       ) : null}
 
       {analysis && (analysis.errors.length > 0 || analysis.warnings.length > 0) ? (
-        <Alert variant={analysis.errors.length > 0 ? 'danger' : 'warning'} title="Policy analyzer">
+        <Alert variant={analysis.errors.length > 0 ? 'danger' : 'warning'} title={__('Policy analyzer', 'ncdlabs-site-access-policies')}>
           {analysis.errors.length} errors · {analysis.warnings.length} warnings
         </Alert>
       ) : null}
@@ -102,11 +103,11 @@ export function PoliciesPage() {
           <table className="wpapm-table wpapm-table--responsive">
             <thead>
               <tr>
-                <th>Order</th>
-                <th>Name</th>
-                <th>Scope</th>
-                <th>Status</th>
-                <th>Actions</th>
+                <th>{__('Order', 'ncdlabs-site-access-policies')}</th>
+                <th>{__('Name', 'ncdlabs-site-access-policies')}</th>
+                <th>{__('Scope', 'ncdlabs-site-access-policies')}</th>
+                <th>{__('Status', 'ncdlabs-site-access-policies')}</th>
+                <th>{__('Actions', 'ncdlabs-site-access-policies')}</th>
               </tr>
             </thead>
             <tbody>
@@ -118,30 +119,30 @@ export function PoliciesPage() {
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={() => void drop(p.id)}
                 >
-                  <td data-label="Order">{p.is_default ? '—' : p.sort_order}</td>
-                  <td data-label="Name">
+                  <td data-label={__('Order', 'ncdlabs-site-access-policies')}>{p.is_default ? '—' : p.sort_order}</td>
+                  <td data-label={__('Name', 'ncdlabs-site-access-policies')}>
                     <Link to={`/policies/${p.id}`}>{p.name}</Link>{' '}
-                    {p.is_default ? <span className="wpapm-badge">Default</span> : null}
+                    {p.is_default ? <span className="wpapm-badge">{__('Default', 'ncdlabs-site-access-policies')}</span> : null}
                   </td>
-                  <td data-label="Scope">
+                  <td data-label={__('Scope', 'ncdlabs-site-access-policies')}>
                     {p.scope_type}
                     {p.scope_value ? `: ${p.scope_value}` : ''}
                   </td>
-                  <td data-label="Status">
+                  <td data-label={__('Status', 'ncdlabs-site-access-policies')}>
                     <StatusBadge status={p.status} />
                   </td>
-                  <td data-label="Actions">
+                  <td data-label={__('Actions', 'ncdlabs-site-access-policies')}>
                     {!p.is_default ? (
                       <div className="wpapm-actions">
                         <Button variant="secondary" size="compact" onClick={() => void move(p.id, -1)}>
-                          Up
+                          {__('Up', 'ncdlabs-site-access-policies')}
                         </Button>
                         <Button variant="secondary" size="compact" onClick={() => void move(p.id, 1)}>
-                          Down
+                          {__('Down', 'ncdlabs-site-access-policies')}
                         </Button>
                       </div>
                     ) : (
-                      <span className="wpapm-field-hint">Fixed last</span>
+                      <span className="wpapm-field-hint">{__('Fixed last', 'ncdlabs-site-access-policies')}</span>
                     )}
                   </td>
                 </tr>

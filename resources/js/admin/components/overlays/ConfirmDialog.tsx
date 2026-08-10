@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Button } from '../ui/Button';
 import { Dialog } from './Dialog';
+import { __ } from '../../lib/i18n';
 
 type Props = {
   open: boolean;
@@ -17,7 +18,7 @@ export function ConfirmDialog({
   open,
   title,
   children,
-  confirmLabel = 'Confirm',
+  confirmLabel = __('Confirm', 'ncdlabs-site-access-policies'),
   busy = false,
   onConfirm,
   onClose,
@@ -31,7 +32,7 @@ export function ConfirmDialog({
       footer={
         <div className="wpapm-actions wpapm-actions--dialog wpapm-actions--spread">
           <Button variant="secondary" onClick={onClose} disabled={busy}>
-            Cancel
+            {__('Cancel', 'ncdlabs-site-access-policies')}
           </Button>
           <Button variant="danger" loading={busy} onClick={onConfirm}>
             {confirmLabel}

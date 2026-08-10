@@ -70,7 +70,7 @@ final class PasswordService
     {
         $password = (string) ($data['password'] ?? '');
         if (strlen($password) < 8) {
-            throw new \InvalidArgumentException('Password must be at least 8 characters.');
+            throw new \InvalidArgumentException(__('Password must be at least 8 characters.', 'ncdlabs-site-access-policies'));
         }
 
         global $wpdb;
@@ -79,7 +79,7 @@ final class PasswordService
             TableNames::passwords(),
             [
                 'uuid' => wp_generate_uuid4(),
-                'name' => (string) ($data['name'] ?? 'Password'),
+                'name' => (string) ($data['name'] ?? __('Password', 'ncdlabs-site-access-policies')),
                 'password_hash' => wp_hash_password($password),
                 'status' => (string) ($data['status'] ?? 'enabled'),
                 'policy_id' => null,
@@ -109,7 +109,7 @@ final class PasswordService
     public function assignToPolicies(int $passwordId, array $policyIds): void
     {
         if ($passwordId <= 0 || ! $this->find($passwordId)) {
-            throw new \InvalidArgumentException('Password not found.');
+            throw new \InvalidArgumentException(__('Password not found.', 'ncdlabs-site-access-policies'));
         }
 
         $policyIds = $this->normalizePolicyIds($policyIds);
@@ -150,7 +150,7 @@ final class PasswordService
     public function rotate(int $id, string $newPassword, bool $revokeSessions = true, ?string $expiresAt = null): void
     {
         if (strlen($newPassword) < 8) {
-            throw new \InvalidArgumentException('Password must be at least 8 characters.');
+            throw new \InvalidArgumentException(__('Password must be at least 8 characters.', 'ncdlabs-site-access-policies'));
         }
 
         global $wpdb;
@@ -196,7 +196,7 @@ final class PasswordService
     public function revoke(int $id): void
     {
         if ($id <= 0 || ! $this->find($id)) {
-            throw new \InvalidArgumentException('Password not found.');
+            throw new \InvalidArgumentException(__('Password not found.', 'ncdlabs-site-access-policies'));
         }
 
         // Drop policy links so challenges do not target a dead credential.

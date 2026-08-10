@@ -9,6 +9,7 @@ import { PasswordInput } from '../components/ui/PasswordInput';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { ConfirmDialog } from '../components/overlays/ConfirmDialog';
 import { CheckboxMultiSelect } from '../components/ui/CheckboxMultiSelect';
+import { __ } from '../lib/i18n';
 
 type VaultPassword = {
   id: number;
@@ -167,9 +168,9 @@ export function PasswordsPage() {
   return (
     <>
       <PageHeader
-        title="Passwords"
-        description="Vault of named shared credentials. Assign one password to many policies; each policy may use at most one."
-        help="Hashes are never shown. Forgotten passwords are replaced (rotated), not recovered. Association is optional."
+        title={__('Passwords', 'ncdlabs-site-access-policies')}
+        description={__('Vault of named shared credentials. Assign one password to many policies; each policy may use at most one.', 'ncdlabs-site-access-policies')}
+        help={__('Hashes are never shown. Forgotten passwords are replaced (rotated), not recovered. Association is optional.', 'ncdlabs-site-access-policies')}
       />
       {msg ? (
         <Alert
@@ -183,11 +184,11 @@ export function PasswordsPage() {
       ) : null}
       <div className="wpapm-panel">
         <div className="wpapm-field">
-          <label htmlFor="wpapm-password-name">Name</label>
+          <label htmlFor="wpapm-password-name">{__('Name', 'ncdlabs-site-access-policies')}</label>
           <input id="wpapm-password-name" value={name} onChange={(e) => setName(e.target.value)} />
         </div>
         <div className="wpapm-field">
-          <label htmlFor="wpapm-password-create">New password</label>
+          <label htmlFor="wpapm-password-create">{__('New password', 'ncdlabs-site-access-policies')}</label>
           <PasswordInput
             id="wpapm-password-create"
             value={password}
@@ -195,24 +196,24 @@ export function PasswordsPage() {
             autoComplete="new-password"
           />
           <p className="wpapm-field-hint">
-            After save, only “Password configured” is shown — never the value or hash.
+            {__('After save, only “Password configured” is shown — never the value or hash.', 'ncdlabs-site-access-policies')}
           </p>
         </div>
         <CheckboxMultiSelect
           id="wpapm-password-create-policies"
-          label="Assign to policies"
+          label={__('Assign to policies', 'ncdlabs-site-access-policies')}
           options={policyOptions}
           value={createPolicyIds}
           onChange={setCreatePolicyIds}
           emptyMessage="No policies yet — create the password now and assign later."
           hint="Each selected policy will use this vault password (replacing any previous assignment)."
         />
-        <Button onClick={() => void create()}>Add password</Button>
+        <Button onClick={() => void create()}>{__('Add password', 'ncdlabs-site-access-policies')}</Button>
       </div>
-      <div className="wpapm-vault-list" aria-label="Password vault">
+      <div className="wpapm-vault-list" aria-label={__('Password vault', 'ncdlabs-site-access-policies')}>
         {rows.length === 0 ? (
           <div className="wpapm-panel">
-            <p className="wpapm-field-hint">No vault passwords yet. Add one above.</p>
+            <p className="wpapm-field-hint">{__('No vault passwords yet. Add one above.', 'ncdlabs-site-access-policies')}</p>
           </div>
         ) : null}
         {rows.map((r) => {
@@ -224,7 +225,7 @@ export function PasswordsPage() {
                   <h3 className="wpapm-vault-card__title">{r.name}</h3>
                   <StatusBadge status={r.status} />
                 </div>
-                <IconActionButton label="Revoke" variant="danger" onClick={() => setRevokeId(id)}>
+                <IconActionButton label={__('Revoke', 'ncdlabs-site-access-policies')} variant="danger" onClick={() => setRevokeId(id)}>
                   <Icons.trash />
                 </IconActionButton>
               </header>
@@ -232,7 +233,7 @@ export function PasswordsPage() {
               <div className="wpapm-vault-card__grid">
                 <section className="wpapm-vault-card__section" aria-labelledby={`wpapm-vault-policies-${id}`}>
                   <h4 id={`wpapm-vault-policies-${id}`} className="wpapm-vault-card__label">
-                    Assigned policies
+                    {__('Assigned policies', 'ncdlabs-site-access-policies')}
                   </h4>
                   <CheckboxMultiSelect
                     id={`wpapm-password-policies-${id}`}
@@ -244,13 +245,13 @@ export function PasswordsPage() {
                     emptyMessage="No policies available."
                   />
                   <Button variant="secondary" size="compact" onClick={() => void saveAssignment(id)}>
-                    Save assignment
+                    {__('Save assignment', 'ncdlabs-site-access-policies')}
                   </Button>
                 </section>
 
                 <section className="wpapm-vault-card__section" aria-labelledby={`wpapm-vault-rotate-${id}`}>
                   <h4 id={`wpapm-vault-rotate-${id}`} className="wpapm-vault-card__label">
-                    Rotate password
+                    {__('Rotate password', 'ncdlabs-site-access-policies')}
                   </h4>
                   <PasswordInput
                     aria-label={`New password for ${r.name}`}
@@ -261,13 +262,13 @@ export function PasswordsPage() {
                     autoComplete="new-password"
                   />
                   <Button variant="secondary" size="compact" onClick={() => void rotate(id)}>
-                    Rotate
+                    {__('Rotate', 'ncdlabs-site-access-policies')}
                   </Button>
                 </section>
 
                 <section className="wpapm-vault-card__section" aria-labelledby={`wpapm-vault-expires-${id}`}>
                   <h4 id={`wpapm-vault-expires-${id}`} className="wpapm-vault-card__label">
-                    Expiration
+                    {__('Expiration', 'ncdlabs-site-access-policies')}
                   </h4>
                   <input
                     type="date"
@@ -278,7 +279,7 @@ export function PasswordsPage() {
                     }
                   />
                   <Button variant="secondary" size="compact" onClick={() => void saveExpiration(id)}>
-                    Save expiration
+                    {__('Save expiration', 'ncdlabs-site-access-policies')}
                   </Button>
                 </section>
               </div>
@@ -288,14 +289,14 @@ export function PasswordsPage() {
       </div>
       <ConfirmDialog
         open={revokeId !== null}
-        title="Revoke password?"
-        confirmLabel="Revoke"
+        title={__('Revoke password?', 'ncdlabs-site-access-policies')}
+        confirmLabel={__('Revoke', 'ncdlabs-site-access-policies')}
         busy={busy}
         onConfirm={() => void confirmRevoke()}
         onClose={() => setRevokeId(null)}
       >
         <p>
-          This credential will stop working immediately and will be removed from any assigned policies.
+          {__('This credential will stop working immediately and will be removed from any assigned policies.', 'ncdlabs-site-access-policies')}
         </p>
       </ConfirmDialog>
     </>

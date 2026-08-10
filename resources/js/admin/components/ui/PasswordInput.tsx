@@ -1,5 +1,6 @@
 import { useId, useState, type InputHTMLAttributes } from 'react';
 import { Icons } from './icons';
+import { __ } from '../../lib/i18n';
 
 type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & {
   /** Extra class on the outer wrapper (not the input). */
@@ -29,7 +30,7 @@ export function PasswordInput({
       <button
         type="button"
         className="wpapm-password-input__toggle"
-        aria-label={visible ? 'Hide password' : 'Show password'}
+        aria-label={visible ? __('Hide password', 'ncdlabs-site-access-policies') : __('Show password', 'ncdlabs-site-access-policies')}
         aria-pressed={visible}
         aria-controls={inputId}
         disabled={disabled}

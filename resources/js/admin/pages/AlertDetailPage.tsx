@@ -7,6 +7,7 @@ import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/StatusBadge';
 import { PepperMascot } from '../components/Pepper';
 import { useToast } from '../components/providers/ToastProvider';
+import { __ } from '../lib/i18n';
 
 type Autofix = {
   available?: boolean;
@@ -103,18 +104,18 @@ export function AlertDetailPage() {
     return (
       <article className="wpapm-alert-coach">
         <div className="wpapm-alert-coach__stage">
-          <PepperMascot pose="concerned" size="large" alt="PePper looking concerned" />
+          <PepperMascot pose="concerned" size="large" alt={__('PePper looking concerned', 'ncdlabs-site-access-policies')} />
           <div className="wpapm-alert-coach__intro">
-            <h1 className="wpapm-alert-coach__title">Could not load this alert</h1>
+            <h1 className="wpapm-alert-coach__title">{__('Could not load this alert', 'ncdlabs-site-access-policies')}</h1>
             <p className="wpapm-alert-coach__lead">{error}</p>
           </div>
         </div>
         <footer className="wpapm-alert-coach__footer">
           <div className="wpapm-actions wpapm-actions--spread">
             <Button variant="secondary" onClick={goBack}>
-              Cancel
+              {__('Cancel', 'ncdlabs-site-access-policies')}
             </Button>
-            <Button onClick={load}>Try again</Button>
+            <Button onClick={load}>{__('Try again', 'ncdlabs-site-access-policies')}</Button>
           </div>
         </footer>
       </article>
@@ -125,21 +126,21 @@ export function AlertDetailPage() {
     return (
       <article className="wpapm-alert-coach wpapm-alert-coach--resolved">
         <div className="wpapm-alert-coach__stage">
-          <PepperMascot pose="success" size="large" alt="PePper giving a thumbs up" />
+          <PepperMascot pose="success" size="large" alt={__('PePper giving a thumbs up', 'ncdlabs-site-access-policies')} />
           <div className="wpapm-alert-coach__intro">
-            <p className="wpapm-alert-coach__eyebrow">All clear</p>
-            <h1 className="wpapm-alert-coach__title">This alert is resolved</h1>
+            <p className="wpapm-alert-coach__eyebrow">{__('All clear', 'ncdlabs-site-access-policies')}</p>
+            <h1 className="wpapm-alert-coach__title">{__('This alert is resolved', 'ncdlabs-site-access-policies')}</h1>
             <p className="wpapm-alert-coach__lead">
-              This configuration issue was fixed or no longer applies.
+              {__('This configuration issue was fixed or no longer applies.', 'ncdlabs-site-access-policies')}
             </p>
           </div>
         </div>
         <footer className="wpapm-alert-coach__footer">
           <div className="wpapm-actions wpapm-actions--spread">
             <Button variant="secondary" onClick={() => navigate('/diagnostics')}>
-              Diagnostics
+              {__('Diagnostics', 'ncdlabs-site-access-policies')}
             </Button>
-            <Button onClick={goBack}>Back to Dashboard</Button>
+            <Button onClick={goBack}>{__('Back to Dashboard', 'ncdlabs-site-access-policies')}</Button>
           </div>
         </footer>
       </article>
@@ -164,16 +165,16 @@ export function AlertDetailPage() {
     <article className="wpapm-alert-coach" aria-labelledby="wpapm-alert-coach-title">
       <div className="wpapm-alert-coach__stage">
         <div className="wpapm-alert-coach__mascot">
-          <PepperMascot pose="concerned" size="large" alt="PePper explaining a critical alert" />
+          <PepperMascot pose="concerned" size="large" alt={__('PePper explaining a critical alert', 'ncdlabs-site-access-policies')} />
         </div>
         <div className="wpapm-alert-coach__intro">
           <div className="wpapm-alert-coach__badges">
-            <Badge tone="danger">Critical</Badge>
-            {autofix ? <Badge tone="info">Auto-fix ready</Badge> : null}
-            {guideOnly ? <Badge tone="neutral">Manual setup</Badge> : null}
+            <Badge tone="danger">{__('Critical', 'ncdlabs-site-access-policies')}</Badge>
+            {autofix ? <Badge tone="info">{__('Auto-fix ready', 'ncdlabs-site-access-policies')}</Badge> : null}
+            {guideOnly ? <Badge tone="neutral">{__('Manual setup', 'ncdlabs-site-access-policies')}</Badge> : null}
             {data.policy_id ? <Badge tone="neutral">Policy #{data.policy_id}</Badge> : null}
           </div>
-          <p className="wpapm-alert-coach__eyebrow">PePper found a problem</p>
+          <p className="wpapm-alert-coach__eyebrow">{__('PePper found a problem', 'ncdlabs-site-access-policies')}</p>
           <h1 id="wpapm-alert-coach-title" className="wpapm-alert-coach__title">
             {data.title}
           </h1>
@@ -183,7 +184,7 @@ export function AlertDetailPage() {
 
       <div className="wpapm-alert-coach__body">
         <section className="wpapm-alert-coach__section">
-          <h2 className="wpapm-alert-coach__section-title">What&apos;s going on</h2>
+          <h2 className="wpapm-alert-coach__section-title">{__('What&apos;s going on', 'ncdlabs-site-access-policies')}</h2>
           <p className="wpapm-alert-coach__copy">{data.message}</p>
           {data.explanation.slice(1).map((paragraph, index) => (
             <p key={`explain-${index}`} className="wpapm-alert-coach__copy">
@@ -193,7 +194,7 @@ export function AlertDetailPage() {
         </section>
 
         <section className="wpapm-alert-coach__section">
-          <h2 className="wpapm-alert-coach__section-title">Why it matters</h2>
+          <h2 className="wpapm-alert-coach__section-title">{__('Why it matters', 'ncdlabs-site-access-policies')}</h2>
           <p className="wpapm-alert-coach__copy">{data.impact}</p>
         </section>
 
@@ -212,7 +213,7 @@ export function AlertDetailPage() {
                 </p>
               ) : (
                 <p className="wpapm-alert-coach__copy">
-                  PePper can’t apply this change for you. Here’s what to do:
+                  {__('PePper can’t apply this change for you. Here’s what to do:', 'ncdlabs-site-access-policies')}
                 </p>
               )}
               <ol className="wpapm-alert-coach__steps">
@@ -235,7 +236,7 @@ export function AlertDetailPage() {
           )}
           {!autofix && !docsUrl && !data.edit_path ? (
             <Alert variant="info" compact>
-              Check Diagnostics if you want more detail about this environment.
+              {__('Check Diagnostics if you want more detail about this environment.', 'ncdlabs-site-access-policies')}
             </Alert>
           ) : null}
         </section>
@@ -244,11 +245,11 @@ export function AlertDetailPage() {
       <footer className="wpapm-alert-coach__footer">
         <div className="wpapm-actions wpapm-actions--spread">
           <Button variant="secondary" onClick={goBack} disabled={busy}>
-            Cancel
+            {__('Cancel', 'ncdlabs-site-access-policies')}
           </Button>
           {autofix ? (
             <Button variant={fixVariant} loading={busy} disabled={busy} onClick={() => void applyFix()}>
-              Fix
+              {__('Fix', 'ncdlabs-site-access-policies')}
             </Button>
           ) : null}
           {guideOnly ? (
@@ -257,7 +258,7 @@ export function AlertDetailPage() {
             </Button>
           ) : null}
           {canEdit ? (
-            <Button onClick={() => navigate(data.edit_path!)}>Edit policy</Button>
+            <Button onClick={() => navigate(data.edit_path!)}>{__('Edit policy', 'ncdlabs-site-access-policies')}</Button>
           ) : null}
         </div>
       </footer>

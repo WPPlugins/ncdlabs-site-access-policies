@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Button } from '../ui/Button';
 import { HelpTooltip } from '../feedback/HelpTooltip';
+import { __ } from '../../lib/i18n';
 
 type Crumb = { label: string; to?: string };
 
@@ -31,7 +32,7 @@ export function PageHeader({
     <header className="wpapm-page-header">
       <div>
         {breadcrumbs && breadcrumbs.length > 0 ? (
-          <nav className="wpapm-breadcrumbs" aria-label="Breadcrumb">
+          <nav className="wpapm-breadcrumbs" aria-label={__('Breadcrumb', 'ncdlabs-site-access-policies')}>
             {breadcrumbs.map((c, i) => (
               <span key={`${c.label}-${i}`}>
                 {i > 0 ? ' / ' : null}

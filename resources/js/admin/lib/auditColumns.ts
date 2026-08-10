@@ -1,3 +1,4 @@
+import { __ } from './i18n';
 export const AUDIT_COLUMNS_STORAGE_KEY = 'wpapm-audit-columns';
 
 export type AuditColumnId =
@@ -23,21 +24,21 @@ export type AuditColumnDef = {
 };
 
 export const AUDIT_COLUMN_CATALOG: AuditColumnDef[] = [
-  { id: 'created_at', label: 'When' },
-  { id: 'user', label: 'User' },
-  { id: 'event_type', label: 'Event' },
-  { id: 'result', label: 'Result' },
-  { id: 'severity', label: 'Severity' },
-  { id: 'reason', label: 'Reason' },
-  { id: 'id', label: 'ID' },
-  { id: 'actor', label: 'Actor' },
-  { id: 'subject', label: 'Subject' },
-  { id: 'policy_id', label: 'Policy ID' },
-  { id: 'user_id', label: 'User ID' },
-  { id: 'credential_id', label: 'Credential' },
-  { id: 'ip_address', label: 'IP' },
-  { id: 'user_agent', label: 'User agent' },
-  { id: 'metadata', label: 'Metadata' },
+  { id: 'created_at', label: __('When', 'ncdlabs-site-access-policies') },
+  { id: 'user', label: __('User', 'ncdlabs-site-access-policies') },
+  { id: 'event_type', label: __('Event', 'ncdlabs-site-access-policies') },
+  { id: 'result', label: __('Result', 'ncdlabs-site-access-policies') },
+  { id: 'severity', label: __('Severity', 'ncdlabs-site-access-policies') },
+  { id: 'reason', label: __('Reason', 'ncdlabs-site-access-policies') },
+  { id: 'id', label: __('ID', 'ncdlabs-site-access-policies') },
+  { id: 'actor', label: __('Actor', 'ncdlabs-site-access-policies') },
+  { id: 'subject', label: __('Subject', 'ncdlabs-site-access-policies') },
+  { id: 'policy_id', label: __('Policy ID', 'ncdlabs-site-access-policies') },
+  { id: 'user_id', label: __('User ID', 'ncdlabs-site-access-policies') },
+  { id: 'credential_id', label: __('Credential', 'ncdlabs-site-access-policies') },
+  { id: 'ip_address', label: __('IP', 'ncdlabs-site-access-policies') },
+  { id: 'user_agent', label: __('User agent', 'ncdlabs-site-access-policies') },
+  { id: 'metadata', label: __('Metadata', 'ncdlabs-site-access-policies') },
 ];
 
 export const AUDIT_COLUMN_DEFAULTS: AuditColumnId[] = [

@@ -41,7 +41,7 @@ final class RecoveryService
             'recovery_type' => 'break_glass',
             'token_hash' => hash('sha256', $token),
             'status' => 'disabled',
-            'metadata' => wp_json_encode(['label' => 'Break-glass recovery']),
+            'metadata' => wp_json_encode(['label' => __('Break-glass recovery', 'ncdlabs-site-access-policies')]),
             'created_at' => current_time('mysql', true),
         ]);
 
@@ -56,7 +56,7 @@ final class RecoveryService
     public function setBreakGlassStatus(int $id, string $status): bool
     {
         if (! in_array($status, ['enabled', 'disabled'], true)) {
-            throw new \InvalidArgumentException('Invalid break-glass status.');
+            throw new \InvalidArgumentException(__('Invalid break-glass status.', 'ncdlabs-site-access-policies'));
         }
 
         global $wpdb;
@@ -181,11 +181,11 @@ final class RecoveryService
         $errors = [];
         $methods = $policy['auth_methods'] ?? [];
         if ($methods === ['passkey'] && ! $this->readiness()['ready']) {
-            $errors[] = 'Passkey-only policies require a recovery path.';
+            $errors[] = __('Passkey-only policies require a recovery path.', 'ncdlabs-site-access-policies');
         }
 
         if (empty($methods) && ($policy['authz']['mode'] ?? '') === 'default_deny' && empty($policy['is_default'])) {
-            $errors[] = 'Policy has no viable authentication method.';
+            $errors[] = __('Policy has no viable authentication method.', 'ncdlabs-site-access-policies');
         }
 
         return $errors;

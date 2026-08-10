@@ -101,8 +101,8 @@ final class SetupWizardService
             ],
             [
                 'id' => 'path_protection',
-                'label' => __('Path / Area Protection', 'ncdlabs-site-access-policies'),
-                'description' => __('Protect a hostname or URL path; the rest of the site follows the Default Policy.', 'ncdlabs-site-access-policies'),
+                'label' => __('Domain / Path Protection', 'ncdlabs-site-access-policies'),
+                'description' => __('Protect a domain name or URL path; the rest of the site follows the Default Policy.', 'ncdlabs-site-access-policies'),
                 'edition' => Edition::Free->value,
                 'fields' => ['scope_required', 'access_style', 'password', 'roles', 'session'],
                 'defaults' => SetupAxes::recipeDefaults('path_protection'),

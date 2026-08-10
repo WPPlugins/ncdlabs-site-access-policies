@@ -1,3 +1,4 @@
+import { __, sprintf } from './i18n';
 export type AuthzPredType =
   | 'allow_all'
   | 'any_logged_in'
@@ -24,33 +25,56 @@ export function summarizeAuthz(node: AuthzNode): string {
     const p = node.params || {};
     switch (node.type) {
       case 'allow_all':
-        return 'Anyone who completes authentication';
+        return __('Anyone who completes authentication', 'ncdlabs-site-access-policies');
       case 'any_logged_in':
-        return 'Any logged-in user';
+        return __('Any logged-in user', 'ncdlabs-site-access-policies');
       case 'password_holder':
-        return 'Password holder';
+        return __('Password holder', 'ncdlabs-site-access-policies');
       case 'passkey_holder':
-        return 'Passkey holder';
+        return __('Passkey holder', 'ncdlabs-site-access-policies');
       case 'user_ids':
-        return `User in {${((p.ids as number[]) || []).join(',')}}`;
+        return sprintf(
+          /* translators: %s: comma-separated user IDs */
+          __('User in {%s}', 'ncdlabs-site-access-policies'),
+          ((p.ids as number[]) || []).join(',')
+        );
       case 'roles':
-        return `Role in {${((p.roles as string[]) || []).join(',')}}`;
+        return sprintf(
+          /* translators: %s: comma-separated role slugs */
+          __('Role in {%s}', 'ncdlabs-site-access-policies'),
+          ((p.roles as string[]) || []).join(',')
+        );
       case 'capabilities':
-        return `Capability in {${((p.capabilities as string[]) || []).join(',')}}`;
+        return sprintf(
+          /* translators: %s: comma-separated capabilities */
+          __('Capability in {%s}', 'ncdlabs-site-access-policies'),
+          ((p.capabilities as string[]) || []).join(',')
+        );
       case 'access_group_ids':
-        return `Access group in {${((p.ids as number[]) || []).join(',')}}`;
+        return sprintf(
+          /* translators: %s: comma-separated access group IDs */
+          __('Access group in {%s}', 'ncdlabs-site-access-policies'),
+          ((p.ids as number[]) || []).join(',')
+        );
       case 'email_domain':
-        return 'Approved email domain';
+        return __('Approved email domain', 'ncdlabs-site-access-policies');
       case 'authorized_user_record':
-        return 'Authorized user record';
+        return __('Authorized user record', 'ncdlabs-site-access-policies');
       default:
         return node.type;
     }
   }
   if (node.op === 'not') {
-    return `NOT (${summarizeAuthz(node.children[0])})`;
+    return sprintf(
+      /* translators: %s: nested authorization rule summary */
+      __('NOT (%s)', 'ncdlabs-site-access-policies'),
+      summarizeAuthz(node.children[0])
+    );
   }
-  const join = node.op === 'and' ? ' AND ' : ' OR ';
+  const join =
+    node.op === 'and'
+      ? __(' AND ', 'ncdlabs-site-access-policies')
+      : __(' OR ', 'ncdlabs-site-access-policies');
   return `(${node.children.map(summarizeAuthz).join(join)})`;
 }
 

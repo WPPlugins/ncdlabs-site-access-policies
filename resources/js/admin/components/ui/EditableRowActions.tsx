@@ -1,5 +1,6 @@
 import { IconActionButton } from './IconActionButton';
 import { Icons } from './icons';
+import { __ } from '../../lib/i18n';
 
 type Props = {
   editing: boolean;
@@ -24,10 +25,10 @@ export function EditableRowActions({
   onCancel,
   onSave,
   onRevoke,
-  revokeLabel = 'Revoke',
-  editLabel = 'Edit',
-  saveLabel = 'Save',
-  cancelLabel = 'Cancel',
+  revokeLabel = __('Revoke', 'ncdlabs-site-access-policies'),
+  editLabel = __('Edit', 'ncdlabs-site-access-policies'),
+  saveLabel = __('Save', 'ncdlabs-site-access-policies'),
+  cancelLabel = __('Cancel', 'ncdlabs-site-access-policies'),
 }: Props) {
   return (
     <div className="wpapm-actions wpapm-actions--end">

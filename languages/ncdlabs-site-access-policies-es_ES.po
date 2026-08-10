@@ -1,0 +1,4172 @@
+# Copyright (C) 2026 Lou Grossi
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: ncdLabs Site Access Policies 1.0.2\n"
+"Report-Msgid-Bugs-To: https://ncdlabs.com/\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-08-03T05:56:32+00:00\n"
+"PO-Revision-Date: 2026-08-03T05:56:32+00:00\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: ncdlabs-site-access-policies\n"
+"Language: es\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. #-#-#-#-#  ncdlabs-site-access-policies.pot (ncdLabs Site Access Policies 1.0.2)  #-#-#-#-#
+#. Plugin Name of the plugin
+#: ncdlabs-site-access-policies.php src/Admin/AdminApp.php:21
+#: src/Support/Privacy.php:12 src/Support/Privacy.php:22
+#: src/Support/Privacy.php:40 resources/js/admin/components/Shell.tsx:215
+#: resources/js/admin/components/overlays/WelcomeDialog.tsx:60
+#: build/admin.js:1
+msgid "ncdLabs Site Access Policies"
+msgstr "Políticas de acceso al sitio de ncdLabs"
+
+#. Plugin URI of the plugin
+#: ncdlabs-site-access-policies.php
+msgid "https://ncdlabs.com/ncdlabs-site-access-policies/"
+msgstr "https://ncdlabs.com/ncdlabs-site-access-policies/"
+
+#. Description of the plugin
+#: ncdlabs-site-access-policies.php
+msgid ""
+"Modern Identity and Access Management for WordPress — policy-based site, "
+"hostname, and path protection with passwords, passkeys, and WordPress users."
+msgstr "Gestión moderna de identidad y acceso para WordPress: protección de sitios, nombres de host y rutas basada en políticas con contraseñas, claves de acceso y usuarios de WordPress."
+
+#. Author of the plugin
+#: ncdlabs-site-access-policies.php
+msgid "Lou Grossi"
+msgstr "Lou Grossi"
+
+#. Author URI of the plugin
+#: ncdlabs-site-access-policies.php
+msgid "https://ncdlabs.com"
+msgstr "https://ncdlabs.com"
+
+#: src/Admin/AdminApp.php:22 resources/js/admin/components/Shell.tsx:248
+#: build/admin.js:1
+msgid "Access Policies"
+msgstr "Políticas de acceso"
+
+#: src/Admin/AdminApp.php:34 src/Admin/StyleGuide.php:83
+msgid "You do not have permission to access this page."
+msgstr "No tienes permiso para acceder a esta página."
+
+#: src/Admin/StyleGuide.php:31 src/Admin/StyleGuide.php:32
+msgid "Style guide"
+msgstr "guía de estilo"
+
+#: src/Appearance/AppearanceService.php:17 src/Policy/ChallengeRenderer.php:53
+#: src/Policy/ChallengeRenderer.php:237
+msgid "Protected site"
+msgstr "Sitio protegido"
+
+#: src/Appearance/AppearanceService.php:18 src/Policy/ChallengeRenderer.php:54
+#: src/Policy/ChallengeRenderer.php:238
+msgid "Authenticate to continue."
+msgstr "Autenticarse para continuar."
+
+#: src/Appearance/AppearanceService.php:19 src/Policy/ChallengeRenderer.php:239
+#: src/Policy/Enforcement.php:388
+msgid "You are not authorized to view this resource."
+msgstr "No está autorizado a ver este recurso."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:21
+#: resources/js/admin/components/feedback/Alert.tsx:50
+#: build/admin.js:1
+msgid "Dismiss"
+msgstr "Despedir"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:27
+msgid "Protect this site"
+msgstr "Proteger este sitio"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:28
+msgid "Run the setup assistant to create your first access policy."
+msgstr "Ejecute el asistente de configuración para crear su primera política de acceso."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:29
+#: src/Application/Pepper/PepperMessageCatalog.php:43
+msgid "Open setup"
+msgstr "Abrir configuración"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:34
+msgid "No custom policies yet"
+msgstr "Aún no hay políticas personalizadas"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:35
+msgid ""
+"Policies decide who can reach paths and hosts. Create one when you are ready."
+msgstr "Las políticas deciden quién puede llegar a las rutas y a los hosts. Crea uno cuando estés listo."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:36
+msgid "Create a policy"
+msgstr "Crear una política"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:41
+msgid "Welcome"
+msgstr "Bienvenido"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:42
+msgid "Set up protection for this site. The setup assistant takes a few steps."
+msgstr "Configure la protección para este sitio. El asistente de configuración realiza unos pocos pasos."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:48
+msgid "Setup in progress"
+msgstr "Configuración en progreso"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:49
+msgid "Finish the remaining setup steps."
+msgstr "Finalice los pasos de configuración restantes."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:50
+msgid "Continue setup"
+msgstr "Continuar con la configuración"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:55
+msgid "Site protected"
+msgstr "Sitio protegido"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:56
+msgid "Protection is active. Tips stay brief unless something needs attention."
+msgstr "La protección está activa. Los consejos son breves a menos que algo necesite atención."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:61
+msgid "This needs a fix"
+msgstr "Esto necesita una solución"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:62
+msgid ""
+"A critical configuration issue needs attention. Review the recommendation "
+"first."
+msgstr "Un problema de configuración crítico necesita atención. Primero revise la recomendación."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:63
+#: src/Application/Pepper/PepperMessageCatalog.php:70
+msgid "Review"
+msgstr "Revisar"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:68
+msgid "A few steps left"
+msgstr "Quedan unos pasos"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:69
+msgid "A few configuration steps remain."
+msgstr "Quedan algunos pasos de configuración."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:75
+#: src/Diagnostics/DashboardService.php:398
+msgid "Observe Mode"
+msgstr "Modo de observación"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:76
+msgid ""
+"Policies are evaluated without blocking visitors — useful while you validate "
+"rules."
+msgstr "Las políticas se evalúan sin bloquear a los visitantes, lo que resulta útil mientras validas las reglas."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:77
+#: src/Diagnostics/DashboardService.php:481
+msgid "Review policies"
+msgstr "Revisar políticas"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:82
+msgid "Passkeys resist phishing"
+msgstr "Las claves de acceso resisten el phishing"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:83
+msgid ""
+"Passkeys bind credentials to your site origin, so look-alike domains cannot "
+"steal them."
+msgstr "Las claves de acceso vinculan las credenciales al origen de su sitio, por lo que dominios similares no pueden robarlas."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:88
+msgid "Validate safely"
+msgstr "Validar de forma segura"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:89
+msgid ""
+"Observe Mode lets you see how policies would apply before you enforce them."
+msgstr "El modo de observación le permite ver cómo se aplicarían las políticas antes de aplicarlas."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:94
+msgid "Test before you enforce"
+msgstr "Pruebe antes de aplicar"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:95
+msgid ""
+"The policy simulator uses the same decision pipeline as live traffic — "
+"without changing sessions."
+msgstr "El simulador de políticas utiliza el mismo proceso de decisión que el tráfico real, sin cambiar de sesión."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:100
+msgid "Keep a recovery path"
+msgstr "Mantenga un camino de recuperación"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:101
+msgid ""
+"Recovery codes or break-glass access prevent lockouts when passkeys or IdP "
+"sign-in fail."
+msgstr "Los códigos de recuperación o el acceso sin barreras evitan bloqueos cuando fallan las claves de acceso o el inicio de sesión del IdP."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:106
+msgid "HTTPS unlocks stronger auth"
+msgstr "HTTPS desbloquea una autenticación más sólida"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:107
+msgid ""
+"Secure cookies and WebAuthn passkeys require HTTPS outside local development."
+msgstr "Las cookies seguras y las claves de acceso de WebAuthn requieren HTTPS fuera del desarrollo local."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:112
+msgid "No urgent recommendations"
+msgstr "Sin recomendaciones urgentes"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:113
+msgid ""
+"Critical checks look clear. Review the checklist when you change policies or "
+"hosting."
+msgstr "Los controles críticos parecen claros. Revise la lista de verificación cuando cambie las políticas o el alojamiento."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:118
+msgid "Setup assistant"
+msgstr "Asistente de configuración"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:119
+msgid ""
+"Pick a recipe, then refine where and who. Changes apply only when you "
+"confirm."
+msgstr "Elija una receta y luego refine dónde y quién. Los cambios se aplican sólo cuando usted confirma."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:124
+msgid "Setup complete"
+msgstr "Configuración completa"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:125
+msgid "Your protection policy is in place. Refine it anytime from Policies."
+msgstr "Su política de protección está vigente. Refinelo en cualquier momento desde Políticas."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:126
+#: src/Diagnostics/DashboardService.php:599
+msgid "View policies"
+msgstr "Ver políticas"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:131
+msgid "Policy ready to activate"
+msgstr "Póliza lista para activar"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:132
+msgid ""
+"Review the summary, run the simulator if you like, then activate when ready."
+msgstr "Revise el resumen, ejecute el simulador si lo desea y actívelo cuando esté listo."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:137
+msgid "This policy needs a fix"
+msgstr "Esta política necesita una solución."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:138
+msgid ""
+"Check the highlighted fields. PePper points at configuration issues — not "
+"secrets."
+msgstr "Verifique los campos resaltados. PePper señala problemas de configuración, no secretos."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:143
+msgid "Try a request safely"
+msgstr "Pruebe una solicitud de forma segura"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:144
+msgid ""
+"Simulate a visitor without changing sessions or cookies. Results use the "
+"same decision pipeline as live traffic."
+msgstr "Simule un visitante sin cambiar sesiones ni cookies. Los resultados utilizan el mismo proceso de decisión que el tráfico en vivo."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:149
+msgid "Evaluating…"
+msgstr "Evaluando…"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:150
+msgid ""
+"Uses the same rules as live traffic: conditions, authentication, "
+"authorization, and challenge."
+msgstr "Utiliza las mismas reglas que el tráfico en vivo: condiciones, autenticación, autorización y desafío."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:155
+msgid "Access would be allowed"
+msgstr "Se permitiría el acceso"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:156
+msgid "This test request passed policy evaluation."
+msgstr "Esta solicitud de prueba pasó la evaluación de políticas."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:161
+msgid "Access would be denied"
+msgstr "Se negaría el acceso"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:162
+msgid ""
+"Review the timeline and explanation to see which rule blocked the request."
+msgstr "Revise el cronograma y la explicación para ver qué regla bloqueó la solicitud."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:167
+msgid "A challenge would appear"
+msgstr "Aparecería un desafío"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:168
+msgid "The visitor would need to satisfy authentication before continuing."
+msgstr "El visitante deberá cumplir con la autenticación antes de continuar."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:173
+msgid "Looking healthy"
+msgstr "luciendo saludable"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:174
+msgid ""
+"Core checks passed. Expand technical details only if you need the full "
+"details."
+msgstr "Se aprobaron las comprobaciones básicas. Amplíe los detalles técnicos solo si necesita todos los detalles."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:179
+msgid "Something needs attention"
+msgstr "algo necesita atencion"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:180
+msgid ""
+"Review warnings below. Enable live tracing temporarily if you need an "
+"Evaluation Trace."
+msgstr "Revise las advertencias a continuación. Habilite el seguimiento en vivo temporalmente si necesita un seguimiento de evaluación."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:185
+msgid "Here’s what happened"
+msgstr "Esto es lo que pasó"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:186
+msgid "Built from the Evaluation Trace. Secrets are not included."
+msgstr "Construido a partir del seguimiento de evaluación. Los secretos no están incluidos."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:191
+msgid "Live tracing is on"
+msgstr "El rastreo en vivo está activado"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:192
+msgid "Temporary — turn it off when finished."
+msgstr "Temporal: apágalo cuando termines."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:197
+msgid "Available in Premium"
+msgstr "Disponible en versión Premium"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:198
+msgid ""
+"Install the Premium companion from ncdLabs. It is separate from the free "
+"plugin."
+msgstr "Instale el complemento Premium de ncdLabs. Está separado del complemento gratuito."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:199
+#: resources/js/admin/components/dashboard/SecurityTipWidget.tsx:30
+#: build/admin.js:1
+msgid "Learn more"
+msgstr "Más información"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:204
+msgid "Access allowed"
+msgstr "Acceso permitido"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:205
+msgid "The Evaluation Trace shows why this request was granted."
+msgstr "El seguimiento de evaluación muestra por qué se concedió esta solicitud."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:210
+#: src/Policy/Enforcement.php:402
+msgid "Access denied"
+msgstr "Acceso denegado"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:211
+msgid "The Evaluation Trace shows why this request was blocked."
+msgstr "El seguimiento de evaluación muestra por qué se bloqueó esta solicitud."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:216
+msgid "Challenge required"
+msgstr "Reto requerido"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:217
+msgid "Authentication must complete before access continues."
+msgstr "La autenticación debe completarse antes de continuar el acceso."
+
+#: src/Application/Pepper/PepperMessageCatalog.php:222
+msgid "Saved"
+msgstr "Guardado"
+
+#: src/Application/Pepper/PepperMessageCatalog.php:223
+msgid "Your changes are stored. You’re good to continue."
+msgstr "Sus cambios se almacenan. Eres bueno para continuar."
+
+#: src/Auth/ChallengeAuthenticationService.php:116
+#: src/Auth/ChallengeAuthenticationService.php:229
+#: src/Auth/ChallengeAuthenticationService.php:371
+#: src/Auth/ChallengeAuthenticationService.php:452
+msgid "Too many attempts. Try again later."
+msgstr "Demasiados intentos. Vuelve a intentarlo más tarde."
+
+#: src/Auth/ChallengeAuthenticationService.php:128
+#: src/Auth/ChallengeAuthenticationService.php:162
+msgid "Invalid password"
+msgstr "Contraseña no válida"
+
+#: src/Auth/ChallengeAuthenticationService.php:183
+#: src/Auth/ChallengeAuthenticationService.php:188
+msgid "Invalid request"
+msgstr "Solicitud no válida"
+
+#: src/Auth/ChallengeAuthenticationService.php:192
+msgid "Passkey authentication is not enabled for this policy"
+msgstr "La autenticación de clave de acceso no está habilitada para esta política"
+
+#: src/Auth/ChallengeAuthenticationService.php:196
+msgid "Passkeys require HTTPS"
+msgstr "Las claves de acceso requieren HTTPS"
+
+#: src/Auth/ChallengeAuthenticationService.php:243
+#: src/Auth/ChallengeAuthenticationService.php:279
+#: src/Policy/ChallengeRenderer.php:78
+msgid "Authentication failed"
+msgstr "Error de autenticación"
+
+#: src/Auth/ChallengeAuthenticationService.php:302
+msgid "Too many recovery attempts."
+msgstr "Demasiados intentos de recuperación."
+
+#: src/Auth/ChallengeAuthenticationService.php:305
+msgid "Invalid recovery code"
+msgstr "Código de recuperación no válido"
+
+#: src/Auth/ChallengeAuthenticationService.php:327
+msgid "Too many recovery attempts"
+msgstr "Demasiados intentos de recuperación"
+
+#: src/Auth/ChallengeAuthenticationService.php:354
+msgid "Recovery code consumed"
+msgstr "Código de recuperación consumido"
+
+#: src/Auth/ChallengeAuthenticationService.php:397
+msgid "Invalid policy for verified email."
+msgstr "Política no válida para correo electrónico verificado."
+
+#: src/Auth/ChallengeAuthenticationService.php:401
+msgid "Verified email is not enabled for this policy."
+msgstr "El correo electrónico verificado no está habilitado para esta política."
+
+#: src/Auth/ChallengeAuthenticationService.php:409
+#: src/Auth/ChallengeAuthenticationService.php:497
+msgid "Not authorized for this policy."
+msgstr "No autorizado para esta póliza."
+
+#: src/Auth/ChallengeAuthenticationService.php:478
+msgid "Invalid policy for IdP authentication."
+msgstr "Política no válida para la autenticación de IdP."
+
+#: src/Auth/ChallengeAuthenticationService.php:489
+msgid "Identity Provider authentication is not enabled for this policy."
+msgstr "La autenticación del proveedor de identidades no está habilitada para esta política."
+
+#: src/Auth/PasskeyService.php:77 src/Auth/PasskeyService.php:105
+msgid "Passkey"
+msgstr "Llave maestra"
+
+#: src/Auth/PasskeyService.php:112
+msgid "Label is required."
+msgstr "Se requiere etiqueta."
+
+#: src/Auth/PasskeyService.php:159
+msgid "User not found."
+msgstr "Usuario no encontrado."
+
+#: src/Auth/PasskeyService.php:205
+msgid "Challenge expired."
+msgstr "El desafío expiró."
+
+#: src/Auth/PasskeyService.php:225
+msgid "Invalid attestation response."
+msgstr "Respuesta de certificación no válida."
+
+#: src/Auth/PasswordService.php:73 src/Auth/PasswordService.php:153
+msgid "Password must be at least 8 characters."
+msgstr "La contraseña debe tener al menos 8 caracteres."
+
+#: src/Auth/PasswordService.php:82 src/Policy/ChallengeRenderer.php:110
+msgid "Password"
+msgstr "Contraseña"
+
+#: src/Auth/PasswordService.php:112 src/Auth/PasswordService.php:199
+msgid "Password not found."
+msgstr "Contraseña no encontrada."
+
+#: src/Authorization/AuthzTree.php:249
+#, php-format
+msgid "Authorization tree exceeds %d nodes."
+msgstr "El árbol de autorización supera %d nodos."
+
+#: src/Authorization/AuthzTree.php:253
+msgid ""
+"password_holder cannot be AND-combined with identity rules when password/"
+"passkey are the only sign-in methods (no WordPress user is bound)."
+msgstr "password_holder no se puede combinar Y con reglas de identidad cuando la contraseña/clave de acceso son los únicos métodos de inicio de sesión (ningún usuario de WordPress está vinculado)."
+
+#: src/Authorization/AuthzTree.php:266
+#, php-format
+msgid "Authorization tree exceeds depth %d."
+msgstr "El árbol de autorización excede la profundidad %d."
+
+#: src/Authorization/AuthzTree.php:287
+#, php-format
+msgid "Unknown authorization predicate: %s"
+msgstr "Predicado de autorización desconocido: %s"
+
+#: src/Authorization/AuthzTree.php:295
+msgid "NOT groups require exactly one child."
+msgstr "Los grupos NO requieren exactamente un niño."
+
+#: src/Authorization/AuthzTree.php:306
+#, php-format
+msgid "%s groups require at least one child."
+msgstr "%s grupos requieren al menos un niño."
+
+#: src/Authorization/AuthzTree.php:312
+msgid "Invalid child node in authorization tree."
+msgstr "Nodo secundario no válido en el árbol de autorización."
+
+#: src/Authorization/AuthzTree.php:320
+msgid "Invalid authorization tree operator."
+msgstr "Operador de árbol de autorización no válido."
+
+#. #-#-#-#-#  ncdlabs-site-access-policies.pot (ncdLabs Site Access Policies 1.0.2)  #-#-#-#-#
+#. translators: %s: nested authorization rule summary
+#: src/Authorization/AuthzTree.php:606 resources/js/admin/lib/authzTree.ts:70
+#: build/admin.js:1
+#, php-format
+msgid "NOT (%s)"
+msgstr "NO (%s)"
+
+# #-#-#-#-#  ncdlabs-site-access-policies.pot (ncdLabs Site Access Policies 1.0.2)  #-#-#-#-#
+# JS/TSX extracted (scripts/i18n-merge-js-pot.py)
+#: src/Authorization/AuthzTree.php:618 resources/js/admin/lib/authzTree.ts:76
+#: build/admin.js:1
+msgid " AND "
+msgstr "Y"
+
+#: src/Authorization/AuthzTree.php:619 resources/js/admin/lib/authzTree.ts:77
+#: build/admin.js:1
+msgid " OR "
+msgstr "O"
+
+#: src/Authorization/AuthzTree.php:624
+msgid "deny"
+msgstr "denegar"
+
+#: src/Authorization/AuthzTree.php:634
+#: resources/js/admin/components/AuthzTreeEditor.tsx:23
+#: resources/js/admin/lib/authzTree.ts:28
+#: build/admin.js:1
+msgid "Anyone who completes authentication"
+msgstr "Cualquiera que complete la autenticación"
+
+#: src/Authorization/AuthzTree.php:635 src/Setup/SetupAxes.php:43
+#: src/Setup/SetupAxes.php:253
+#: resources/js/admin/components/AuthzTreeEditor.tsx:24
+#: resources/js/admin/lib/authzTree.ts:30
+#: resources/js/admin/pages/SetupWizardPage.tsx:426
+#: build/admin.js:1
+msgid "Any logged-in user"
+msgstr "Cualquier usuario que haya iniciado sesión"
+
+#: src/Authorization/AuthzTree.php:636
+#: resources/js/admin/components/AuthzTreeEditor.tsx:28
+#: resources/js/admin/lib/authzTree.ts:32
+#: build/admin.js:1
+msgid "Password holder"
+msgstr "Titular de la contraseña"
+
+#: src/Authorization/AuthzTree.php:637
+#: resources/js/admin/components/AuthzTreeEditor.tsx:29
+#: resources/js/admin/lib/authzTree.ts:34
+#: build/admin.js:1
+msgid "Passkey holder"
+msgstr "Titular de la clave de acceso"
+
+#: src/Authorization/AuthzTree.php:638 resources/js/admin/lib/authzTree.ts:38
+#: build/admin.js:1
+#, php-format
+msgid "User in {%s}"
+msgstr "Usuario en {%s}"
+
+#: src/Authorization/AuthzTree.php:639 resources/js/admin/lib/authzTree.ts:44
+#: build/admin.js:1
+#, php-format
+msgid "Role in {%s}"
+msgstr "Papel en {%s}"
+
+#: src/Authorization/AuthzTree.php:640 resources/js/admin/lib/authzTree.ts:50
+#: build/admin.js:1
+#, php-format
+msgid "Capability in {%s}"
+msgstr "Capacidad en {%s}"
+
+#: src/Authorization/AuthzTree.php:641 resources/js/admin/lib/authzTree.ts:56
+#: build/admin.js:1
+#, php-format
+msgid "Access group in {%s}"
+msgstr "Grupo de acceso en {%s}"
+
+#: src/Authorization/AuthzTree.php:642 resources/js/admin/lib/authzTree.ts:60
+#: build/admin.js:1
+msgid "Approved email domain"
+msgstr "Dominio de correo electrónico aprobado"
+
+#: src/Authorization/AuthzTree.php:643
+#: resources/js/admin/components/AuthzTreeEditor.tsx:30
+#: resources/js/admin/lib/authzTree.ts:62
+#: build/admin.js:1
+msgid "Authorized user record"
+msgstr "Registro de usuario autorizado"
+
+#: src/Bootstrap/Activator.php:17
+msgid "ncdLabs Site Access Policies requires WordPress 6.8+ and PHP 8.3+."
+msgstr "Las políticas de acceso al sitio de ncdLabs requieren WordPress 6.8+ y PHP 8.3+."
+
+#: src/Diagnostics/CriticalAlertService.php:67
+#: src/Rest/Controllers/DashboardController.php:24
+msgid "Alert not found or already resolved."
+msgstr "Alerta no encontrada o ya resuelta."
+
+#: src/Diagnostics/CriticalAlertService.php:76
+msgid "No automatic fix is available for this alert."
+msgstr "No hay ninguna solución automática disponible para esta alerta."
+
+#: src/Diagnostics/CriticalAlertService.php:88
+msgid "Unknown automatic fix."
+msgstr "Solución automática desconocida."
+
+#: src/Diagnostics/CriticalAlertService.php:125
+msgid "Policy configuration error."
+msgstr "Error de configuración de política."
+
+#: src/Diagnostics/CriticalAlertService.php:138
+msgid "This site is not being served over HTTPS."
+msgstr "Este sitio no se ofrece a través de HTTPS."
+
+#: src/Diagnostics/CriticalAlertService.php:148
+msgid "WebAuthn / passkeys are not available in this environment."
+msgstr "WebAuthn/contraseñas no están disponibles en este entorno."
+
+#: src/Diagnostics/CriticalAlertService.php:169
+msgid "Staging environment requires attention."
+msgstr "El entorno de puesta en escena requiere atención."
+
+#: src/Diagnostics/CriticalAlertService.php:192
+msgid "Invalid redirect"
+msgstr "Redirección no válida"
+
+#: src/Diagnostics/CriticalAlertService.php:193
+msgid "This policy’s post-auth redirect is unsafe or may loop."
+msgstr "La redirección posterior a la autenticación de esta política no es segura o puede repetirse."
+
+#: src/Diagnostics/CriticalAlertService.php:196
+msgid ""
+"Redirects must stay on this site and must not point back at the same "
+"protected path, or visitors can get stuck in a loop after signing in."
+msgstr "Los redireccionamientos deben permanecer en este sitio y no deben apuntar a la misma ruta protegida, o los visitantes pueden quedarse atrapados en un bucle después de iniciar sesión."
+
+#: src/Diagnostics/CriticalAlertService.php:198
+msgid ""
+"Visitors who pass the challenge may fail to reach the content they requested."
+msgstr "Es posible que los visitantes que superen el desafío no lleguen al contenido que solicitaron."
+
+#: src/Diagnostics/CriticalAlertService.php:200
+msgid ""
+"Open the policy and clear or correct the redirect URL under behavior "
+"settings."
+msgstr "Abra la política y borre o corrija la URL de redireccionamiento en la configuración de comportamiento."
+
+#: src/Diagnostics/CriticalAlertService.php:201
+msgid "Prefer leaving redirect empty so the original request URL is restored."
+msgstr "Prefiere dejar la redirección vacía para que se restablezca la URL de solicitud original."
+
+#: src/Diagnostics/CriticalAlertService.php:206
+msgid "Clear redirect"
+msgstr "Borrar redireccionamiento"
+
+#: src/Diagnostics/CriticalAlertService.php:207
+msgid ""
+"Removes the redirect so successful sign-in returns visitors to the URL they "
+"requested."
+msgstr "Elimina la redirección para que el inicio de sesión exitoso devuelva a los visitantes a la URL que solicitaron."
+
+#: src/Diagnostics/CriticalAlertService.php:215
+msgid "Broken authorization tree"
+msgstr "Árbol de autorización roto"
+
+#: src/Diagnostics/CriticalAlertService.php:216
+msgid "The Who/authorization rules on this policy are not valid."
+msgstr "Las reglas de Quién/autorización de esta póliza no son válidas."
+
+#: src/Diagnostics/CriticalAlertService.php:219
+msgid ""
+"Authorization trees must use supported predicates and match the policy’s "
+"authentication methods. An invalid tree can deny everyone or behave "
+"unexpectedly."
+msgstr "Los árboles de autorización deben utilizar predicados admitidos y coincidir con los métodos de autenticación de la política. Un árbol inválido puede negar a todos o comportarse inesperadamente."
+
+#: src/Diagnostics/CriticalAlertService.php:221
+msgid ""
+"Access decisions for this policy may fail closed or reject intended users."
+msgstr "Las decisiones de acceso para esta política pueden fallar o rechazar a los usuarios previstos."
+
+#: src/Diagnostics/CriticalAlertService.php:223
+msgid ""
+"Open the policy wizard and rebuild the Who rules (Simple or Advanced tree)."
+msgstr "Abra el asistente de políticas y reconstruya las reglas de Who (árbol simple o avanzado)."
+
+#: src/Diagnostics/CriticalAlertService.php:224
+msgid ""
+"If you need a temporary workaround, disable the policy until the tree is "
+"fixed."
+msgstr "Si necesita una solución temporal, desactive la política hasta que se arregle el árbol."
+
+#: src/Diagnostics/CriticalAlertService.php:229
+#: src/Diagnostics/CriticalAlertService.php:252
+#: src/Diagnostics/CriticalAlertService.php:337
+msgid "Disable policy"
+msgstr "Deshabilitar política"
+
+#: src/Diagnostics/CriticalAlertService.php:230
+msgid ""
+"Turns the policy off so it no longer matches requests. You can re-enable it "
+"after editing."
+msgstr "Desactiva la política para que ya no coincida con las solicitudes. Puede volver a habilitarlo después de editarlo."
+
+#: src/Diagnostics/CriticalAlertService.php:238
+msgid "Invalid policy scope"
+msgstr "Alcance de la política no válido"
+
+#: src/Diagnostics/CriticalAlertService.php:239
+msgid "Where this policy applies is not a valid scope value."
+msgstr "Donde se aplica esta política no es un valor de alcance válido."
+
+#: src/Diagnostics/CriticalAlertService.php:242
+msgid ""
+"Scope tells the decision engine which requests match. An invalid scope means "
+"the policy may never match—or may match incorrectly—until corrected."
+msgstr "El alcance le indica al motor de decisiones qué solicitudes coinciden. Un alcance no válido significa que es posible que la política nunca coincida (o que coincida incorrectamente) hasta que se corrija."
+
+#: src/Diagnostics/CriticalAlertService.php:244
+msgid ""
+"Protected content may remain open, or the wrong requests may be challenged."
+msgstr "El contenido protegido puede permanecer abierto o se pueden cuestionar las solicitudes incorrectas."
+
+#: src/Diagnostics/CriticalAlertService.php:246
+msgid ""
+"Edit the policy Where settings and choose a supported scope (path, hostname, "
+"or entire site)."
+msgstr "Edite la configuración de la política Where y elija un alcance admitido (ruta, nombre de host o sitio completo)."
+
+#: src/Diagnostics/CriticalAlertService.php:247
+msgid "Disable the policy if you need to stop evaluation immediately."
+msgstr "Deshabilite la política si necesita detener la evaluación inmediatamente."
+
+#: src/Diagnostics/CriticalAlertService.php:253
+msgid "Turns the policy off until you correct its scope."
+msgstr "Desactiva la política hasta que corrija su alcance."
+
+#: src/Diagnostics/CriticalAlertService.php:261
+msgid "HTTPS required"
+msgstr "Se requiere HTTPS"
+
+#: src/Diagnostics/CriticalAlertService.php:262
+msgid ""
+"Obtain an SSL/TLS certificate before passkeys and secure sessions can work."
+msgstr "Obtenga un certificado SSL/TLS antes de que las claves de acceso y las sesiones seguras puedan funcionar."
+
+#: src/Diagnostics/CriticalAlertService.php:265
+msgid ""
+"WordPress cannot issue a certificate for you. Install one on the web server "
+"first (Let’s Encrypt is a free option), then serve this site over HTTPS."
+msgstr "WordPress no puede emitir un certificado por usted. Primero instale uno en el servidor web (Let's Encrypt es una opción gratuita) y luego proporcione este sitio a través de HTTPS."
+
+#: src/Diagnostics/CriticalAlertService.php:267
+msgid ""
+"Passkeys, secure cookies, and other HTTPS-only features will not work until "
+"visitors reach the site over TLS."
+msgstr "Las claves de acceso, las cookies seguras y otras funciones exclusivas de HTTPS no funcionarán hasta que los visitantes lleguen al sitio a través de TLS."
+
+#: src/Diagnostics/CriticalAlertService.php:269
+msgid ""
+"Point your domain’s DNS A/AAAA records at this server (or enable SSL in your "
+"host’s control panel if they manage certificates)."
+msgstr "Apunte los registros DNS A/AAAA de su dominio a este servidor (o habilite SSL en el panel de control de su host si administran certificados)."
+
+#: src/Diagnostics/CriticalAlertService.php:270
+msgid ""
+"Install an ACME client such as Certbot, or use your host’s free Let’s "
+"Encrypt toggle."
+msgstr "Instale un cliente ACME como Certbot o utilice la opción gratuita Let's Encrypt de su host."
+
+#: src/Diagnostics/CriticalAlertService.php:271
+msgid "Request and install a certificate for your domain from Let’s Encrypt."
+msgstr "Solicite e instale un certificado para su dominio de Let's Encrypt."
+
+#: src/Diagnostics/CriticalAlertService.php:272
+msgid ""
+"Confirm the site loads at https://… then set WordPress Address and Site "
+"Address to the HTTPS URLs under Settings → General."
+msgstr "Confirme que el sitio se carga en https://… luego configure la Dirección de WordPress y la Dirección del sitio en las URL HTTPS en Configuración → General."
+
+#: src/Diagnostics/CriticalAlertService.php:277
+#: src/Diagnostics/CriticalAlertService.php:295
+msgid "Let’s Encrypt guide"
+msgstr "Guía de Cifrado"
+
+#: src/Diagnostics/CriticalAlertService.php:280
+msgid "Passkeys unavailable"
+msgstr "Claves de acceso no disponibles"
+
+#: src/Diagnostics/CriticalAlertService.php:281
+msgid "This environment cannot run WebAuthn / passkey ceremonies."
+msgstr "Este entorno no puede ejecutar ceremonias de clave de acceso/WebAuthn."
+
+#: src/Diagnostics/CriticalAlertService.php:284
+msgid ""
+"Passkeys need a WebAuthn-capable setup. If the site is already on HTTPS and "
+"this still appears, check hosting restrictions or browser support."
+msgstr "Las claves de acceso necesitan una configuración compatible con WebAuthn. Si el sitio ya está en HTTPS y esto todavía aparece, verifique las restricciones de alojamiento o la compatibilidad del navegador."
+
+#: src/Diagnostics/CriticalAlertService.php:286
+msgid ""
+"Passkey authentication and registration will fail until WebAuthn is "
+"available."
+msgstr "La autenticación y el registro con clave de acceso fallarán hasta que WebAuthn esté disponible."
+
+#: src/Diagnostics/CriticalAlertService.php:288
+msgid "Confirm the site is served over HTTPS in production."
+msgstr "Confirme que el sitio se entrega a través de HTTPS en producción."
+
+#: src/Diagnostics/CriticalAlertService.php:289
+msgid "For local development only, set WP_ENVIRONMENT_TYPE to local."
+msgstr "Solo para desarrollo local, configure WP_ENVIRONMENT_TYPE en local."
+
+#: src/Diagnostics/CriticalAlertService.php:290
+msgid "Until then, avoid enabling passkey-only policies."
+msgstr "Hasta entonces, evite habilitar políticas de solo clave de acceso."
+
+#: src/Diagnostics/CriticalAlertService.php:298
+msgid "Staging site is indexable"
+msgstr "El sitio de prueba es indexable"
+
+#: src/Diagnostics/CriticalAlertService.php:299
+msgid "Search engines are still allowed to index this non-production host."
+msgstr "Los motores de búsqueda todavía pueden indexar este host que no es de producción."
+
+#: src/Diagnostics/CriticalAlertService.php:302
+msgid ""
+"Staging and preview hosts should discourage search engines so drafts and "
+"test content are not published into search results."
+msgstr "Los hosts de preparación y vista previa deberían desalentar a los motores de búsqueda para que los borradores y el contenido de prueba no se publiquen en los resultados de búsqueda."
+
+#: src/Diagnostics/CriticalAlertService.php:304
+msgid "Staging URLs or content may appear in public search results."
+msgstr "Las URL provisionales o el contenido pueden aparecer en los resultados de búsqueda públicos."
+
+#: src/Diagnostics/CriticalAlertService.php:306
+msgid ""
+"In WordPress Settings → Reading, enable “Discourage search engines from "
+"indexing this site”."
+msgstr "En Configuración de WordPress → Lectura, habilite \"Disuadir a los motores de búsqueda de indexar este sitio\"."
+
+#: src/Diagnostics/CriticalAlertService.php:307
+msgid "Or use the automatic fix below to set that option now."
+msgstr "O utilice la solución automática a continuación para configurar esa opción ahora."
+
+#: src/Diagnostics/CriticalAlertService.php:312
+msgid "Discourage indexing"
+msgstr "Desalentar la indexación"
+
+#: src/Diagnostics/CriticalAlertService.php:313
+msgid ""
+"Sets WordPress “Search engine visibility” to discourage indexing "
+"(blog_public = 0)."
+msgstr "Establece la “visibilidad del motor de búsqueda” de WordPress para desalentar la indexación (blog_public = 0)."
+
+#: src/Diagnostics/CriticalAlertService.php:321
+msgid "Configuration alert"
+msgstr "Alerta de configuración"
+
+#: src/Diagnostics/CriticalAlertService.php:325
+msgid ""
+"Review Diagnostics and the related policy settings to resolve this issue."
+msgstr "Revise Diagnósticos y la configuración de políticas relacionadas para resolver este problema."
+
+#: src/Diagnostics/CriticalAlertService.php:327
+msgid "Access enforcement may behave unexpectedly until this is resolved."
+msgstr "La aplicación de acceso puede comportarse de forma inesperada hasta que se resuelva este problema."
+
+#: src/Diagnostics/CriticalAlertService.php:329
+msgid "Open Diagnostics for the full health snapshot."
+msgstr "Abra Diagnóstico para obtener una instantánea completa del estado."
+
+#: src/Diagnostics/CriticalAlertService.php:331
+msgid "Edit the related policy and correct the highlighted setting."
+msgstr "Edite la política relacionada y corrija la configuración resaltada."
+
+#: src/Diagnostics/CriticalAlertService.php:332
+msgid "Follow the remediation steps for this environment."
+msgstr "Siga los pasos de corrección para este entorno."
+
+#: src/Diagnostics/CriticalAlertService.php:338
+msgid "Turns the related policy off as a temporary workaround."
+msgstr "Desactiva la política relacionada como solución temporal."
+
+#: src/Diagnostics/CriticalAlertService.php:401
+#: src/Diagnostics/CriticalAlertService.php:430
+msgid "Policy not found."
+msgstr "Política no encontrada."
+
+#: src/Diagnostics/CriticalAlertService.php:412
+msgid "Could not update the policy."
+msgstr "No se pudo actualizar la política."
+
+#: src/Diagnostics/CriticalAlertService.php:417
+msgid ""
+"Redirect cleared. Visitors will return to the requested URL after sign-in."
+msgstr "Redireccionamiento borrado. Los visitantes volverán a la URL solicitada después de iniciar sesión."
+
+#: src/Diagnostics/CriticalAlertService.php:433
+msgid "The default policy cannot be disabled from this fix."
+msgstr "La política predeterminada no se puede deshabilitar desde esta solución."
+
+#: src/Diagnostics/CriticalAlertService.php:442
+msgid "Could not disable the policy."
+msgstr "No se pudo deshabilitar la política."
+
+#: src/Diagnostics/CriticalAlertService.php:447
+msgid ""
+"Policy disabled. It will no longer match requests until you re-enable it."
+msgstr "Política deshabilitada. Ya no coincidirá con las solicitudes hasta que lo vuelva a habilitar."
+
+#: src/Diagnostics/CriticalAlertService.php:460
+msgid "Search engine indexing is now discouraged for this site."
+msgstr "Actualmente no se recomienda la indexación en motores de búsqueda para este sitio."
+
+#: src/Diagnostics/DashboardService.php:174
+#: resources/js/admin/pages/DiagnosticsPage.tsx:118
+#: build/admin.js:1
+msgid "HTTPS"
+msgstr "HTTPS"
+
+#: src/Diagnostics/DashboardService.php:178
+msgid "Site is served over HTTPS."
+msgstr "El sitio se sirve a través de HTTPS."
+
+#: src/Diagnostics/DashboardService.php:179
+msgid "Passkeys and secure cookies need HTTPS in production."
+msgstr "Las claves de acceso y las cookies seguras necesitan HTTPS en producción."
+
+#: src/Diagnostics/DashboardService.php:183
+msgid "Active Policy"
+msgstr "Política activa"
+
+#. translators: %d: number of enabled policies
+#: src/Diagnostics/DashboardService.php:189
+#, php-format
+msgid "%d enabled policy."
+msgid_plural "%d enabled policies."
+msgstr[0] "%d política habilitada."
+msgstr[1] "%d políticas habilitadas."
+
+#: src/Diagnostics/DashboardService.php:192
+msgid "Enable at least one policy to enforce access rules."
+msgstr "Habilite al menos una política para aplicar reglas de acceso."
+
+#: src/Diagnostics/DashboardService.php:196
+#: resources/js/admin/pages/SessionsPage.tsx:41
+#: build/admin.js:1
+msgid "Authentication"
+msgstr "Autenticación"
+
+#: src/Diagnostics/DashboardService.php:200
+msgid "Active policies declare an authentication method."
+msgstr "Las políticas activas declaran un método de autenticación."
+
+#: src/Diagnostics/DashboardService.php:201
+msgid "Add password, passkey, or WordPress login to your policies."
+msgstr "Agregue contraseña, clave de acceso o inicio de sesión de WordPress a sus políticas."
+
+#: src/Diagnostics/DashboardService.php:205
+#: resources/js/admin/pages/DiagnosticsPage.tsx:136
+#: resources/js/admin/pages/SettingsPage.tsx:199
+#: build/admin.js:1
+msgid "Recovery"
+msgstr "Recuperación"
+
+#: src/Diagnostics/DashboardService.php:209
+msgid "Recovery codes or break-glass access is configured."
+msgstr "Se configuran códigos de recuperación o acceso rompecristales."
+
+#: src/Diagnostics/DashboardService.php:210
+msgid "Add recovery codes or break-glass before passkey-only policies."
+msgstr "Agregue códigos de recuperación o rompa el cristal antes de las políticas de solo clave de acceso."
+
+#: src/Diagnostics/DashboardService.php:214
+msgid "Secure Sessions"
+msgstr "Sesiones seguras"
+
+#: src/Diagnostics/DashboardService.php:218
+msgid "Sessions can use secure cookies over HTTPS."
+msgstr "Las sesiones pueden utilizar cookies seguras a través de HTTPS."
+
+#: src/Diagnostics/DashboardService.php:221
+msgid "Active sessions without HTTPS are not fully secure."
+msgstr "Las sesiones activas sin HTTPS no son completamente seguras."
+
+#: src/Diagnostics/DashboardService.php:222
+msgid "No active sessions; enable HTTPS before going live."
+msgstr "Sin sesiones activas; habilite HTTPS antes de publicarlo."
+
+#: src/Diagnostics/DashboardService.php:227
+msgid "Passkey Readiness"
+msgstr "Preparación de clave de acceso"
+
+#: src/Diagnostics/DashboardService.php:231
+msgid "WebAuthn is available in this environment."
+msgstr "WebAuthn está disponible en este entorno."
+
+#: src/Diagnostics/DashboardService.php:232
+msgid "Passkeys need HTTPS (or a local environment)."
+msgstr "Las claves de acceso necesitan HTTPS (o un entorno local)."
+
+#: src/Diagnostics/DashboardService.php:247
+msgid "Excellent"
+msgstr "Excelente"
+
+#: src/Diagnostics/DashboardService.php:248
+msgid "Good"
+msgstr "Bien"
+
+#: src/Diagnostics/DashboardService.php:249
+#: src/Diagnostics/DashboardService.php:393
+msgid "Needs Attention"
+msgstr "Necesita atención"
+
+#: src/Diagnostics/DashboardService.php:250
+msgid "At Risk"
+msgstr "En riesgo"
+
+#: src/Diagnostics/DashboardService.php:322
+msgid "Policy created"
+msgstr "Política creada"
+
+#: src/Diagnostics/DashboardService.php:323
+msgid "Policy updated"
+msgstr "Política actualizada"
+
+#: src/Diagnostics/DashboardService.php:324
+msgid "Policy deleted"
+msgstr "Política eliminada"
+
+#: src/Diagnostics/DashboardService.php:325
+msgid "Policies reordered"
+msgstr "Políticas reordenadas"
+
+#: src/Diagnostics/DashboardService.php:326
+msgid "Policy matched a request"
+msgstr "La política coincidió con una solicitud"
+
+#: src/Diagnostics/DashboardService.php:327
+msgid "Successful authentication"
+msgstr "Autenticación exitosa"
+
+#: src/Diagnostics/DashboardService.php:328
+msgid "Failed authentication"
+msgstr "Autenticación fallida"
+
+#: src/Diagnostics/DashboardService.php:329
+msgid "Partial authentication"
+msgstr "Autenticación parcial"
+
+#: src/Diagnostics/DashboardService.php:330
+msgid "Authorization failed"
+msgstr "Autorización fallida"
+
+#: src/Diagnostics/DashboardService.php:331
+msgid "Session revoked"
+msgstr "Sesión revocada"
+
+#: src/Diagnostics/DashboardService.php:332
+msgid "Password added to vault"
+msgstr "Contraseña agregada a la bóveda"
+
+#: src/Diagnostics/DashboardService.php:333
+msgid "Password revoked"
+msgstr "Contraseña revocada"
+
+#: src/Diagnostics/DashboardService.php:334
+msgid "Password rotated"
+msgstr "Contraseña rotada"
+
+#: src/Diagnostics/DashboardService.php:335
+msgid "Password assigned to policy"
+msgstr "Contraseña asignada a la política"
+
+#: src/Diagnostics/DashboardService.php:336
+msgid "Passkey enrolled"
+msgstr "Clave de acceso registrada"
+
+#: src/Diagnostics/DashboardService.php:337
+msgid "Passkey revoked"
+msgstr "Clave de acceso revocada"
+
+#: src/Diagnostics/DashboardService.php:338
+msgid "Passkey label updated"
+msgstr "Etiqueta de clave de acceso actualizada"
+
+#: src/Diagnostics/DashboardService.php:339
+msgid "User authorized"
+msgstr "Usuario autorizado"
+
+#: src/Diagnostics/DashboardService.php:340
+msgid "User access revoked"
+msgstr "Acceso de usuario revocado"
+
+#: src/Diagnostics/DashboardService.php:341
+msgid "Settings updated"
+msgstr "Configuraciones actualizadas"
+
+#: src/Diagnostics/DashboardService.php:342
+msgid "Recovery access used"
+msgstr "Acceso de recuperación utilizado"
+
+#: src/Diagnostics/DashboardService.php:343
+msgid "Break-glass status changed"
+msgstr "El estado de rotura de cristales cambió"
+
+#: src/Diagnostics/DashboardService.php:344
+msgid "Security recommendation resolved"
+msgstr "Recomendación de seguridad resuelta"
+
+#: src/Diagnostics/DashboardService.php:345
+msgid "Setup completed"
+msgstr "Configuración completada"
+
+#: src/Diagnostics/DashboardService.php:348
+#: resources/js/admin/components/dashboard/ActivityTimelineWidget.tsx:14
+#: build/admin.js:1
+msgid "Activity"
+msgstr "Actividad"
+
+#: src/Diagnostics/DashboardService.php:383
+msgid "Setup Incomplete"
+msgstr "Configuración incompleta"
+
+#: src/Diagnostics/DashboardService.php:388
+msgid "Critical Issue"
+msgstr "Problema crítico"
+
+#: src/Diagnostics/DashboardService.php:403
+msgid "Protected"
+msgstr "Protegido"
+
+#: src/Diagnostics/DashboardService.php:433
+msgid "Finish site setup"
+msgstr "Finalizar la configuración del sitio"
+
+#: src/Diagnostics/DashboardService.php:434
+#: src/Diagnostics/DashboardService.php:435
+msgid "Complete the setup assistant to finish configuring enforcement."
+msgstr "Complete el asistente de configuración para terminar de configurar la aplicación."
+
+#: src/Diagnostics/DashboardService.php:436
+msgid ""
+"Without a finished setup, access rules may not cover the paths you expect."
+msgstr "Sin una configuración terminada, es posible que las reglas de acceso no cubran las rutas esperadas."
+
+#: src/Diagnostics/DashboardService.php:449
+msgid "Enable an access policy"
+msgstr "Habilitar una política de acceso"
+
+#: src/Diagnostics/DashboardService.php:450
+#: src/Diagnostics/DashboardService.php:451
+msgid "No enabled policies are enforcing access right now."
+msgstr "Ninguna política habilitada aplica el acceso en este momento."
+
+#: src/Diagnostics/DashboardService.php:452
+msgid ""
+"Visitors may reach restricted paths until at least one policy is enabled."
+msgstr "Los visitantes pueden llegar a rutas restringidas hasta que se habilite al menos una política."
+
+#: src/Diagnostics/DashboardService.php:471
+#: src/Diagnostics/DashboardService.php:532
+msgid "Continue Setup"
+msgstr "Continuar configuración"
+
+#: src/Diagnostics/DashboardService.php:476
+msgid "Review recommendation"
+msgstr "Recomendación de revisión"
+
+#: src/Diagnostics/DashboardService.php:477
+#: src/Diagnostics/DashboardService.php:652
+#: resources/js/admin/components/dashboard/RecommendationsWidget.tsx:36
+#: build/admin.js:1
+msgid "Open diagnostics"
+msgstr "Diagnóstico abierto"
+
+#: src/Diagnostics/DashboardService.php:485
+#: src/Diagnostics/DashboardService.php:538
+#: resources/js/admin/components/Shell.tsx:157
+#: build/admin.js:1
+msgid "Create Policy"
+msgstr "Crear política"
+
+#: src/Diagnostics/DashboardService.php:517
+msgid ""
+"Your site looks protected. Keep reviewing activity and run the simulator "
+"when you change rules."
+msgstr "Su sitio parece protegido. Siga revisando la actividad y ejecute el simulador cuando cambie las reglas."
+
+#: src/Diagnostics/DashboardService.php:518
+msgid ""
+"Observe Mode is recording how policies would apply without blocking visitors."
+msgstr "El modo de observación registra cómo se aplicarían las políticas sin bloquear a los visitantes."
+
+#: src/Diagnostics/DashboardService.php:543
+msgid "Test Access Rules"
+msgstr "Reglas de acceso a la prueba"
+
+#: src/Diagnostics/DashboardService.php:548
+msgid "Review Site Health"
+msgstr "Revisar el estado del sitio"
+
+#: src/Diagnostics/DashboardService.php:585
+msgid "Protection"
+msgstr "Protección"
+
+#: src/Diagnostics/DashboardService.php:588
+msgid "Issues found"
+msgstr "Problemas encontrados"
+
+#: src/Diagnostics/DashboardService.php:589
+msgid "Enforcing"
+msgstr "hacer cumplir"
+
+#: src/Diagnostics/DashboardService.php:589
+msgid "Not enforcing"
+msgstr "No hacer cumplir"
+
+#: src/Diagnostics/DashboardService.php:591
+msgid "Global Observe Mode is on."
+msgstr "El modo de observación global está activado."
+
+#. translators: 1: enabled policies, 2: total policies
+#: src/Diagnostics/DashboardService.php:594
+#, php-format
+msgid "%1$d of %2$d policies enabled."
+msgstr "%1$d de %2$d políticas habilitadas."
+
+#: src/Diagnostics/DashboardService.php:605
+#: resources/js/admin/components/Shell.tsx:51
+#: build/admin.js:1
+msgid "Identity"
+msgstr "Identidad"
+
+#: src/Diagnostics/DashboardService.php:608
+#: resources/js/admin/pages/EnterprisePage.tsx:101
+#: resources/js/admin/pages/EnterprisePage.tsx:114
+#: build/admin.js:1
+msgid "Configured"
+msgstr "Configurado"
+
+#: src/Diagnostics/DashboardService.php:609
+msgid "Needs credentials"
+msgstr "Necesita credenciales"
+
+#. translators: 1: password count, 2: passkey count
+#: src/Diagnostics/DashboardService.php:612
+#, php-format
+msgid "%1$d passwords · %2$d passkeys."
+msgstr "%1$d contraseñas · %2$d claves de acceso."
+
+#: src/Diagnostics/DashboardService.php:617
+msgid "Manage identity"
+msgstr "Administrar identidad"
+
+#: src/Diagnostics/DashboardService.php:623
+#: resources/js/admin/components/Shell.tsx:69
+#: resources/js/admin/pages/SessionsPage.tsx:37
+#: build/admin.js:1
+msgid "Sessions"
+msgstr "Sesiones"
+
+#. translators: %d: active session count
+#: src/Diagnostics/DashboardService.php:627
+#, php-format
+msgid "%d active"
+msgid_plural "%d active"
+msgstr[0] "%d activo"
+msgstr[1] "%d activo"
+
+#: src/Diagnostics/DashboardService.php:631
+msgid "Sessions use secure transport."
+msgstr "Las sesiones utilizan transporte seguro."
+
+#: src/Diagnostics/DashboardService.php:632
+msgid "Enable HTTPS for secure session cookies."
+msgstr "Habilite HTTPS para cookies de sesión seguras."
+
+#: src/Diagnostics/DashboardService.php:634
+msgid "View sessions"
+msgstr "Ver sesiones"
+
+#: src/Diagnostics/DashboardService.php:640
+msgid "Site Health"
+msgstr "Estado del sitio"
+
+#: src/Diagnostics/DashboardService.php:643
+#: resources/js/admin/components/dashboard/HealthCardsWidget.tsx:6
+#: build/admin.js:1
+msgid "Healthy"
+msgstr "Saludable"
+
+#: src/Diagnostics/DashboardService.php:644
+msgid "Review recommended"
+msgstr "Revisión recomendada"
+
+#. translators: 1: HTTPS yes/no, 2: recovery yes/no
+#: src/Diagnostics/DashboardService.php:647
+#, php-format
+msgid "HTTPS %1$s · Recovery %2$s."
+msgstr "HTTPS %1$s · Recuperación %2$s."
+
+#: src/Diagnostics/DashboardService.php:648
+msgid "on"
+msgstr "en"
+
+#: src/Diagnostics/DashboardService.php:648
+msgid "off"
+msgstr "apagado"
+
+#: src/Diagnostics/DashboardService.php:649
+msgid "ready"
+msgstr "listo"
+
+#: src/Diagnostics/DashboardService.php:649
+msgid "missing"
+msgstr "desaparecido"
+
+#: src/Diagnostics/DashboardService.php:668
+msgid "Connect an identity provider"
+msgstr "Conectar un proveedor de identidad"
+
+#: src/Diagnostics/DashboardService.php:669
+msgid "OIDC and SAML sign-in need the Premium companion (Enterprise)."
+msgstr "El inicio de sesión OIDC y SAML necesita el complemento Premium (Enterprise)."
+
+#: src/Diagnostics/SiteHealth.php:18
+msgid "ncdLabs Site Access Policies — Passkey readiness"
+msgstr "Políticas de acceso al sitio de ncdLabs: preparación para la clave de acceso"
+
+#: src/Diagnostics/SiteHealth.php:22
+msgid "ncdLabs Site Access Policies — Recovery readiness"
+msgstr "Políticas de acceso al sitio de ncdLabs: preparación para la recuperación"
+
+#: src/Diagnostics/SiteHealth.php:36
+msgid "Passkey readiness"
+msgstr "Preparación de clave de acceso"
+
+#: src/Diagnostics/SiteHealth.php:43
+msgid "HTTPS is available for WebAuthn."
+msgstr "HTTPS está disponible para WebAuthn."
+
+#: src/Diagnostics/SiteHealth.php:44
+msgid "Passkeys require HTTPS (or a local development environment)."
+msgstr "Las claves de acceso requieren HTTPS (o un entorno de desarrollo local)."
+
+#: src/Diagnostics/SiteHealth.php:56
+msgid "Recovery readiness"
+msgstr "Preparación para la recuperación"
+
+#: src/Diagnostics/SiteHealth.php:63
+msgid "Recovery path configured."
+msgstr "Ruta de recuperación configurada."
+
+#: src/Diagnostics/SiteHealth.php:64
+msgid "Generate recovery codes before enabling passkey-only policies."
+msgstr "Genere códigos de recuperación antes de habilitar políticas de solo clave de acceso."
+
+#: src/Infrastructure/Challenge/WordpressChallengePresentationAdapter.php:40
+#: src/Policy/Enforcement.php:75 src/Policy/Enforcement.php:109
+msgid "Authentication required."
+msgstr "Se requiere autenticación."
+
+#: src/Infrastructure/Challenge/WordpressChallengePresentationAdapter.php:57
+msgid "You are not authorized to access this resource."
+msgstr "No está autorizado a acceder a este recurso."
+
+#: src/Notifications/NotificationService.php:33
+#, php-format
+msgid "[WPAPM] %s"
+msgstr "[WPAPM] %s"
+
+#: src/Policy/ChallengeRenderer.php:76
+#: resources/js/admin/components/ui/PasswordInput.tsx:33
+#: build/admin.js:1
+msgid "Hide password"
+msgstr "Ocultar contraseña"
+
+#: src/Policy/ChallengeRenderer.php:77 src/Policy/ChallengeRenderer.php:113
+#: resources/js/admin/components/ui/PasswordInput.tsx:33
+#: build/admin.js:1
+msgid "Show password"
+msgstr "Mostrar contraseña"
+
+#: src/Policy/ChallengeRenderer.php:79
+msgid "Passkeys are not available in this browser."
+msgstr "Las claves de acceso no están disponibles en este navegador."
+
+#: src/Policy/ChallengeRenderer.php:80
+msgid "Unable to start passkey login"
+msgstr "No se puede iniciar el inicio de sesión con contraseña"
+
+#: src/Policy/ChallengeRenderer.php:81
+msgid "Passkey ceremony cancelled"
+msgstr "Ceremonia de clave cancelada"
+
+#: src/Policy/ChallengeRenderer.php:82
+msgid "Passkey authentication failed"
+msgstr "Error de autenticación de clave de acceso"
+
+#: src/Policy/ChallengeRenderer.php:83
+msgid "Recovery failed"
+msgstr "La recuperación falló"
+
+#. translators: 1: completed count, 2: required count
+#: src/Policy/ChallengeRenderer.php:101
+#, php-format
+msgid "Multi-factor progress: %1$d / %2$d methods completed."
+msgstr "Progreso multifactor: %1$d / %2$d métodos completados."
+
+#: src/Policy/ChallengeRenderer.php:117
+#: resources/js/admin/pages/PolicyWizardPage.tsx:744
+#: build/admin.js:1
+msgid "Continue"
+msgstr "Continuar"
+
+#: src/Policy/ChallengeRenderer.php:121
+msgid "Sign in with passkey"
+msgstr "Iniciar sesión con clave de acceso"
+
+#: src/Policy/ChallengeRenderer.php:126
+msgid "Sign in with WordPress"
+msgstr "Iniciar sesión con WordPress"
+
+#: src/Policy/ChallengeRenderer.php:131
+msgid "Sign in with Identity Provider"
+msgstr "Iniciar sesión con el proveedor de identidad"
+
+#: src/Policy/ChallengeRenderer.php:134
+msgid "Use a recovery code"
+msgstr "Utilice un código de recuperación"
+
+#: src/Policy/ChallengeRenderer.php:135
+msgid "Recovery or break-glass code"
+msgstr "Código de recuperación o rotura de cristales"
+
+#: src/Policy/ChallengeRenderer.php:137
+msgid "Recover access"
+msgstr "Recuperar acceso"
+
+#: src/Policy/Enforcement.php:218
+#, php-format
+msgid "Observe mode — would %s"
+msgstr "Modo de observación: sería %s"
+
+#: src/Policy/Enforcement.php:244
+msgid "Authentication required"
+msgstr "Se requiere autenticación"
+
+#: src/Policy/PolicyAnalyzer.php:42
+#, php-format
+msgid "Duplicate scope with policy #%d"
+msgstr "Alcance duplicado con la política #%d"
+
+#: src/Policy/PolicyAnalyzer.php:54
+msgid "Enabled policy has no authentication methods."
+msgstr "La política habilitada no tiene métodos de autenticación."
+
+#: src/Policy/PolicyAnalyzer.php:77
+msgid ""
+"Password authentication is enabled but no vault password is assigned "
+"(optional until needed)."
+msgstr "La autenticación de contraseña está habilitada pero no se asigna ninguna contraseña de bóveda (opcional hasta que sea necesario)."
+
+#: src/Policy/PolicyAnalyzer.php:86
+msgid "Redirect destination is invalid or may loop."
+msgstr "El destino de redireccionamiento no es válido o puede repetirse."
+
+#: src/Policy/PolicyAnalyzer.php:100
+#, php-format
+msgid "May be shadowed by earlier entire-site policy #%d"
+msgstr "Puede verse afectado por una política anterior para todo el sitio #%d"
+
+#: src/Policy/PolicyRepository.php:160
+#, php-format
+msgid "Restored revision #%d"
+msgstr "Revisión restaurada #%d"
+
+#: src/Policy/PolicyValidator.php:39
+msgid "Redirect destination is invalid or open."
+msgstr "El destino de redireccionamiento no es válido o está abierto."
+
+#: src/Policy/PolicyValidator.php:46
+msgid "Invalid policy status."
+msgstr "Estado de póliza no válido."
+
+#: src/Policy/ScopeMatcher.php:50
+msgid "Scope value is required."
+msgstr "Se requiere el valor del alcance."
+
+#: src/Policy/ScopeMatcher.php:56
+msgid "Invalid wildcard syntax."
+msgstr "Sintaxis de comodín no válida."
+
+#: src/Policy/ScopeMatcher.php:61
+msgid "Overly broad wildcards are not allowed."
+msgstr "No se permiten comodines demasiado amplios."
+
+#: src/Policy/ScopeMatcher.php:66
+msgid ""
+"Domain name scopes cannot include a path. Use domain name and path combination."
+msgstr "Los ámbitos de los nombres de host no pueden incluir una ruta. Utilice una combinación de nombre de host y ruta."
+
+#: src/Policy/ScopeMatcher.php:70
+msgid "Path scopes must start with /."
+msgstr "Los ámbitos de ruta deben comenzar con /."
+
+#: src/Policy/ScopeMatcher.php:81
+msgid "Any host and path on this site"
+msgstr "Cualquier host y ruta en este sitio"
+
+#: src/Recovery/RecoveryService.php:44
+msgid "Break-glass recovery"
+msgstr "Recuperación de cristales rotos"
+
+#: src/Recovery/RecoveryService.php:52
+msgid "Store this token offline. Enable it only for emergency recovery."
+msgstr "Guarde este token sin conexión. Habilítelo solo para recuperación de emergencia."
+
+#: src/Recovery/RecoveryService.php:59
+msgid "Invalid break-glass status."
+msgstr "Estado de rotura de cristal no válido."
+
+#: src/Recovery/RecoveryService.php:184
+msgid "Passkey-only policies require a recovery path."
+msgstr "Las políticas de solo clave de acceso requieren una ruta de recuperación."
+
+#: src/Recovery/RecoveryService.php:188
+msgid "Policy has no viable authentication method."
+msgstr "La política no tiene ningún método de autenticación viable."
+
+#: src/Rest/Controllers/AccessGroupsController.php:35
+#: src/Rest/Controllers/AuditRecoveryController.php:48
+#: src/Rest/Controllers/PoliciesController.php:26
+#: src/Rest/Controllers/PoliciesController.php:45
+#: src/Rest/Controllers/PoliciesController.php:60
+msgid "Not found"
+msgstr "Extraviado"
+
+#: src/Rest/Controllers/SimulatorController.php:32
+msgid "Untitled scenario"
+msgstr "Escenario sin título"
+
+#: src/Rest/Controllers/SimulatorController.php:96
+msgid "Imported scenario"
+msgstr "Escenario importado"
+
+#: src/Setup/SetupAxes.php:36 src/Setup/SetupAxes.php:248
+#: resources/js/admin/pages/PolicyWizardPage.tsx:64
+#: resources/js/admin/pages/SetupWizardPage.tsx:381
+#: build/admin.js:1
+msgid "Entire site"
+msgstr "Todo el sitio"
+
+#: src/Setup/SetupAxes.php:37 resources/js/admin/pages/SetupWizardPage.tsx:383
+#: resources/js/admin/pages/SimulatorPage.tsx:359
+#: build/admin.js:1
+msgid "Path"
+msgstr "Camino"
+
+#: src/Setup/SetupAxes.php:38 resources/js/admin/pages/SetupWizardPage.tsx:382
+#: resources/js/admin/pages/SimulatorPage.tsx:355
+#: build/admin.js:1
+msgid "Hostname"
+msgstr "Nombre de dominio"
+
+#: src/Setup/SetupAxes.php:39 resources/js/admin/pages/SetupWizardPage.tsx:384
+#: build/admin.js:1
+msgid "Domain name + path"
+msgstr "Nombre de dominio + ruta"
+
+#: src/Setup/SetupAxes.php:42 src/Setup/SetupAxes.php:252
+#: resources/js/admin/pages/SetupWizardPage.tsx:425
+#: build/admin.js:1
+msgid "Shared password"
+msgstr "Contraseña compartida"
+
+#: src/Setup/SetupAxes.php:44 src/Setup/SetupAxes.php:254
+#: resources/js/admin/pages/SetupWizardPage.tsx:427
+#: build/admin.js:1
+msgid "Specific users"
+msgstr "Usuarios específicos"
+
+#: src/Setup/SetupAxes.php:45 src/Setup/SetupAxes.php:255
+#: resources/js/admin/pages/SetupWizardPage.tsx:428
+#: build/admin.js:1
+msgid "Specific roles"
+msgstr "Roles específicos"
+
+#: src/Setup/SetupAxes.php:46 src/Setup/SetupAxes.php:256
+#: resources/js/admin/components/AuthzTreeEditor.tsx:31
+#: resources/js/admin/components/AuthzTreeEditor.tsx:161
+#: resources/js/admin/pages/AccessGroupsPage.tsx:74
+#: resources/js/admin/pages/SetupWizardPage.tsx:430
+#: build/admin.js:1
+msgid "Email domain"
+msgstr "Dominio de correo electrónico"
+
+#: src/Setup/SetupAxes.php:47 src/Setup/SetupAxes.php:257
+#: resources/js/admin/components/AuthzTreeEditor.tsx:32
+#: resources/js/admin/components/AuthzTreeEditor.tsx:132
+#: resources/js/admin/pages/SetupWizardPage.tsx:431
+#: resources/js/admin/pages/SimulatorPage.tsx:461
+#: build/admin.js:1
+msgid "Access groups"
+msgstr "Grupos de acceso"
+
+#: src/Setup/SetupAxes.php:48 resources/js/admin/pages/SetupWizardPage.tsx:432
+#: build/admin.js:1
+msgid "Identity provider (SSO)"
+msgstr "Proveedor de identidad (SSO)"
+
+#: src/Setup/SetupAxes.php:49 resources/js/admin/pages/SetupWizardPage.tsx:429
+#: build/admin.js:1
+msgid "Custom (methods + authorization)"
+msgstr "Personalizado (métodos + autorización)"
+
+#: src/Setup/SetupAxes.php:52 resources/js/admin/pages/SetupWizardPage.tsx:459
+#: build/admin.js:1
+msgid "Enforce now"
+msgstr "Hacer cumplir ahora"
+
+#: src/Setup/SetupAxes.php:53 src/Setup/SetupAxes.php:260
+#: resources/js/admin/pages/PolicyWizardPage.tsx:671
+#: resources/js/admin/pages/PolicyWizardPage.tsx:685
+#: resources/js/admin/pages/SetupWizardPage.tsx:460
+#: build/admin.js:1
+msgid "Observe only"
+msgstr "observar solo"
+
+#: src/Setup/SetupAxes.php:54 resources/js/admin/pages/SetupWizardPage.tsx:461
+#: build/admin.js:1
+msgid "Lockdown unmatched traffic"
+msgstr "Bloquear tráfico inigualable"
+
+#: src/Setup/SetupAxes.php:176 src/Setup/SetupAxes.php:218
+msgid "Observe-only access (who=none) requires observe posture."
+msgstr "El acceso de sólo observación (quién=ninguno) requiere una postura de observación."
+
+#: src/Setup/SetupAxes.php:209
+msgid "Enter a scope value for path or domain name protection."
+msgstr "Introduzca un valor de alcance para la protección de ruta o nombre de host."
+
+#: src/Setup/SetupAxes.php:214
+msgid "Authorize at least one WordPress user."
+msgstr "Autorice al menos un usuario de WordPress."
+
+#: src/Setup/SetupAxes.php:245
+msgid "path"
+msgstr "camino"
+
+#: src/Setup/SetupAxes.php:246
+msgid "hostname"
+msgstr "nombre de host"
+
+#: src/Setup/SetupAxes.php:247
+msgid "domain name + path"
+msgstr "anfitrión + ruta"
+
+#: src/Setup/SetupAxes.php:258
+msgid "Identity provider"
+msgstr "Proveedor de identidad"
+
+#: src/Setup/SetupAxes.php:259
+msgid "Custom access"
+msgstr "Acceso personalizado"
+
+#: src/Setup/SetupAxes.php:265
+msgid "Enforce"
+msgstr "Hacer cumplir"
+
+#: src/Setup/SetupAxes.php:266
+msgid "Observe"
+msgstr "Observar"
+
+#: src/Setup/SetupAxes.php:267 src/Setup/SetupWizardService.php:121
+msgid "Lockdown"
+msgstr "Aislamiento"
+
+#: src/Setup/SetupAxes.php:398
+msgid "Setup: Staging Gate"
+msgstr "Configuración: puerta de preparación"
+
+#: src/Setup/SetupAxes.php:399
+msgid "Setup: Policy Driven"
+msgstr "Configuración: basada en políticas"
+
+#: src/Setup/SetupAxes.php:400
+msgid "Setup: User Driven"
+msgstr "Configuración: Dirigida por el usuario"
+
+#: src/Setup/SetupAxes.php:401
+msgid "Setup: Staff Access"
+msgstr "Configuración: acceso del personal"
+
+#: src/Setup/SetupAxes.php:402
+msgid "Setup: Role Driven"
+msgstr "Configuración: basada en roles"
+
+#: src/Setup/SetupAxes.php:403 src/Setup/SetupAxes.php:416
+msgid "Setup: Domain / Path Protection"
+msgstr "Configuración: Protección de dominio / ruta"
+
+#: src/Setup/SetupAxes.php:404
+msgid "Setup: Lockdown Allow Path"
+msgstr "Configuración: Bloqueo Permitir ruta"
+
+#: src/Setup/SetupAxes.php:405
+msgid "Setup: Email Domain"
+msgstr "Configuración: Dominio de correo electrónico"
+
+#: src/Setup/SetupAxes.php:406
+msgid "Setup: Access Groups"
+msgstr "Configuración: grupos de acceso"
+
+#: src/Setup/SetupAxes.php:407
+msgid "Setup: Observe"
+msgstr "Configuración: observar"
+
+#: src/Setup/SetupAxes.php:419
+msgid "Setup: Custom"
+msgstr "Configuración: personalizada"
+
+#: src/Setup/SetupWizardService.php:62
+msgid "Staging Gate"
+msgstr "Puerta de ensayo"
+
+#: src/Setup/SetupWizardService.php:63
+msgid ""
+"Password-protect the whole site — ideal for staging and client previews."
+msgstr "Proteja con contraseña todo el sitio: ideal para presentaciones preliminares y vistas previas de clientes."
+
+#: src/Setup/SetupWizardService.php:71
+msgid "Policy Driven"
+msgstr "Impulsado por políticas"
+
+#: src/Setup/SetupWizardService.php:72
+msgid "Full control: choose scope, sign-in methods, and who may enter."
+msgstr "Control total: elija el alcance, los métodos de inicio de sesión y quién puede ingresar."
+
+#: src/Setup/SetupWizardService.php:79
+msgid "User Driven"
+msgstr "Impulsado por el usuario"
+
+#: src/Setup/SetupWizardService.php:80
+msgid "Only WordPress users you explicitly authorize can access the site."
+msgstr "Sólo los usuarios de WordPress que usted autorice explícitamente pueden acceder al sitio."
+
+#: src/Setup/SetupWizardService.php:88
+msgid "Staff Access"
+msgstr "Acceso del personal"
+
+#: src/Setup/SetupWizardService.php:89
+msgid "Any logged-in WordPress user can access the protected area."
+msgstr "Cualquier usuario de WordPress que haya iniciado sesión puede acceder al área protegida."
+
+#: src/Setup/SetupWizardService.php:96
+msgid "Role Driven"
+msgstr "Impulsado por roles"
+
+#: src/Setup/SetupWizardService.php:97
+msgid "Allow access based on WordPress roles (and optional capabilities)."
+msgstr "Permitir el acceso según los roles de WordPress (y capacidades opcionales)."
+
+#: src/Setup/SetupWizardService.php:104
+msgid "Domain / Path Protection"
+msgstr "Protección de dominio / ruta"
+
+#: src/Setup/SetupWizardService.php:105
+msgid ""
+"Protect a domain name or URL path; the rest of the site follows the Default "
+"Policy."
+msgstr "Proteger un nombre de dominio o ruta URL; el resto del sitio sigue la Política predeterminada."
+
+#: src/Setup/SetupWizardService.php:113
+msgid "Observe / Soft Rollout"
+msgstr "Observar / Lanzamiento suave"
+
+#: src/Setup/SetupWizardService.php:114
+msgid ""
+"Evaluate and audit without blocking visitors — safest first step on "
+"production."
+msgstr "Evalúe y audite sin bloquear a los visitantes: el primer paso más seguro en la producción."
+
+#: src/Setup/SetupWizardService.php:122
+msgid "Default deny unmatched traffic and require an explicit allow path."
+msgstr "De manera predeterminada, deniega el tráfico no coincidente y requiere una ruta de autorización explícita."
+
+#: src/Setup/SetupWizardService.php:129
+msgid "Email Domain"
+msgstr "Dominio de correo electrónico"
+
+#: src/Setup/SetupWizardService.php:130
+msgid "Allow verified identities from approved company email domains."
+msgstr "Permitir identidades verificadas de dominios de correo electrónico de empresa aprobados."
+
+#: src/Setup/SetupWizardService.php:137
+msgid "Access Group Driven"
+msgstr "Acceso impulsado por grupos"
+
+#: src/Setup/SetupWizardService.php:138
+msgid "Authorize reusable Access Groups (developers, QA, clients)."
+msgstr "Autorizar grupos de acceso reutilizables (desarrolladores, control de calidad, clientes)."
+
+#: src/Setup/SetupWizardService.php:145
+msgid "Identity Provider (SSO)"
+msgstr "Proveedor de identidad (SSO)"
+
+#: src/Setup/SetupWizardService.php:146
+msgid "Enterprise single sign-on via an identity provider."
+msgstr "Inicio de sesión único empresarial a través de un proveedor de identidad."
+
+#: src/Setup/SetupWizardService.php:179
+msgid ""
+"No existing policies will be deleted. A setup-generated policy will be "
+"created or updated."
+msgstr "No se eliminará ninguna política existente. Se creará o actualizará una política generada por la configuración."
+
+#. translators: %s: Premium tier (Pro/Agency/Enterprise)
+#: src/Setup/SetupWizardService.php:190
+#, php-format
+msgid "This setup option needs the Premium companion (%s)."
+msgstr "Esta opción de configuración necesita el complemento Premium (%s)."
+
+#: src/Setup/SetupWizardService.php:222
+msgid "Setup applied successfully."
+msgstr "La configuración se aplicó correctamente."
+
+#: src/Setup/SetupWizardService.php:233
+msgid "Setup skipped. You can re-run it anytime from Settings."
+msgstr "Se omitió la configuración. Puede volver a ejecutarlo en cualquier momento desde Configuración."
+
+#: src/Setup/SetupWizardService.php:247
+msgid "Unknown setup mode."
+msgstr "Modo de configuración desconocido."
+
+#. translators: %s: Premium tier (Pro/Agency/Enterprise)
+#: src/Setup/SetupWizardService.php:261
+#, php-format
+msgid "This access style needs the Premium companion (%s)."
+msgstr "Este estilo de acceso necesita el complemento Premium (%s)."
+
+#: src/Setup/SetupWizardService.php:353
+msgid ""
+"Save Identity Provider credentials under Settings → Enterprise after setup."
+msgstr "Guarde las credenciales del proveedor de identidad en Configuración → Empresa después de la configuración."
+
+#: src/Setup/SetupWizardService.php:366
+msgid "Identity Provider configuration saved."
+msgstr "Se guardó la configuración del proveedor de identidad."
+
+#: src/Setup/SetupWizardService.php:380
+msgid "Enable global observe mode (audit without blocking)."
+msgstr "Habilitar el modo de observación global (auditoría sin bloqueo)."
+
+#. translators: %s: policy name
+#: src/Setup/SetupWizardService.php:398
+#, php-format
+msgid "Update setup policy “%s”."
+msgstr "Actualizar la política de configuración “%s”."
+
+#. translators: %s: policy name
+#: src/Setup/SetupWizardService.php:403
+#, php-format
+msgid "Create enabled policy “%s”."
+msgstr "Crear política habilitada “%s”."
+
+#: src/Setup/SetupWizardService.php:435
+msgid "Create a vault password and assign it to this setup policy (optional)."
+msgstr "Cree una contraseña de almacén y asígnela a esta política de configuración (opcional)."
+
+#: src/Setup/SetupWizardService.php:448
+msgid ""
+"Optionally assign a vault password under Passwords or in the policy editor."
+msgstr "Opcionalmente, asigne una contraseña de almacén en Contraseñas o en el editor de políticas."
+
+#. translators: %d: user count
+#: src/Setup/SetupWizardService.php:457
+#, php-format
+msgid "Authorize %d WordPress user(s)."
+msgstr "Autorizar a %d usuarios de WordPress."
+
+#. translators: 1: domain 2: mode
+#: src/Setup/SetupWizardService.php:474
+#, php-format
+msgid "Add email domain @%1$s (%2$s)."
+msgstr "Agregue el dominio de correo electrónico @%1$s (%2$s)."
+
+#: src/Setup/SetupWizardService.php:482
+msgid "Enter an email domain."
+msgstr "Ingrese un dominio de correo electrónico."
+
+#. translators: %s: group name
+#: src/Setup/SetupWizardService.php:497
+#, php-format
+msgid "Create Access Group “%s” and attach it to the policy."
+msgstr "Cree el grupo de acceso “%s” y adjúntelo a la política."
+
+#: src/Setup/SetupWizardService.php:528
+msgid "Set Default Policy action to Deny for unmatched requests."
+msgstr "Establezca la acción de política predeterminada en Denegar para solicitudes no coincidentes."
+
+#: src/Setup/SetupWizardService.php:538
+msgid "Enable global observe mode."
+msgstr "Habilite el modo de observación global."
+
+#: src/Support/FeatureUnavailableException.php:15
+msgid "This feature"
+msgstr "Esta característica"
+
+#. translators: 1: feature name, 2: Premium tier (Pro/Agency/Enterprise)
+#: src/Support/FeatureUnavailableException.php:18
+#, php-format
+msgid "%1$s needs the Premium companion (%2$s)."
+msgstr "%1$s necesita el acompañante Premium (%2$s)."
+
+#. translators: %s: hostname
+#: src/Support/StagingHostDetector.php:43
+#, php-format
+msgid ""
+"Hostname \"%s\" looks like a non-production environment. Enable no-index on "
+"protecting policies and keep search engines out."
+msgstr "El nombre de host \"%s\" parece un entorno que no es de producción. Habilite la no indexación de políticas de protección y mantenga alejados a los motores de búsqueda."
+
+#: src/Support/StagingHostDetector.php:53
+msgid ""
+"HTTPS is required for passkeys and secure session cookies in production."
+msgstr "Se requiere HTTPS para las claves de acceso y las cookies de sesión seguras en producción."
+
+#: src/Support/StagingHostDetector.php:62
+msgid ""
+"WordPress “Search engine visibility” is still set to allow indexing. "
+"Discourage search engines in Settings → Reading for staging sites."
+msgstr "La “visibilidad del motor de búsqueda” de WordPress todavía está configurada para permitir la indexación. Desaliente los motores de búsqueda en Configuración → Lectura para sitios de prueba."
+
+#: src/Support/StagingHostDetector.php:70
+msgid "No staging-specific recommendations right now."
+msgstr "No hay recomendaciones específicas de puesta en escena en este momento."
+
+#: resources/js/admin/components/Shell.tsx:288
+#: build/admin.js:1
+msgid "%1$s (%2$s)"
+msgstr "%1$s (%2$s)"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:452
+#: build/admin.js:1
+msgid "(comma-separated)"
+msgstr "(separados por comas)"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:480
+#: build/admin.js:1
+msgid "(hint)"
+msgstr "(pista)"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:515
+#: build/admin.js:1
+msgid "(optional)"
+msgstr "(opcional)"
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:588
+#: build/admin.js:1
+msgid "Access Group name"
+msgstr "Nombre del grupo de acceso"
+
+#: resources/js/admin/components/Shell.tsx:42
+#: resources/js/admin/pages/AccessGroupsPage.tsx:29
+#: resources/js/admin/pages/AccessGroupsPage.tsx:53
+#: build/admin.js:1
+msgid "Access Groups"
+msgstr "Grupos de acceso"
+
+#: resources/js/admin/components/Shell.tsx:158
+#: resources/js/admin/components/Shell.tsx:164
+#: resources/js/admin/components/Shell.tsx:170
+#: resources/js/admin/pages/PasskeysPage.tsx:197
+#: resources/js/admin/pages/PoliciesPage.tsx:110
+#: resources/js/admin/pages/PoliciesPage.tsx:134
+#: resources/js/admin/pages/SettingsPage.tsx:218
+#: build/admin.js:1
+msgid "Actions"
+msgstr "Comportamiento"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:714
+#: build/admin.js:1
+msgid "Activate"
+msgstr "Activar"
+
+#: resources/js/admin/components/dashboard/ActivityTimelineWidget.tsx:13
+#: build/admin.js:1
+msgid "Activity timeline"
+msgstr "Cronograma de actividades"
+
+#: resources/js/admin/lib/auditColumns.ts:34
+#: build/admin.js:1
+msgid "Actor"
+msgstr "Actor"
+
+#: resources/js/admin/components/AuthzTreeEditor.tsx:226
+#: build/admin.js:1
+msgid "Add condition"
+msgstr "Agregar condición"
+
+#: resources/js/admin/pages/EmailDomainsPage.tsx:46
+#: build/admin.js:1
+msgid "Add domain"
+msgstr "Agregar dominio"
+
+#: resources/js/admin/pages/AccessGroupsPage.tsx:130
+#: build/admin.js:1
+msgid "Add member"
+msgstr "Agregar miembro"
+
+#: resources/js/admin/pages/PasswordsPage.tsx:211
+#: build/admin.js:1
+msgid "Add password"
+msgstr "Agregar contraseña"
+
+#: resources/js/admin/pages/NotificationsPage.tsx:42
+#: build/admin.js:1
+msgid "Admin email"
+msgstr "Correo electrónico de administrador"
+
+#: resources/js/admin/pages/SettingsPage.tsx:173
+#: build/admin.js:1
+msgid "Advanced"
+msgstr "Avanzado"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:571
+#: build/admin.js:1
+msgid "Advanced boolean tree"
+msgstr "Árbol booleano avanzado"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:494
+#: build/admin.js:1
+msgid "Advanced request context"
+msgstr "Contexto de solicitud avanzada"
+
+#: resources/js/admin/pages/PasswordsPage.tsx:199
+#: build/admin.js:1
+msgid ""
+"After save, only “Password configured” is shown — never the value or hash."
+msgstr "Después de guardar, solo se muestra \"Contraseña configurada\", nunca el valor o el hash."
+
+#: resources/js/admin/components/Shell.tsx:106
+#: resources/js/admin/lib/features.ts:26 resources/js/admin/lib/features.ts:27
+#: resources/js/admin/lib/features.ts:28
+#: build/admin.js:1
+msgid "Agency"
+msgstr "Agencia"
+
+#: resources/js/admin/pages/AlertDetailPage.tsx:131
+#: build/admin.js:1
+msgid "All clear"
+msgstr "Todo claro"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:491
+#: resources/js/admin/pages/SetupWizardPage.tsx:488
+#: build/admin.js:1
+msgid "All selected methods"
+msgstr "Todos los métodos seleccionados"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:587
+#: build/admin.js:1
+msgid "Allow after authentication"
+msgstr "Permitir después de la autenticación"
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:580
+#: build/admin.js:1
+msgid "Allow and create WordPress users"
+msgstr "Permitir y crear usuarios de WordPress"
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:532
+#: build/admin.js:1
+msgid "Also allow passkeys"
+msgstr "También permitir claves de acceso"
+
+#: resources/js/admin/pages/SettingsPage.tsx:160
+#: build/admin.js:1
+msgid "Anonymize IP addresses in audit records"
+msgstr "Anonimizar direcciones IP en registros de auditoría"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:586
+#: resources/js/admin/pages/SetupWizardPage.tsx:500
+#: build/admin.js:1
+msgid "Any logged-in WordPress user"
+msgstr "Cualquier usuario de WordPress que haya iniciado sesión"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:490
+#: resources/js/admin/pages/SetupWizardPage.tsx:487
+#: build/admin.js:1
+msgid "Any selected method"
+msgstr "Cualquier método seleccionado"
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:499
+#: build/admin.js:1
+msgid "Anyone who signs in"
+msgstr "Cualquiera que inicie sesión"
+
+#: resources/js/admin/components/Shell.tsx:81
+#: resources/js/admin/pages/AppearancePage.tsx:35
+#: build/admin.js:1
+msgid "Appearance"
+msgstr "Apariencia"
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:655
+#: build/admin.js:1
+msgid "Apply setup"
+msgstr "Aplicar configuración"
+
+#: resources/js/admin/pages/PasswordsPage.tsx:204
+#: build/admin.js:1
+msgid "Assign to policies"
+msgstr "Asignar a políticas"
+
+#: resources/js/admin/pages/PasswordsPage.tsx:236
+#: build/admin.js:1
+msgid "Assigned policies"
+msgstr "Políticas asignadas"
+
+#: resources/js/admin/pages/PasskeysPage.tsx:161
+#: resources/js/admin/pages/PasskeysPage.tsx:193
+#: build/admin.js:1
+msgid "Associated User"
+msgstr "Usuario asociado"
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:518
+#: build/admin.js:1
+msgid "At least 8 characters"
+msgstr "Al menos 8 caracteres"
+
+#: resources/js/admin/pages/DiagnosticsPage.tsx:353
+#: resources/js/admin/pages/DiagnosticsPage.tsx:369
+#: build/admin.js:1
+msgid "Attention items"
+msgstr "Artículos de atención"
+
+#: resources/js/admin/components/Shell.tsx:70
+#: resources/js/admin/pages/AuditPage.tsx:143
+#: build/admin.js:1
+msgid "Audit Log"
+msgstr "Registro de auditoría"
+
+#: resources/js/admin/pages/SettingsPage.tsx:162
+#: build/admin.js:1
+msgid "Audit retention (days)"
+msgstr "Retención de auditoría (días)"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:480
+#: build/admin.js:1
+msgid "Authentication method"
+msgstr "Método de autenticación"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:559
+#: build/admin.js:1
+msgid "Authorization style"
+msgstr "Estilo de autorización"
+
+#: resources/js/admin/pages/EmailDomainsPage.tsx:25
+#: build/admin.js:1
+msgid "Authorize exact email domains (Pro)."
+msgstr "Autorizar dominios de correo electrónico exactos (Pro)."
+
+#: resources/js/admin/pages/UsersPage.tsx:79
+#: build/admin.js:1
+msgid "Authorize existing WordPress users without duplicating accounts."
+msgstr "Autorice a los usuarios existentes de WordPress sin duplicar cuentas."
+
+#: resources/js/admin/pages/SimulatorPage.tsx:421
+#: build/admin.js:1
+msgid "Authorized-user record (simulation)"
+msgstr "Registro de usuario autorizado (simulación)"
+
+#: resources/js/admin/components/dashboard/RecommendationsWidget.tsx:68
+#: build/admin.js:1
+msgid "Auto-fix"
+msgstr "Reparación automática"
+
+#: resources/js/admin/pages/AlertDetailPage.tsx:173
+#: build/admin.js:1
+msgid "Auto-fix ready"
+msgstr "Listo para reparación automática"
+
+#: resources/js/admin/components/feedback/Upgrade.tsx:30
+#: build/admin.js:1
+msgid "Available in Premium (%s)"
+msgstr "Disponible en Premium (%s)"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:732
+#: resources/js/admin/pages/SetupWizardPage.tsx:629
+#: resources/js/admin/pages/SetupWizardPage.tsx:652
+#: build/admin.js:1
+msgid "Back"
+msgstr "Atrás"
+
+#: resources/js/admin/pages/AlertDetailPage.tsx:143
+#: build/admin.js:1
+msgid "Back to Dashboard"
+msgstr "Volver al panel"
+
+#: resources/js/admin/components/dashboard/StatusHeroWidget.tsx:44
+#: build/admin.js:1
+msgid "Based on free checklist checks only"
+msgstr "Basado únicamente en comprobaciones de lista de verificación gratuitas"
+
+#: resources/js/admin/pages/NotificationsPage.tsx:40
+#: build/admin.js:1
+msgid "Basic admin email is free. Advanced channels are Pro."
+msgstr "El correo electrónico de administrador básico es gratuito. Los canales avanzados son Pro."
+
+#: resources/js/admin/components/layout/PageHeader.tsx:35
+#: build/admin.js:1
+msgid "Breadcrumb"
+msgstr "Migaja de pan"
+
+#: resources/js/admin/components/overlays/ConfirmDialog.tsx:35
+#: resources/js/admin/components/ui/EditableRowActions.tsx:31
+#: resources/js/admin/pages/AlertDetailPage.tsx:116
+#: resources/js/admin/pages/AlertDetailPage.tsx:248
+#: build/admin.js:1
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: resources/js/admin/components/AuthzTreeEditor.tsx:27
+#: resources/js/admin/components/AuthzTreeEditor.tsx:147
+#: resources/js/admin/pages/SimulatorPage.tsx:452
+#: build/admin.js:1
+msgid "Capabilities"
+msgstr "Capacidades"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:620
+#: build/admin.js:1
+msgid "Capabilities (comma-separated)"
+msgstr "Capacidades (separadas por comas)"
+
+#: resources/js/admin/pages/AccessGroupsPage.tsx:73
+#: build/admin.js:1
+msgid "Capability"
+msgstr "Capacidad"
+
+#: resources/js/admin/pages/AlertDetailPage.tsx:239
+#: build/admin.js:1
+msgid "Check Diagnostics if you want more detail about this environment."
+msgstr "Consulte Diagnóstico si desea obtener más detalles sobre este entorno."
+
+#: resources/js/admin/components/overlays/SetupCoachmark.tsx:22
+#: build/admin.js:1
+msgid ""
+"Choose Re-run setup wizard on this page to open the assistant and build your "
+"first policy."
+msgstr "Elija Volver a ejecutar el asistente de configuración en esta página para abrir el asistente y crear su primera política."
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:273
+#: build/admin.js:1
+msgid ""
+"Choose how you want to protect this site. Everything can be changed later."
+msgstr "Elija cómo desea proteger este sitio. Todo se puede cambiar más tarde."
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:423
+#: build/admin.js:1
+msgid "Choose the requests this policy applies to."
+msgstr "Elija las solicitudes a las que se aplica esta política."
+
+#: resources/js/admin/pages/AuditPage.tsx:213
+#: build/admin.js:1
+msgid "Clear"
+msgstr "Claro"
+
+#: resources/js/admin/components/overlays/Dialog.tsx:56
+#: resources/js/admin/components/overlays/Drawer.tsx:55
+#: build/admin.js:1
+msgid "Close"
+msgstr "Cerca"
+
+#: resources/js/admin/pages/SettingsPage.tsx:274
+#: resources/js/admin/pages/SettingsPage.tsx:279
+#: build/admin.js:1
+msgid "Cloud"
+msgstr "Nube"
+
+#: resources/js/admin/pages/SettingsPage.tsx:280
+#: build/admin.js:1
+msgid "Cloud client features ship in Premium (Agency)."
+msgstr "Las funciones del cliente en la nube se envían en Premium (Agencia)."
+
+#: resources/js/admin/components/Shell.tsx:256
+#: build/admin.js:1
+msgid "Collapse navigation"
+msgstr "Contraer navegación"
+
+#: resources/js/admin/pages/AuditPage.tsx:244
+#: build/admin.js:1
+msgid "Column visibility"
+msgstr "Visibilidad de la columna"
+
+#: resources/js/admin/pages/AuditPage.tsx:246
+#: build/admin.js:1
+msgid "Columns"
+msgstr "columnas"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:488
+#: resources/js/admin/pages/SetupWizardPage.tsx:481
+#: build/admin.js:1
+msgid "Combination"
+msgstr "Combinación"
+
+#: resources/js/admin/components/overlays/CommandPalette.tsx:87
+#: build/admin.js:1
+msgid "Command palette"
+msgstr "paleta de comandos"
+
+#: resources/js/admin/components/dashboard/QuickActionsWidget.tsx:16
+#: build/admin.js:1
+msgid "Common workflows for this site’s current state."
+msgstr "Flujos de trabajo comunes para el estado actual de este sitio."
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:564
+#: build/admin.js:1
+msgid "Company email domain"
+msgstr "Dominio de correo electrónico de la empresa"
+
+#: resources/js/admin/components/AuthzTreeEditor.tsx:95
+#: build/admin.js:1
+msgid "Condition type"
+msgstr "Tipo de condición"
+
+#: resources/js/admin/pages/ImportExportPage.tsx:50
+#: build/admin.js:1
+msgid "Configuration JSON"
+msgstr "Configuración JSON"
+
+#: resources/js/admin/pages/ImportExportPage.tsx:17
+#: build/admin.js:1
+msgid "Configuration backup and restore. Full import is Pro."
+msgstr "Copia de seguridad y restauración de la configuración. La importación completa es Pro."
+
+#: resources/js/admin/components/overlays/ConfirmDialog.tsx:21
+#: build/admin.js:1
+msgid "Confirm"
+msgstr "Confirmar"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:515
+#: build/admin.js:1
+msgid "Cookies"
+msgstr "Galletas"
+
+#: resources/js/admin/pages/DashboardPage.tsx:45
+#: build/admin.js:1
+msgid "Could not load dashboard"
+msgstr "No se pudo cargar el panel"
+
+#: resources/js/admin/pages/DiagnosticsPage.tsx:294
+#: build/admin.js:1
+msgid "Could not load diagnostics"
+msgstr "No se pudo cargar el diagnóstico"
+
+#: resources/js/admin/pages/AlertDetailPage.tsx:109
+#: build/admin.js:1
+msgid "Could not load this alert"
+msgstr "No se pudo cargar esta alerta"
+
+#: resources/js/admin/pages/SettingsPage.tsx:203
+#: build/admin.js:1
+msgid "Create break-glass"
+msgstr "Crear vidrio roto"
+
+#: resources/js/admin/pages/AccessGroupsPage.tsx:131
+#: build/admin.js:1
+msgid "Create group"
+msgstr "Crear grupo"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:517
+#: build/admin.js:1
+msgid "Create new vault password"
+msgstr "Crear nueva contraseña de bóveda"
+
+#: resources/js/admin/pages/AppearancePage.tsx:46
+#: resources/js/admin/pages/AppearancePage.tsx:53
+#: build/admin.js:1
+msgid "Create profile"
+msgstr "Crear perfil"
+
+#: resources/js/admin/pages/EmailDomainsPage.tsx:44
+#: build/admin.js:1
+msgid "Create users"
+msgstr "Crear usuarios"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:534
+#: build/admin.js:1
+msgid ""
+"Creates the credential in the Passwords vault without leaving this wizard."
+msgstr "Crea la credencial en la bóveda de Contraseñas sin salir de este asistente."
+
+#: resources/js/admin/lib/auditColumns.ts:38
+#: build/admin.js:1
+msgid "Credential"
+msgstr "Credencial"
+
+#: resources/js/admin/components/dashboard/HealthCardsWidget.tsx:8
+#: resources/js/admin/components/dashboard/RecommendationsWidget.tsx:62
+#: resources/js/admin/pages/AlertDetailPage.tsx:172
+#: build/admin.js:1
+msgid "Critical"
+msgstr "Crítico"
+
+#: resources/js/admin/components/Shell.tsx:77
+#: build/admin.js:1
+msgid "Customization"
+msgstr "Personalización"
+
+#: resources/js/admin/pages/SettingsPage.tsx:140
+#: build/admin.js:1
+msgid "Dark"
+msgstr "Oscuro"
+
+#: resources/js/admin/components/Shell.tsx:31 resources/js/admin/lib/i18n.ts:4
+#: build/admin.js:1
+msgid "Dashboard"
+msgstr "Panel"
+
+#: resources/js/admin/pages/PoliciesPage.tsx:125
+#: build/admin.js:1
+msgid "Default"
+msgstr "Por defecto"
+
+#: resources/js/admin/pages/EmailDomainsPage.tsx:45
+#: build/admin.js:1
+msgid "Default role"
+msgstr "Rol predeterminado"
+
+#: resources/js/admin/pages/PasskeysPage.tsx:153
+#: build/admin.js:1
+msgid ""
+"Defaults to your WordPress display name. You can rename any passkey later."
+msgstr "El valor predeterminado es su nombre para mostrar de WordPress. Puede cambiar el nombre de cualquier clave de acceso más adelante."
+
+#: resources/js/admin/pages/SimulatorPage.tsx:558
+#: build/admin.js:1
+msgid "Delete"
+msgstr "Borrar"
+
+#: resources/js/admin/pages/SettingsPage.tsx:166
+#: build/admin.js:1
+msgid "Delete plugin data"
+msgstr "Eliminar datos del complemento"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:351
+#: build/admin.js:1
+msgid "Describe the visitor context. Nothing here mutates production state."
+msgstr "Describe el contexto del visitante. Nada aquí muta el estado de producción."
+
+#: resources/js/admin/pages/AccessGroupsPage.tsx:56
+#: resources/js/admin/pages/AccessGroupsPage.tsx:137
+#: resources/js/admin/pages/AccessGroupsPage.tsx:142
+#: build/admin.js:1
+msgid "Description"
+msgstr "Descripción"
+
+#: resources/js/admin/pages/DiagnosticsPage.tsx:338
+#: build/admin.js:1
+msgid "Diagnostic checks"
+msgstr "Comprobaciones de diagnóstico"
+
+#: resources/js/admin/components/Shell.tsx:72
+#: resources/js/admin/pages/AlertDetailPage.tsx:141
+#: resources/js/admin/pages/DiagnosticsPage.tsx:293
+#: resources/js/admin/pages/DiagnosticsPage.tsx:304
+#: resources/js/admin/pages/DiagnosticsPage.tsx:315
+#: build/admin.js:1
+msgid "Diagnostics"
+msgstr "Diagnóstico"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:684
+#: build/admin.js:1
+msgid "Disabled"
+msgstr "Desactivado"
+
+#: resources/js/admin/pages/SettingsPage.tsx:254
+#: build/admin.js:1
+msgid "Documentation"
+msgstr "Documentación"
+
+#: resources/js/admin/pages/EmailDomainsPage.tsx:43
+#: resources/js/admin/pages/EmailDomainsPage.tsx:50
+#: resources/js/admin/pages/EmailDomainsPage.tsx:53
+#: build/admin.js:1
+msgid "Domain"
+msgstr "Dominio"
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:573
+#: build/admin.js:1
+msgid "Domain mode"
+msgstr "Modo de dominio"
+
+#: resources/js/admin/pages/PoliciesPage.tsx:141
+#: build/admin.js:1
+msgid "Down"
+msgstr "Abajo"
+
+#: resources/js/admin/pages/EnterprisePage.tsx:88
+#: build/admin.js:1
+msgid "Download compliance evidence"
+msgstr "Descargar evidencia de cumplimiento"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:682
+#: build/admin.js:1
+msgid "Draft"
+msgstr "Borrador"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:555
+#: build/admin.js:1
+msgid "Duplicate"
+msgstr "Duplicado"
+
+#: resources/js/admin/components/ui/EditableRowActions.tsx:29
+#: build/admin.js:1
+msgid "Edit"
+msgstr "Editar"
+
+#: resources/js/admin/pages/AlertDetailPage.tsx:261
+#: build/admin.js:1
+msgid "Edit policy"
+msgstr "Editar política"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:440
+#: resources/js/admin/pages/UsersPage.tsx:95
+#: resources/js/admin/pages/UsersPage.tsx:101
+#: build/admin.js:1
+msgid "Email"
+msgstr "Correo electrónico"
+
+#: resources/js/admin/components/Shell.tsx:58
+#: resources/js/admin/pages/EmailDomainsPage.tsx:25
+#: resources/js/admin/pages/EmailDomainsPage.tsx:41
+#: build/admin.js:1
+msgid "Email Domains"
+msgstr "Dominios de correo electrónico"
+
+#: resources/js/admin/pages/NotificationsPage.tsx:43
+#: build/admin.js:1
+msgid "Email all events"
+msgstr "Enviar por correo electrónico todos los eventos"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:413
+#: build/admin.js:1
+msgid "Email domain allowed (simulation)"
+msgstr "Dominio de correo electrónico permitido (simulación)"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:683
+#: build/admin.js:1
+msgid "Enabled"
+msgstr "Activado"
+
+#: resources/js/admin/pages/PasskeysPage.tsx:138
+#: build/admin.js:1
+msgid "Enroll passkey"
+msgstr "Registrar clave de acceso"
+
+#: resources/js/admin/components/Shell.tsx:99
+#: build/admin.js:1
+msgid "Ent"
+msgstr "ent"
+
+#: resources/js/admin/components/Shell.tsx:96
+#: resources/js/admin/lib/features.ts:29 resources/js/admin/lib/features.ts:30
+#: resources/js/admin/lib/features.ts:31 resources/js/admin/lib/features.ts:32
+#: resources/js/admin/pages/EnterprisePage.tsx:73
+#: resources/js/admin/pages/EnterprisePage.tsx:84
+#: resources/js/admin/pages/SettingsPage.tsx:265
+#: build/admin.js:1
+msgid "Enterprise"
+msgstr "Empresa"
+
+#: resources/js/admin/pages/SettingsPage.tsx:260
+#: build/admin.js:1
+msgid "Enterprise IdPs"
+msgstr "Proveedores de identidad empresariales"
+
+#: resources/js/admin/pages/DiagnosticsPage.tsx:185
+#: build/admin.js:1
+msgid "Enterprise hooks"
+msgstr "Ganchos empresariales"
+
+#: resources/js/admin/pages/DiagnosticsPage.tsx:374
+#: resources/js/admin/pages/DiagnosticsPage.tsx:375
+#: build/admin.js:1
+msgid "Evaluation Trace"
+msgstr "Seguimiento de evaluación"
+
+#: resources/js/admin/lib/auditColumns.ts:29
+#: build/admin.js:1
+msgid "Event"
+msgstr "Evento"
+
+#: resources/js/admin/pages/AuditPage.tsx:192
+#: build/admin.js:1
+msgid "Event type filters"
+msgstr "Filtros de tipo de evento"
+
+#: resources/js/admin/pages/AuditPage.tsx:193
+#: build/admin.js:1
+msgid "Event types"
+msgstr "Tipos de eventos"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:65
+#: build/admin.js:1
+msgid "Exact domain name"
+msgstr "Nombre de host exacto"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:67
+#: build/admin.js:1
+msgid "Exact path"
+msgstr "Camino exacto"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:607
+#: build/admin.js:1
+msgid ""
+"Example: users AND editor+ uses Match all with users and roles filled in."
+msgstr "Ejemplo: usuarios Y editor+ usa Emparejar todo con usuarios y roles completados."
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:444
+#: build/admin.js:1
+msgid "Examples: staging.example.org, /private/*, *.example.org"
+msgstr "Ejemplos: staging.example.org, /privado/*, *.example.org"
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:579
+#: build/admin.js:1
+msgid "Existing WordPress users only"
+msgstr "Solo usuarios existentes de WordPress"
+
+#: resources/js/admin/pages/EmailDomainsPage.tsx:44
+#: build/admin.js:1
+msgid "Existing users only"
+msgstr "Solo usuarios existentes"
+
+#: resources/js/admin/components/Shell.tsx:257
+#: build/admin.js:1
+msgid "Expand navigation"
+msgstr "Ampliar navegación"
+
+#: resources/js/admin/pages/PasswordsPage.tsx:271
+#: build/admin.js:1
+msgid "Expiration"
+msgstr "Vencimiento"
+
+#: resources/js/admin/pages/SessionsPage.tsx:41
+#: resources/js/admin/pages/SettingsPage.tsx:207
+#: resources/js/admin/pages/SettingsPage.tsx:217
+#: build/admin.js:1
+msgid "Expires"
+msgstr "Vence"
+
+#: resources/js/admin/pages/DiagnosticsPage.tsx:419
+#: build/admin.js:1
+msgid "Explain"
+msgstr "Explicar"
+
+#: resources/js/admin/pages/DiagnosticsPage.tsx:429
+#: resources/js/admin/pages/SimulatorPage.tsx:621
+#: build/admin.js:1
+msgid "Explain decision"
+msgstr "Explicar la decisión"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:338
+#: build/admin.js:1
+msgid "Export"
+msgstr "Exportar"
+
+#: resources/js/admin/pages/AuditPage.tsx:151
+#: build/admin.js:1
+msgid "Export CSV"
+msgstr "Exportar CSV"
+
+#: resources/js/admin/pages/AuditPage.tsx:148
+#: resources/js/admin/pages/ImportExportPage.tsx:26
+#: build/admin.js:1
+msgid "Export JSON"
+msgstr "Exportar JSON"
+
+#: resources/js/admin/pages/ImportExportPage.tsx:62
+#: build/admin.js:1
+msgid "Export works on Free. Importing a configuration requires Pro."
+msgstr "La exportación funciona de forma gratuita. Importar una configuración requiere Pro."
+
+#: resources/js/admin/pages/AuditPage.tsx:181
+#: build/admin.js:1
+msgid "Filter by event type"
+msgstr "Filtrar por tipo de evento"
+
+#: resources/js/admin/components/overlays/SetupCoachmark.tsx:14
+#: build/admin.js:1
+msgid "Find the setup wizard anytime"
+msgstr "Encuentre el asistente de configuración en cualquier momento"
+
+#: resources/js/admin/pages/AlertDetailPage.tsx:252
+#: build/admin.js:1
+msgid "Fix"
+msgstr "Arreglar"
+
+#: resources/js/admin/pages/PoliciesPage.tsx:145
+#: build/admin.js:1
+msgid "Fixed last"
+msgstr "Fijado por último"
+
+#: resources/js/admin/pages/SettingsPage.tsx:202
+#: build/admin.js:1
+msgid "Generate recovery codes"
+msgstr "Generar códigos de recuperación"
+
+#: resources/js/admin/pages/SettingsPage.tsx:133
+#: build/admin.js:1
+msgid "Global behavior, recovery, and licensing."
+msgstr "Comportamiento global, recuperación y licenciamiento."
+
+#: resources/js/admin/pages/SettingsPage.tsx:145
+#: resources/js/admin/pages/SimulatorPage.tsx:405
+#: build/admin.js:1
+msgid "Global observe mode"
+msgstr "Modo de observación global"
+
+#: resources/js/admin/components/overlays/SetupCoachmark.tsx:128
+#: build/admin.js:1
+msgid "Got it"
+msgstr "Entiendo"
+
+#: resources/js/admin/components/dashboard/RecommendationsWidget.tsx:69
+#: build/admin.js:1
+msgid "Guide"
+msgstr "Guía"
+
+#: resources/js/admin/pages/PasswordsPage.tsx:173
+#: build/admin.js:1
+msgid ""
+"Hashes are never shown. Forgotten passwords are replaced (rotated), not "
+"recovered. Association is optional."
+msgstr "Los hashes nunca se muestran. Las contraseñas olvidadas se reemplazan (rotan), no se recuperan. La asociación es opcional."
+
+#: resources/js/admin/pages/SimulatorPage.tsx:506
+#: build/admin.js:1
+msgid "Headers"
+msgstr "Encabezados"
+
+#: resources/js/admin/components/dashboard/HealthCardsWidget.tsx:30
+#: build/admin.js:1
+msgid "Health"
+msgstr "Salud"
+
+#: resources/js/admin/components/dashboard/HealthCardsWidget.tsx:29
+#: build/admin.js:1
+msgid "Health summaries"
+msgstr "Resúmenes de salud"
+
+#: resources/js/admin/components/feedback/HelpTooltip.tsx:11
+#: build/admin.js:1
+msgid "Help"
+msgstr "Ayuda"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:69
+#: build/admin.js:1
+msgid "Domain name and path"
+msgstr "Nombre de host y ruta"
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:446
+#: build/admin.js:1
+msgid "How hard should it gate?"
+msgstr "¿Con qué fuerza debe cerrarse?"
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:323
+#: build/admin.js:1
+msgid "How should access work?"
+msgstr "¿Cómo debería funcionar el acceso?"
+
+#: resources/js/admin/components/overlays/WelcomeDialog.tsx:63
+#: build/admin.js:1
+msgid ""
+"I'm PePper, your setup wizard. Protect this site with your first access "
+"policy — about a minute to get started."
+msgstr "Soy PePper, tu asistente de configuración. Proteja este sitio con su primera política de acceso: aproximadamente un minuto para comenzar."
+
+#: resources/js/admin/lib/auditColumns.ts:33
+#: resources/js/admin/pages/SessionsPage.tsx:41
+#: resources/js/admin/pages/SettingsPage.tsx:207
+#: resources/js/admin/pages/SettingsPage.tsx:214
+#: build/admin.js:1
+msgid "ID"
+msgstr "IDENTIFICACIÓN"
+
+#: resources/js/admin/lib/auditColumns.ts:39
+#: resources/js/admin/pages/SimulatorPage.tsx:476
+#: build/admin.js:1
+msgid "IP"
+msgstr "IP"
+
+#: resources/js/admin/pages/SessionsPage.tsx:41
+#: build/admin.js:1
+msgid "IP address"
+msgstr "dirección IP"
+
+#: resources/js/admin/pages/EnterprisePage.tsx:95
+#: build/admin.js:1
+msgid "Identity providers"
+msgstr "Proveedores de identidad"
+
+#: resources/js/admin/pages/EnterprisePage.tsx:85
+#: build/admin.js:1
+msgid "Identity providers, SCIM, SIEM forwarding, and compliance evidence."
+msgstr "Proveedores de identidad, SCIM, reenvío SIEM y evidencia de cumplimiento."
+
+#: resources/js/admin/pages/EnterprisePage.tsx:74
+#: build/admin.js:1
+msgid "Identity providers, SCIM, SIEM, and compliance evidence."
+msgstr "Proveedores de identidad, SCIM, SIEM y evidencia de cumplimiento."
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:654
+#: resources/js/admin/pages/SetupWizardPage.tsx:611
+#: build/admin.js:1
+msgid "Idle timeout (seconds)"
+msgstr "Tiempo de inactividad (segundos)"
+
+#: resources/js/admin/components/Shell.tsx:93
+#: resources/js/admin/pages/ImportExportPage.tsx:17
+#: build/admin.js:1
+msgid "Import / Export"
+msgstr "Importar / Exportar"
+
+#: resources/js/admin/components/dashboard/HealthCardsWidget.tsx:9
+#: build/admin.js:1
+msgid "Info"
+msgstr "Información"
+
+#: resources/js/admin/components/dashboard/SecurityTipWidget.tsx:15
+#: build/admin.js:1
+msgid "Insights &amp; tips"
+msgstr "Perspectivas y conocimientos consejos"
+
+#: resources/js/admin/pages/DashboardPage.tsx:61
+#: build/admin.js:1
+msgid "Is the site protected, what needs attention, and what to do next."
+msgstr "¿Está protegido el sitio, qué necesita atención y qué hacer a continuación?"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:495
+#: build/admin.js:1
+msgid ""
+"JSON objects only. Secrets are redacted in reports; simulation never writes "
+"cookies."
+msgstr "Sólo objetos JSON. Los secretos se redactan en informes; La simulación nunca escribe cookies."
+
+#: resources/js/admin/pages/PasskeysPage.tsx:144
+#: resources/js/admin/pages/PasskeysPage.tsx:160
+#: resources/js/admin/pages/PasskeysPage.tsx:180
+#: build/admin.js:1
+msgid "Label"
+msgstr "Etiqueta"
+
+#: resources/js/admin/pages/UsersPage.tsx:95
+#: resources/js/admin/pages/UsersPage.tsx:105
+#: build/admin.js:1
+msgid "Last access"
+msgstr "Último acceso"
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:344
+#: build/admin.js:1
+msgid "Last used"
+msgstr "último usado"
+
+#: resources/js/admin/components/feedback/Upgrade.tsx:42
+#: build/admin.js:1
+msgid "Learn about Premium"
+msgstr "Más información sobre Premium"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:514
+#: build/admin.js:1
+msgid "Leave unset if you are not using a shared password yet."
+msgstr "Déjelo sin establecer si aún no está utilizando una contraseña compartida."
+
+#: resources/js/admin/pages/SettingsPage.tsx:241
+#: build/admin.js:1
+msgid "License"
+msgstr "Licencia"
+
+#: resources/js/admin/pages/MultisitePage.tsx:25
+#: build/admin.js:1
+msgid "License usage"
+msgstr "Uso de licencia"
+
+#: resources/js/admin/pages/SettingsPage.tsx:139
+#: build/admin.js:1
+msgid "Light"
+msgstr "Luz"
+
+#: resources/js/admin/pages/DiagnosticsPage.tsx:316
+#: build/admin.js:1
+msgid ""
+"Live health lights for HTTPS, passkeys, recovery, and policy consistency."
+msgstr "Luces de estado activas para HTTPS, claves de acceso, recuperación y coherencia de políticas."
+
+#: resources/js/admin/components/feedback/Skeleton.tsx:21
+#: build/admin.js:1
+msgid "Loading"
+msgstr "Cargando"
+
+#: resources/js/admin/components/dashboard/DashboardSkeleton.tsx:12
+#: build/admin.js:1
+msgid "Loading dashboard"
+msgstr "Cargando panel"
+
+#: resources/js/admin/pages/UsersPage.tsx:95
+#: resources/js/admin/pages/UsersPage.tsx:100
+#: build/admin.js:1
+msgid "Login"
+msgstr "Acceso"
+
+#: resources/js/admin/pages/AppearancePage.tsx:35
+#: build/admin.js:1
+msgid "Login and denied-access presentation. Custom branding is Pro."
+msgstr "Presentación de inicio de sesión y acceso denegado. La marca personalizada es Pro."
+
+#: resources/js/admin/pages/AppearancePage.tsx:37
+#: build/admin.js:1
+msgid "Login title"
+msgstr "Título de inicio de sesión"
+
+#: resources/js/admin/pages/EmailDomainsPage.tsx:41
+#: build/admin.js:1
+msgid "Manage exact-domain authorization and provisioning (Pro)."
+msgstr "Administre la autorización y el aprovisionamiento de dominio exacto (Pro)."
+
+#: resources/js/admin/pages/AlertDetailPage.tsx:174
+#: build/admin.js:1
+msgid "Manual setup"
+msgstr "Configuración manual"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:604
+#: build/admin.js:1
+msgid "Match all (AND)"
+msgstr "Coincidir con todo (Y)"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:603
+#: build/admin.js:1
+msgid "Match any (OR)"
+msgstr "Coincide con cualquiera (O)"
+
+#: resources/js/admin/components/overlays/WelcomeDialog.tsx:72
+#: build/admin.js:1
+msgid "Maybe later"
+msgstr "tal vez más tarde"
+
+#: resources/js/admin/pages/AccessGroupsPage.tsx:57
+#: resources/js/admin/pages/AccessGroupsPage.tsx:137
+#: resources/js/admin/pages/AccessGroupsPage.tsx:144
+#: build/admin.js:1
+msgid "Members"
+msgstr "Miembros"
+
+#: resources/js/admin/lib/auditColumns.ts:41
+#: build/admin.js:1
+msgid "Metadata"
+msgstr "Metadatos"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:363
+#: build/admin.js:1
+msgid "Method"
+msgstr "Método"
+
+#: resources/js/admin/pages/EmailDomainsPage.tsx:44
+#: resources/js/admin/pages/EmailDomainsPage.tsx:50
+#: resources/js/admin/pages/EmailDomainsPage.tsx:54
+#: build/admin.js:1
+msgid "Mode"
+msgstr "Modo"
+
+#: resources/js/admin/components/Shell.tsx:67
+#: build/admin.js:1
+msgid "Monitoring"
+msgstr "Escucha"
+
+#: resources/js/admin/pages/DiagnosticsPage.tsx:327
+#: build/admin.js:1
+msgid "Monitoring snapshot from this WordPress site."
+msgstr "Instantánea de seguimiento de este sitio de WordPress."
+
+#: resources/js/admin/components/Shell.tsx:103
+#: resources/js/admin/pages/MultisitePage.tsx:18
+#: resources/js/admin/pages/MultisitePage.tsx:21
+#: build/admin.js:1
+msgid "Multisite"
+msgstr "Multisitio"
+
+#: resources/js/admin/pages/AccessGroupsPage.tsx:55
+#: resources/js/admin/pages/AccessGroupsPage.tsx:137
+#: resources/js/admin/pages/AccessGroupsPage.tsx:141
+#: resources/js/admin/pages/AppearancePage.tsx:37
+#: resources/js/admin/pages/PasswordsPage.tsx:187
+#: resources/js/admin/pages/PoliciesPage.tsx:107
+#: resources/js/admin/pages/PoliciesPage.tsx:123
+#: resources/js/admin/pages/PolicyWizardPage.tsx:522
+#: build/admin.js:1
+msgid "Name"
+msgstr "Nombre"
+
+#: resources/js/admin/components/Shell.tsx:151
+#: build/admin.js:1
+msgid "Navigate"
+msgstr "Navegar por"
+
+#: resources/js/admin/components/dashboard/HealthCardsWidget.tsx:7
+#: build/admin.js:1
+msgid "Needs attention"
+msgstr "necesita atencion"
+
+#: resources/js/admin/pages/MultisitePage.tsx:22
+#: build/admin.js:1
+msgid "Network active"
+msgstr "Red activa"
+
+#: resources/js/admin/pages/MultisitePage.tsx:18
+#: build/admin.js:1
+msgid "Network policy templates and license usage."
+msgstr "Plantillas de políticas de red y uso de licencias."
+
+#: resources/js/admin/pages/PasswordsPage.tsx:191
+#: build/admin.js:1
+msgid "New password"
+msgstr "Nueva contraseña"
+
+#: resources/js/admin/pages/AccessGroupsPage.tsx:139
+#: build/admin.js:1
+msgid "No access groups yet."
+msgstr "Aún no hay grupos de acceso."
+
+#: resources/js/admin/pages/SessionsPage.tsx:43
+#: build/admin.js:1
+msgid "No active sessions."
+msgstr "Sin sesiones activas."
+
+#: resources/js/admin/pages/AppearancePage.tsx:38
+#: build/admin.js:1
+msgid "No appearance profiles yet."
+msgstr "Aún no hay perfiles de apariencia."
+
+#: resources/js/admin/pages/AuditPage.tsx:316
+#: build/admin.js:1
+msgid "No audit events found."
+msgstr "No se encontraron eventos de auditoría."
+
+#: resources/js/admin/pages/UsersPage.tsx:97
+#: build/admin.js:1
+msgid "No authorized users yet."
+msgstr "Aún no hay usuarios autorizados."
+
+#: resources/js/admin/pages/EmailDomainsPage.tsx:51
+#: build/admin.js:1
+msgid "No email domains configured."
+msgstr "No hay dominios de correo electrónico configurados."
+
+#: resources/js/admin/pages/AuditPage.tsx:195
+#: build/admin.js:1
+msgid "No event types yet."
+msgstr "Aún no hay tipos de eventos."
+
+#: resources/js/admin/pages/EnterprisePage.tsx:107
+#: build/admin.js:1
+msgid "No identity providers configured yet."
+msgstr "Aún no hay proveedores de identidad configurados."
+
+#: resources/js/admin/components/overlays/CommandPalette.tsx:101
+#: build/admin.js:1
+msgid "No matching commands."
+msgstr "No hay comandos coincidentes."
+
+#: resources/js/admin/pages/MultisitePage.tsx:29
+#: build/admin.js:1
+msgid "No network templates available."
+msgstr "No hay plantillas de red disponibles."
+
+#: resources/js/admin/pages/PasskeysPage.tsx:169
+#: build/admin.js:1
+msgid "No passkeys enrolled yet."
+msgstr "Aún no se han registrado claves de acceso."
+
+#: resources/js/admin/pages/DiagnosticsPage.tsx:370
+#: build/admin.js:1
+msgid "No policy errors, warnings, or staging alerts."
+msgstr "Sin errores de política, advertencias ni alertas de preparación."
+
+#: resources/js/admin/components/dashboard/ActivityTimelineWidget.tsx:19
+#: build/admin.js:1
+msgid "No recent activity"
+msgstr "Ninguna actividad reciente"
+
+#: resources/js/admin/pages/DiagnosticsPage.tsx:426
+#: build/admin.js:1
+msgid "No recent traces. Run the Policy Simulator or enable live tracing."
+msgstr "No hay rastros recientes. Ejecute el Simulador de políticas o habilite el seguimiento en vivo."
+
+#: resources/js/admin/pages/SettingsPage.tsx:209
+#: build/admin.js:1
+msgid "No recovery records."
+msgstr "Sin registros de recuperación."
+
+#: resources/js/admin/pages/PasswordsPage.tsx:216
+#: build/admin.js:1
+msgid "No vault passwords yet. Add one above."
+msgstr "Aún no hay contraseñas de bóveda. Agrega uno arriba."
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:507
+#: build/admin.js:1
+msgid "Not assigned"
+msgstr "No asignado"
+
+#: resources/js/admin/components/Shell.tsx:86
+#: resources/js/admin/pages/NotificationsPage.tsx:40
+#: build/admin.js:1
+msgid "Notifications"
+msgstr "Notificaciones"
+
+#: resources/js/admin/pages/DiagnosticsPage.tsx:162
+#: build/admin.js:1
+msgid "Object cache"
+msgstr "Caché de objetos"
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:420
+#: build/admin.js:1
+msgid "Observe only (no gate)"
+msgstr "Sólo observar (sin puerta)"
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:489
+#: build/admin.js:1
+msgid "One selected method"
+msgstr "Un método seleccionado"
+
+#: resources/js/admin/components/dashboard/SecurityTipWidget.tsx:16
+#: build/admin.js:1
+msgid "One short tip from PePper."
+msgstr "Un breve consejo de PePper."
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:501
+#: build/admin.js:1
+msgid "Only selected roles / users"
+msgstr "Solo roles/usuarios seleccionados"
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:659
+#: build/admin.js:1
+msgid "Open Policies"
+msgstr "Políticas abiertas"
+
+#: resources/js/admin/components/Shell.tsx:163
+#: build/admin.js:1
+msgid "Open Policy Simulator"
+msgstr "Simulador de políticas abiertas"
+
+#: resources/js/admin/components/overlays/SetupCoachmark.tsx:15
+#: build/admin.js:1
+msgid ""
+"Open Settings in the plugin nav. From there you can start PePper's setup "
+"wizard when you're ready."
+msgstr "Abra Configuración en el navegador del complemento. Desde allí puedes iniciar el asistente de configuración de PePper cuando estés listo."
+
+#: resources/js/admin/components/dashboard/ActivityTimelineWidget.tsx:47
+#: build/admin.js:1
+msgid "Open audit log"
+msgstr "Abrir registro de auditoría"
+
+#: resources/js/admin/components/Shell.tsx:208
+#: build/admin.js:1
+msgid "Open navigation"
+msgstr "Abrir navegación"
+
+#: resources/js/admin/pages/PoliciesPage.tsx:106
+#: resources/js/admin/pages/PoliciesPage.tsx:122
+#: build/admin.js:1
+msgid "Order"
+msgstr "Orden"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:580
+#: build/admin.js:1
+msgid "Outcome from the production Decision Engine."
+msgstr "Resultado del motor de decisiones de producción."
+
+#: resources/js/admin/components/Shell.tsx:55
+#: resources/js/admin/pages/DiagnosticsPage.tsx:127
+#: resources/js/admin/pages/PasskeysPage.tsx:135
+#: build/admin.js:1
+msgid "Passkeys"
+msgstr "Claves de acceso"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:526
+#: build/admin.js:1
+msgid "Password value"
+msgstr "Valor de contraseña"
+
+#: resources/js/admin/pages/PasswordsPage.tsx:213
+#: build/admin.js:1
+msgid "Password vault"
+msgstr "Bóveda de contraseñas"
+
+#: resources/js/admin/components/Shell.tsx:54
+#: resources/js/admin/pages/PasswordsPage.tsx:171
+#: build/admin.js:1
+msgid "Passwords"
+msgstr "Contraseñas"
+
+#: resources/js/admin/pages/AlertDetailPage.tsx:216
+#: build/admin.js:1
+msgid "PePper can’t apply this change for you. Here’s what to do:"
+msgstr "PePper no puede aplicar este cambio por usted. Esto es lo que debe hacer:"
+
+#: resources/js/admin/pages/AlertDetailPage.tsx:168
+#: build/admin.js:1
+msgid "PePper explaining a critical alert"
+msgstr "PePper explicando una alerta crítica"
+
+#: resources/js/admin/pages/AlertDetailPage.tsx:177
+#: build/admin.js:1
+msgid "PePper found a problem"
+msgstr "Pepper encontró un problema"
+
+#: resources/js/admin/pages/AlertDetailPage.tsx:129
+#: build/admin.js:1
+msgid "PePper giving a thumbs up"
+msgstr "PePper levantando el pulgar"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:700
+#: build/admin.js:1
+msgid "PePper is standing by to enforce your policies."
+msgstr "PePper está listo para hacer cumplir sus políticas."
+
+#: resources/js/admin/pages/AlertDetailPage.tsx:107
+#: build/admin.js:1
+msgid "PePper looking concerned"
+msgstr "Pepper parece preocupado."
+
+#: resources/js/admin/components/overlays/WelcomeDialog.tsx:54
+#: build/admin.js:1
+msgid "PePper the setup wizard"
+msgstr "Pepper el asistente de configuración"
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:325
+#: build/admin.js:1
+msgid "Pick a starting recipe. You can combine scope and access next."
+msgstr "Elija una receta inicial. Puede combinar alcance y acceso a continuación."
+
+#: resources/js/admin/components/Shell.tsx:245
+#: build/admin.js:1
+msgid "Plugin navigation"
+msgstr "Navegación de complementos"
+
+#: resources/js/admin/components/Shell.tsx:35
+#: resources/js/admin/pages/DiagnosticsPage.tsx:145
+#: resources/js/admin/pages/PoliciesPage.tsx:81
+#: build/admin.js:1
+msgid "Policies"
+msgstr "Políticas"
+
+#: resources/js/admin/pages/PoliciesPage.tsx:82
+#: build/admin.js:1
+msgid ""
+"Policies are checked in order — the first match wins. Each one defines what "
+"is protected, how people sign in, who may access, and what happens afterward."
+msgstr "Las políticas se verifican en orden: gana el primer partido. Cada uno define qué está protegido, cómo inician sesión las personas, quién puede acceder y qué sucede después."
+
+#: resources/js/admin/pages/PoliciesPage.tsx:83
+#: build/admin.js:1
+msgid ""
+"Policies are evaluated top to bottom. The first matching scope wins. Default "
+"Policy stays last."
+msgstr "Las políticas se evalúan de arriba a abajo. El primer alcance coincidente gana. La política predeterminada permanece al final."
+
+#: resources/js/admin/lib/auditColumns.ts:36
+#: build/admin.js:1
+msgid "Policy ID"
+msgstr "ID de política"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:325
+#: build/admin.js:1
+msgid "Policy Simulator"
+msgstr "Simulador de políticas"
+
+#: resources/js/admin/pages/PoliciesPage.tsx:94
+#: build/admin.js:1
+msgid "Policy analyzer"
+msgstr "Analizador de políticas"
+
+#: resources/js/admin/pages/DiagnosticsPage.tsx:354
+#: build/admin.js:1
+msgid "Policy and staging findings that need a closer look."
+msgstr "Hallazgos sobre políticas y puesta en escena que necesitan una mirada más cercana."
+
+#: resources/js/admin/pages/SettingsPage.tsx:170
+#: build/admin.js:1
+msgid "Policy editor mode"
+msgstr "Modo editor de políticas"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:438
+#: build/admin.js:1
+msgid "Policy name"
+msgstr "Nombre de la política"
+
+#: resources/js/admin/pages/MultisitePage.tsx:27
+#: build/admin.js:1
+msgid "Policy templates"
+msgstr "Plantillas de políticas"
+
+#: resources/js/admin/pages/PoliciesPage.tsx:84
+#: build/admin.js:1
+msgid "Policy wizard"
+msgstr "Asistente de políticas"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:394
+#: build/admin.js:1
+msgid "Policy wizard progress"
+msgstr "Progreso del asistente de políticas"
+
+#: resources/js/admin/components/Shell.tsx:180
+#: build/admin.js:1
+msgid "Preferences"
+msgstr "Preferencias"
+
+#: resources/js/admin/lib/features.ts:49
+#: build/admin.js:1
+msgid "Premium"
+msgstr "De primera calidad"
+
+#: resources/js/admin/lib/features.ts:56
+#: build/admin.js:1
+msgid "Premium (%s)"
+msgstr "Prima (%s)"
+
+#: resources/js/admin/pages/SettingsPage.tsx:166
+#: build/admin.js:1
+msgid "Preserve plugin data"
+msgstr "Preservar los datos del complemento"
+
+#: resources/js/admin/components/Shell.tsx:45
+#: resources/js/admin/components/Shell.tsx:61
+#: resources/js/admin/components/Shell.tsx:84
+#: resources/js/admin/lib/features.ts:20 resources/js/admin/lib/features.ts:21
+#: resources/js/admin/lib/features.ts:22 resources/js/admin/lib/features.ts:23
+#: resources/js/admin/lib/features.ts:24 resources/js/admin/lib/features.ts:25
+#: build/admin.js:1
+msgid "Pro"
+msgstr "Pro"
+
+#: resources/js/admin/components/dashboard/ChecklistWidget.tsx:12
+#: resources/js/admin/components/dashboard/ChecklistWidget.tsx:13
+#: build/admin.js:1
+msgid "Protection checklist"
+msgstr "Lista de verificación de protección"
+
+#: resources/js/admin/components/dashboard/DashboardSkeleton.tsx:10
+#: build/admin.js:1
+msgid "Protection status, recommendations, and what to do next."
+msgstr "Estado de protección, recomendaciones y qué hacer a continuación."
+
+#: resources/js/admin/components/dashboard/HealthCardsWidget.tsx:31
+#: build/admin.js:1
+msgid "Protection, identity, sessions, and site readiness at a glance."
+msgstr "Protección, identidad, sesiones y preparación del sitio de un vistazo."
+
+#: resources/js/admin/pages/EnterprisePage.tsx:99
+#: resources/js/admin/pages/EnterprisePage.tsx:112
+#: build/admin.js:1
+msgid "Provider"
+msgstr "Proveedor"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:497
+#: build/admin.js:1
+msgid "Query parameters"
+msgstr "Parámetros de consulta"
+
+#: resources/js/admin/components/dashboard/QuickActionsWidget.tsx:14
+#: resources/js/admin/components/dashboard/QuickActionsWidget.tsx:15
+#: build/admin.js:1
+msgid "Quick actions"
+msgstr "Acciones rápidas"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:671
+#: build/admin.js:1
+msgid "Raw response"
+msgstr "Respuesta cruda"
+
+#: resources/js/admin/components/Shell.tsx:169
+#: build/admin.js:1
+msgid "Re-run Setup Assistant"
+msgstr "Vuelva a ejecutar el asistente de configuración"
+
+#: resources/js/admin/pages/SettingsPage.tsx:195
+#: build/admin.js:1
+msgid "Re-run setup wizard"
+msgstr "Vuelva a ejecutar el asistente de configuración"
+
+#: resources/js/admin/lib/auditColumns.ts:32
+#: build/admin.js:1
+msgid "Reason"
+msgstr "Razón"
+
+#: resources/js/admin/components/dashboard/ActivityTimelineWidget.tsx:15
+#: build/admin.js:1
+msgid "Recent policy, authentication, and admin changes."
+msgstr "Cambios recientes de política, autenticación y administración."
+
+#: resources/js/admin/components/dashboard/RecommendationsWidget.tsx:66
+#: build/admin.js:1
+msgid "Recommendation"
+msgstr "Recomendación"
+
+#: resources/js/admin/components/AuthzTreeEditor.tsx:188
+#: resources/js/admin/pages/AccessGroupsPage.tsx:124
+#: build/admin.js:1
+msgid "Remove"
+msgstr "Eliminar"
+
+#: resources/js/admin/components/AuthzTreeEditor.tsx:201
+#: build/admin.js:1
+msgid "Remove group"
+msgstr "Quitar grupo"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:350
+#: build/admin.js:1
+msgid "Request"
+msgstr "Pedido"
+
+#: resources/js/admin/pages/AuditPage.tsx:296
+#: build/admin.js:1
+msgid "Reset defaults"
+msgstr "Restablecer valores predeterminados"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:729
+#: resources/js/admin/pages/SetupWizardPage.tsx:626
+#: build/admin.js:1
+msgid "Reset form"
+msgstr "Restablecer formulario"
+
+#: resources/js/admin/lib/auditColumns.ts:30
+#: build/admin.js:1
+msgid "Result"
+msgstr "Resultado"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:579
+#: build/admin.js:1
+msgid "Results"
+msgstr "Resultados"
+
+#: resources/js/admin/pages/AccessGroupsPage.tsx:29
+#: resources/js/admin/pages/AccessGroupsPage.tsx:53
+#: build/admin.js:1
+msgid "Reusable authorization collections (Pro)."
+msgstr "Colecciones de autorización reutilizables (Pro)."
+
+#: resources/js/admin/components/dashboard/RecommendationsWidget.tsx:77
+#: build/admin.js:1
+msgid "Review &amp; fix"
+msgstr "Revisar y actualizar arreglar"
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:632
+#: build/admin.js:1
+msgid "Review changes"
+msgstr "Revisar cambios"
+
+#: resources/js/admin/components/ui/EditableRowActions.tsx:28
+#: resources/js/admin/pages/PasswordsPage.tsx:228
+#: resources/js/admin/pages/PasswordsPage.tsx:293
+#: resources/js/admin/pages/SessionsPage.tsx:49
+#: resources/js/admin/pages/UsersPage.tsx:108
+#: build/admin.js:1
+msgid "Revoke"
+msgstr "Revocar"
+
+#: resources/js/admin/pages/PasskeysPage.tsx:224
+#: build/admin.js:1
+msgid "Revoke passkey"
+msgstr "Revocar clave de acceso"
+
+#: resources/js/admin/pages/PasswordsPage.tsx:292
+#: build/admin.js:1
+msgid "Revoke password?"
+msgstr "¿Revocar contraseña?"
+
+#: resources/js/admin/pages/SessionsPage.tsx:68
+#: build/admin.js:1
+msgid "Revoke session"
+msgstr "Revocar sesión"
+
+#: resources/js/admin/pages/UsersPage.tsx:131
+#: build/admin.js:1
+msgid "Revoke user"
+msgstr "Revocar usuario"
+
+#: resources/js/admin/pages/AccessGroupsPage.tsx:72
+#: build/admin.js:1
+msgid "Role"
+msgstr "Role"
+
+#: resources/js/admin/components/AuthzTreeEditor.tsx:26
+#: resources/js/admin/components/AuthzTreeEditor.tsx:140
+#: resources/js/admin/pages/PolicyWizardPage.tsx:612
+#: resources/js/admin/pages/SimulatorPage.tsx:446
+#: build/admin.js:1
+msgid "Roles"
+msgstr "Roles"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:585
+#: build/admin.js:1
+msgid "Roles / selected users"
+msgstr "Roles/usuarios seleccionados"
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:541
+#: build/admin.js:1
+msgid "Roles to authorize"
+msgstr "Roles a autorizar"
+
+#: resources/js/admin/pages/PasswordsPage.tsx:265
+#: build/admin.js:1
+msgid "Rotate"
+msgstr "Girar"
+
+#: resources/js/admin/pages/PasswordsPage.tsx:254
+#: build/admin.js:1
+msgid "Rotate password"
+msgstr "Rotar contraseña"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:587
+#: build/admin.js:1
+msgid "Run a simulation to see the timeline."
+msgstr "Ejecute una simulación para ver la línea de tiempo."
+
+#: resources/js/admin/pages/SimulatorPage.tsx:329
+#: build/admin.js:1
+msgid "Run simulation"
+msgstr "Ejecutar simulación"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:708
+#: build/admin.js:1
+msgid "Run simulator"
+msgstr "Ejecutar simulador"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:702
+#: build/admin.js:1
+msgid "Run the simulator, then activate when ready."
+msgstr "Ejecute el simulador y actívelo cuando esté listo."
+
+#: resources/js/admin/pages/DiagnosticsPage.tsx:178
+#: build/admin.js:1
+msgid "Runtime"
+msgstr "Tiempo de ejecución"
+
+#: resources/js/admin/pages/EnterprisePage.tsx:124
+#: build/admin.js:1
+msgid "SCIM"
+msgstr "SCIM"
+
+#: resources/js/admin/pages/EnterprisePage.tsx:130
+#: build/admin.js:1
+msgid "SIEM endpoints"
+msgstr "Puntos finales SIEM"
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:368
+#: build/admin.js:1
+msgid "SSO setup uses the Premium companion (Enterprise)."
+msgstr "La configuración de SSO utiliza el complemento Premium (Enterprise)."
+
+#: resources/js/admin/components/ui/EditableRowActions.tsx:30
+#: resources/js/admin/pages/NotificationsPage.tsx:59
+#: build/admin.js:1
+msgid "Save"
+msgstr "Ahorrar"
+
+#: resources/js/admin/pages/EnterprisePage.tsx:141
+#: build/admin.js:1
+msgid "Save SIEM endpoints"
+msgstr "Guardar puntos finales SIEM"
+
+#: resources/js/admin/pages/PasswordsPage.tsx:248
+#: build/admin.js:1
+msgid "Save assignment"
+msgstr "Guardar tarea"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:711
+#: build/admin.js:1
+msgid "Save draft"
+msgstr "Guardar borrador"
+
+#: resources/js/admin/pages/PasswordsPage.tsx:282
+#: build/admin.js:1
+msgid "Save expiration"
+msgstr "Guardar vencimiento"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:335
+#: build/admin.js:1
+msgid "Save scenario"
+msgstr "Guardar escenario"
+
+#: resources/js/admin/pages/SettingsPage.tsx:179
+#: build/admin.js:1
+msgid "Save settings"
+msgstr "Guardar configuración"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:528
+#: build/admin.js:1
+msgid "Saved scenario"
+msgstr "Escenario guardado"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:549
+#: build/admin.js:1
+msgid "Scenario name"
+msgstr "Nombre del escenario"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:525
+#: build/admin.js:1
+msgid "Scenarios"
+msgstr "Escenarios"
+
+#: resources/js/admin/pages/PoliciesPage.tsx:108
+#: resources/js/admin/pages/PoliciesPage.tsx:127
+#: build/admin.js:1
+msgid "Scope"
+msgstr "Alcance"
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:389
+#: build/admin.js:1
+msgid "Scope value"
+msgstr "Valor de alcance"
+
+#: resources/js/admin/components/Shell.tsx:222
+#: build/admin.js:1
+msgid "Search"
+msgstr "Buscar"
+
+#: resources/js/admin/pages/AuditPage.tsx:144
+#: build/admin.js:1
+msgid "Search and export security-relevant events for this site."
+msgstr "Busque y exporte eventos relevantes para la seguridad de este sitio."
+
+#: resources/js/admin/pages/AuditPage.tsx:168
+#: build/admin.js:1
+msgid "Search audit events"
+msgstr "Buscar eventos de auditoría"
+
+#: resources/js/admin/components/overlays/CommandPalette.tsx:91
+#: build/admin.js:1
+msgid "Search commands…"
+msgstr "Comandos de búsqueda…"
+
+#: resources/js/admin/pages/AuditPage.tsx:167
+#: build/admin.js:1
+msgid "Search events, users, results…"
+msgstr "Buscar eventos, usuarios, resultados…"
+
+#: resources/js/admin/components/dashboard/DashboardSkeleton.tsx:9
+#: resources/js/admin/pages/DashboardPage.tsx:60
+#: build/admin.js:1
+msgid "Security Dashboard"
+msgstr "Panel de seguridad"
+
+#: resources/js/admin/components/dashboard/RecommendationsWidget.tsx:21
+#: resources/js/admin/components/dashboard/RecommendationsWidget.tsx:26
+#: build/admin.js:1
+msgid "Security recommendations"
+msgstr "Recomendaciones de seguridad"
+
+#: resources/js/admin/components/dashboard/StatusHeroWidget.tsx:37
+#: build/admin.js:1
+msgid "Security status"
+msgstr "Estado de seguridad"
+
+#: resources/js/admin/components/dashboard/SecurityTipWidget.tsx:14
+#: build/admin.js:1
+msgid "Security tip"
+msgstr "Consejo de seguridad"
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:352
+#: build/admin.js:1
+msgid "Select"
+msgstr "Seleccionar"
+
+#: resources/js/admin/pages/AuditPage.tsx:230
+#: build/admin.js:1
+msgid "Select columns"
+msgstr "Seleccionar columnas"
+
+#: resources/js/admin/components/AuthzTreeEditor.tsx:25
+#: resources/js/admin/pages/PolicyWizardPage.tsx:631
+#: build/admin.js:1
+msgid "Selected users"
+msgstr "Usuarios seleccionados"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:650
+#: resources/js/admin/pages/SetupWizardPage.tsx:600
+#: build/admin.js:1
+msgid "Session duration (seconds)"
+msgstr "Duración de la sesión (segundos)"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:468
+#: build/admin.js:1
+msgid "Session policy ID"
+msgstr "ID de política de sesión"
+
+#: resources/js/admin/components/Shell.tsx:108
+#: resources/js/admin/pages/EmailDomainsPage.tsx:50
+#: resources/js/admin/pages/EmailDomainsPage.tsx:56
+#: resources/js/admin/pages/SettingsPage.tsx:133
+#: build/admin.js:1
+msgid "Settings"
+msgstr "Ajustes"
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:272
+#: build/admin.js:1
+msgid "Setup Assistant"
+msgstr "Asistente de configuración"
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:308
+#: build/admin.js:1
+msgid "Setup error"
+msgstr "Error de configuración"
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:281
+#: build/admin.js:1
+msgid "Setup progress"
+msgstr "Progreso de la configuración"
+
+#: resources/js/admin/pages/SettingsPage.tsx:182
+#: build/admin.js:1
+msgid "Setup wizard"
+msgstr "Asistente de configuración"
+
+#: resources/js/admin/lib/auditColumns.ts:31
+#: build/admin.js:1
+msgid "Severity"
+msgstr "Gravedad"
+
+#: resources/js/admin/pages/SettingsPage.tsx:156
+#: build/admin.js:1
+msgid "Show PePper contextual guidance"
+msgstr "Mostrar guía contextual de PePper"
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:470
+#: build/admin.js:1
+msgid "Sign-in methods"
+msgstr "Métodos de inicio de sesión"
+
+#: resources/js/admin/pages/SettingsPage.tsx:172
+#: build/admin.js:1
+msgid "Simple"
+msgstr "Simple"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:570
+#: build/admin.js:1
+msgid "Simple criteria"
+msgstr "Criterios simples"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:349
+#: build/admin.js:1
+msgid "Simulation request"
+msgstr "Solicitud de simulación"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:576
+#: build/admin.js:1
+msgid "Simulation results"
+msgstr "Resultados de la simulación"
+
+#: resources/js/admin/components/Shell.tsx:71
+#: build/admin.js:1
+msgid "Simulator"
+msgstr "Simulador"
+
+#: resources/js/admin/pages/DiagnosticsPage.tsx:293
+#: resources/js/admin/pages/DiagnosticsPage.tsx:304
+#: build/admin.js:1
+msgid "Site health and policy consistency checks."
+msgstr "Comprobaciones de coherencia de políticas y estado del sitio."
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:276
+#: build/admin.js:1
+msgid "Skip for now"
+msgstr "Saltar por ahora"
+
+#: resources/js/admin/components/Shell.tsx:199
+#: build/admin.js:1
+msgid "Skip to content"
+msgstr "Saltar al contenido"
+
+#: resources/js/admin/pages/DiagnosticsPage.tsx:171
+#: build/admin.js:1
+msgid "Staging"
+msgstr "Puesta en escena"
+
+#: resources/js/admin/components/overlays/WelcomeDialog.tsx:74
+#: build/admin.js:1
+msgid "Start setup now"
+msgstr "Iniciar la configuración ahora"
+
+#: resources/js/admin/components/overlays/SetupCoachmark.tsx:21
+#: build/admin.js:1
+msgid "Start the wizard here"
+msgstr "Inicie el asistente aquí"
+
+#: resources/js/admin/pages/AccessGroupsPage.tsx:137
+#: resources/js/admin/pages/AccessGroupsPage.tsx:143
+#: resources/js/admin/pages/EmailDomainsPage.tsx:50
+#: resources/js/admin/pages/EmailDomainsPage.tsx:55
+#: resources/js/admin/pages/PasskeysPage.tsx:162
+#: resources/js/admin/pages/PasskeysPage.tsx:194
+#: resources/js/admin/pages/PoliciesPage.tsx:109
+#: resources/js/admin/pages/PoliciesPage.tsx:131
+#: resources/js/admin/pages/PolicyWizardPage.tsx:674
+#: resources/js/admin/pages/SettingsPage.tsx:207
+#: resources/js/admin/pages/SettingsPage.tsx:216
+#: resources/js/admin/pages/UsersPage.tsx:95
+#: resources/js/admin/pages/UsersPage.tsx:102
+#: build/admin.js:1
+msgid "Status"
+msgstr "Estado"
+
+#: resources/js/admin/components/overlays/SetupCoachmark.tsx:123
+#: build/admin.js:1
+msgid "Step 1 of 1"
+msgstr "Paso 1 de 1"
+
+#: resources/js/admin/lib/auditColumns.ts:35
+#: build/admin.js:1
+msgid "Subject"
+msgstr "Sujeto"
+
+#: resources/js/admin/pages/MultisitePage.tsx:23
+#: build/admin.js:1
+msgid "Super admin bypass"
+msgstr "Omisión de superadministrador"
+
+#: resources/js/admin/pages/AppearancePage.tsx:37
+#: build/admin.js:1
+msgid "Support contact"
+msgstr "Contacto de soporte"
+
+#: resources/js/admin/components/Shell.tsx:91
+#: resources/js/admin/pages/SettingsPage.tsx:138
+#: build/admin.js:1
+msgid "System"
+msgstr "Sistema"
+
+#: resources/js/admin/pages/DiagnosticsPage.tsx:450
+#: build/admin.js:1
+msgid "Technical details (raw diagnostics)"
+msgstr "Detalles técnicos (diagnóstico en bruto)"
+
+#: resources/js/admin/pages/DiagnosticsPage.tsx:377
+#: build/admin.js:1
+msgid ""
+"Temporary live tracing for Support Mode. Disabled by default for "
+"performance. Full UI arrives later."
+msgstr "Seguimiento temporal en vivo para el modo de soporte. Deshabilitado de forma predeterminada para el rendimiento. La interfaz de usuario completa llega más tarde."
+
+#: resources/js/admin/pages/SettingsPage.tsx:136
+#: build/admin.js:1
+msgid "Theme"
+msgstr "Tema"
+
+#: resources/js/admin/components/Shell.tsx:177
+#: build/admin.js:1
+msgid "Theme: %s"
+msgstr "Tema: %s"
+
+#: resources/js/admin/pages/AlertDetailPage.tsx:132
+#: build/admin.js:1
+msgid "This alert is resolved"
+msgstr "Esta alerta está resuelta"
+
+#: resources/js/admin/components/feedback/Upgrade.tsx:35
+#: build/admin.js:1
+msgid ""
+"This comes from the Premium companion plugin from ncdLabs — not the free "
+"WordPress.org plugin."
+msgstr "Esto proviene del complemento complementario Premium de ncdLabs, no del complemento gratuito de WordPress.org."
+
+#: resources/js/admin/pages/AlertDetailPage.tsx:134
+#: build/admin.js:1
+msgid "This configuration issue was fixed or no longer applies."
+msgstr "Este problema de configuración se solucionó o ya no se aplica."
+
+#: resources/js/admin/pages/PasswordsPage.tsx:299
+#: build/admin.js:1
+msgid ""
+"This credential will stop working immediately and will be removed from any "
+"assigned policies."
+msgstr "Esta credencial dejará de funcionar inmediatamente y se eliminará de cualquier política asignada."
+
+#: resources/js/admin/components/Shell.tsx:228
+#: build/admin.js:1
+msgid "Toggle theme"
+msgstr "Alternar tema"
+
+#: resources/js/admin/pages/AlertDetailPage.tsx:118
+#: build/admin.js:1
+msgid "Try again"
+msgstr "Intentar otra vez"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:326
+#: build/admin.js:1
+msgid ""
+"Try sample requests through the same decision pipeline used in production — "
+"without changing sessions or cookies."
+msgstr "Pruebe solicitudes de muestra a través del mismo proceso de decisión utilizado en producción, sin cambiar sesiones ni cookies."
+
+#: resources/js/admin/pages/EnterprisePage.tsx:100
+#: resources/js/admin/pages/EnterprisePage.tsx:113
+#: resources/js/admin/pages/SessionsPage.tsx:41
+#: resources/js/admin/pages/SettingsPage.tsx:207
+#: resources/js/admin/pages/SettingsPage.tsx:215
+#: build/admin.js:1
+msgid "Type"
+msgstr "Tipo"
+
+#: resources/js/admin/pages/PoliciesPage.tsx:88
+#: build/admin.js:1
+msgid "Unable to load policies"
+msgstr "No se pueden cargar políticas"
+
+#: resources/js/admin/pages/SettingsPage.tsx:164
+#: build/admin.js:1
+msgid "Uninstall mode"
+msgstr "Modo de desinstalación"
+
+#: resources/js/admin/pages/PoliciesPage.tsx:138
+#: build/admin.js:1
+msgid "Up"
+msgstr "Arriba"
+
+#: resources/js/admin/lib/auditColumns.ts:28
+#: resources/js/admin/pages/AccessGroupsPage.tsx:71
+#: build/admin.js:1
+msgid "User"
+msgstr "Usuario"
+
+#: resources/js/admin/lib/auditColumns.ts:37
+#: resources/js/admin/pages/UsersPage.tsx:95
+#: resources/js/admin/pages/UsersPage.tsx:99
+#: build/admin.js:1
+msgid "User ID"
+msgstr "ID de usuario"
+
+#: resources/js/admin/lib/auditColumns.ts:40
+#: build/admin.js:1
+msgid "User agent"
+msgstr "agente de usuario"
+
+#: resources/js/admin/components/AuthzTreeEditor.tsx:124
+#: resources/js/admin/components/Shell.tsx:53
+#: resources/js/admin/pages/UsersPage.tsx:79
+#: build/admin.js:1
+msgid "Users"
+msgstr "Usuarios"
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:550
+#: resources/js/admin/pages/UsersPage.tsx:83
+#: build/admin.js:1
+msgid "Users to authorize"
+msgstr "Usuarios a autorizar"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:397
+#: build/admin.js:1
+msgid "Valid passkey plugin session"
+msgstr "Sesión de complemento de clave de acceso válida"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:389
+#: build/admin.js:1
+msgid "Valid password plugin session"
+msgstr "Sesión de complemento de contraseña válida"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:450
+#: build/admin.js:1
+msgid "Validate"
+msgstr "Validar"
+
+#: resources/js/admin/pages/PasswordsPage.tsx:172
+#: build/admin.js:1
+msgid ""
+"Vault of named shared credentials. Assign one password to many policies; "
+"each policy may use at most one."
+msgstr "Bóveda de credenciales compartidas con nombre. Asigne una contraseña a muchas políticas; cada póliza podrá utilizar como máximo uno."
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:501
+#: build/admin.js:1
+msgid "Vault password"
+msgstr "Contraseña de la bóveda"
+
+#: resources/js/admin/pages/SessionsPage.tsx:37
+#: build/admin.js:1
+msgid "View and revoke active authorization sessions."
+msgstr "Ver y revocar sesiones de autorización activas."
+
+#: resources/js/admin/components/dashboard/RecommendationsWidget.tsx:64
+#: build/admin.js:1
+msgid "Warning"
+msgstr "Advertencia"
+
+#: resources/js/admin/pages/PasskeysPage.tsx:136
+#: build/admin.js:1
+msgid ""
+"WebAuthn credentials with cryptographic attestation verification. Passkeys "
+"linked to WordPress users default to that user’s name."
+msgstr "Credenciales WebAuthn con verificación de certificación criptográfica. Las claves de acceso vinculadas a los usuarios de WordPress tienen por defecto el nombre de ese usuario."
+
+#: resources/js/admin/pages/EnterprisePage.tsx:132
+#: build/admin.js:1
+msgid "Webhook URLs (one per line)"
+msgstr "URL de webhook (una por línea)"
+
+#: resources/js/admin/pages/AppearancePage.tsx:37
+#: build/admin.js:1
+msgid "Welcome text"
+msgstr "Texto de bienvenida"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:391
+#: build/admin.js:1
+msgid ""
+"What is protected? How should people sign in? Who should have access? What "
+"happens afterward?"
+msgstr "¿Qué está protegido? ¿Cómo deben iniciar sesión las personas? ¿Quién debería tener acceso? ¿Qué pasa después?"
+
+#: resources/js/admin/pages/AlertDetailPage.tsx:187
+#: build/admin.js:1
+msgid "What&apos;s going on"
+msgstr "¿Qué está pasando?"
+
+#: resources/js/admin/lib/auditColumns.ts:27
+#: build/admin.js:1
+msgid "When"
+msgstr "Cuando"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:593
+#: build/admin.js:1
+msgid "When multiple criteria are set"
+msgstr "Cuando se establecen múltiples criterios"
+
+#: resources/js/admin/components/dashboard/ActivityTimelineWidget.tsx:24
+#: build/admin.js:1
+msgid ""
+"When policies change or someone authenticates, events appear here in plain "
+"language."
+msgstr "Cuando las políticas cambian o alguien se autentica, los eventos aparecen aquí en lenguaje sencillo."
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:375
+#: build/admin.js:1
+msgid "Where should this apply?"
+msgstr "¿Dónde debería aplicarse esto?"
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:400
+#: build/admin.js:1
+msgid "Who can get in?"
+msgstr "¿Quién puede entrar?"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:577
+#: build/admin.js:1
+msgid "Who may access"
+msgstr "¿Quién puede acceder?"
+
+#: resources/js/admin/pages/SetupWizardPage.tsx:493
+#: build/admin.js:1
+msgid "Who may access after sign-in"
+msgstr "¿Quién puede acceder después de iniciar sesión?"
+
+#: resources/js/admin/pages/AlertDetailPage.tsx:197
+#: build/admin.js:1
+msgid "Why it matters"
+msgstr "Por qué es importante"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:66
+#: build/admin.js:1
+msgid "Wildcard domain name"
+msgstr "Nombre de host comodín"
+
+#: resources/js/admin/pages/PolicyWizardPage.tsx:68
+#: build/admin.js:1
+msgid "Wildcard path"
+msgstr "Ruta comodín"
+
+#: resources/js/admin/components/Shell.tsx:234
+#: build/admin.js:1
+msgid "WordPress admin"
+msgstr "Administrador de WordPress"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:427
+#: build/admin.js:1
+msgid "WordPress user"
+msgstr "Usuario de WordPress"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:381
+#: build/admin.js:1
+msgid "WordPress user logged in"
+msgstr "Usuario de WordPress iniciado sesión"
+
+#: resources/js/admin/components/AuthzTreeEditor.tsx:245
+#: build/admin.js:1
+msgid "Wrap AND"
+msgstr "Envolver Y"
+
+#: resources/js/admin/components/AuthzTreeEditor.tsx:255
+#: build/admin.js:1
+msgid "Wrap NOT"
+msgstr "Envolver NO"
+
+#: resources/js/admin/components/AuthzTreeEditor.tsx:248
+#: build/admin.js:1
+msgid "Wrap OR"
+msgstr "Envolver O"
+
+#: resources/js/admin/components/AuthzTreeEditor.tsx:148
+#: resources/js/admin/pages/SimulatorPage.tsx:456
+#: build/admin.js:1
+msgid "edit_posts, manage_options"
+msgstr "editar_publicaciones, administrar_opciones"
+
+#: resources/js/admin/components/AuthzTreeEditor.tsx:162
+#: resources/js/admin/pages/SetupWizardPage.tsx:569
+#: build/admin.js:1
+msgid "example.com"
+msgstr "ejemplo.com"
+
+#: resources/js/admin/pages/EmailDomainsPage.tsx:43
+#: build/admin.js:1
+msgid "example.org"
+msgstr "ejemplo.org"
+
+#: resources/js/admin/pages/SimulatorPage.tsx:472
+#: build/admin.js:1
+msgid "optional"
+msgstr "opcional"

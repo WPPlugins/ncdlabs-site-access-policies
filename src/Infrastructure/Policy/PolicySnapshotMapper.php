@@ -19,6 +19,7 @@ use WPAccessPolicyManager\Domain\Policy\PolicySnapshot;
 use WPAccessPolicyManager\Domain\Policy\PolicyStatus;
 use WPAccessPolicyManager\Domain\Policy\ScopeDefinition;
 use WPAccessPolicyManager\Domain\Policy\ScopeType;
+use WPAccessPolicyManager\Support\TypedLists;
 
 /**
  * Single persisted hydrated-array → PolicySnapshot mapper.
@@ -246,19 +247,7 @@ final class PolicySnapshotMapper
      */
     private function intList(mixed $values): array
     {
-        if (! is_array($values)) {
-            return [];
-        }
-
-        $out = [];
-        foreach ($values as $value) {
-            $id = (int) $value;
-            if ($id > 0) {
-                $out[] = $id;
-            }
-        }
-
-        return array_values(array_unique($out));
+        return TypedLists::positiveInts($values);
     }
 
     /**
@@ -267,19 +256,7 @@ final class PolicySnapshotMapper
      */
     private function stringList(mixed $values): array
     {
-        if (! is_array($values)) {
-            return [];
-        }
-
-        $out = [];
-        foreach ($values as $value) {
-            $str = trim((string) $value);
-            if ($str !== '') {
-                $out[] = $str;
-            }
-        }
-
-        return array_values(array_unique($out));
+        return TypedLists::nonEmptyStrings($values);
     }
 
     /**

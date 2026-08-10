@@ -1,4 +1,10 @@
 @import "./tokens/challenge-tokens.css";
+@import "./components/password-input.css";
+
+.wpapm-challenge,
+.wpapm-challenge * {
+  box-sizing: border-box;
+}
 
 .wpapm-challenge {
   margin: 0;
@@ -14,6 +20,7 @@
 
 .wpapm-challenge .card {
   width: min(420px, 92vw);
+  max-width: 100%;
   background: var(--wpapm-panel);
   border: 1px solid var(--wpapm-border);
   border-radius: var(--wpapm-radius-lg);
@@ -51,45 +58,11 @@
 }
 
 .wpapm-challenge .wpapm-password-input {
-  position: relative;
-  display: block;
-  width: 100%;
   margin-bottom: 14px;
 }
 
 .wpapm-challenge .wpapm-password-input > input {
   margin-bottom: 0;
-  padding-right: 2.75rem;
-}
-
-.wpapm-challenge .wpapm-password-input__toggle {
-  appearance: none;
-  position: absolute;
-  right: 0.35rem;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 2rem;
-  height: 2rem;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: var(--wpapm-radius-md);
-  background: transparent;
-  color: var(--wpapm-text-secondary);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.wpapm-challenge .wpapm-password-input__toggle:hover {
-  color: var(--wpapm-text);
-  background: color-mix(in srgb, var(--wpapm-canvas) 70%, white);
-}
-
-.wpapm-challenge .wpapm-password-input__toggle:focus-visible {
-  outline: 2px solid var(--wpapm-focus-ring);
-  outline-offset: 2px;
 }
 
 .wpapm-challenge input:focus-visible {
@@ -97,7 +70,7 @@
   outline-offset: 2px;
 }
 
-.wpapm-challenge button {
+.wpapm-challenge button:not(.wpapm-password-input__toggle) {
   width: 100%;
   padding: 12px 14px;
   border: 0;
@@ -110,14 +83,23 @@
   font: inherit;
 }
 
-.wpapm-challenge button:hover {
+.wpapm-challenge button:not(.wpapm-password-input__toggle):hover {
   background: var(--wpapm-accent-hover);
 }
 
-.wpapm-challenge button.secondary {
+.wpapm-challenge button.secondary:not(.wpapm-password-input__toggle) {
   background: transparent;
   border: 1px solid var(--wpapm-border);
   color: var(--wpapm-text);
+}
+
+.wpapm-challenge .wpapm-password-input__toggle {
+  color: var(--wpapm-text-secondary);
+}
+
+.wpapm-challenge .wpapm-password-input__toggle:hover {
+  color: var(--wpapm-text);
+  background: color-mix(in srgb, var(--wpapm-canvas) 70%, white);
 }
 
 .wpapm-challenge .alt {

@@ -36,14 +36,14 @@ final class PolicyValidator
         if ($redirect !== '') {
             $safe = wp_validate_redirect($redirect, false);
             if ($safe === false || $safe === '') {
-                $errors[] = 'Redirect destination is invalid or open.';
+                $errors[] = __('Redirect destination is invalid or open.', 'ncdlabs-site-access-policies');
             }
         }
 
         $status = (string) ($data['status'] ?? 'draft');
         $allowedStatuses = ['draft', 'enabled', 'disabled', 'scheduled', 'expired', 'observe-only'];
         if (! in_array($status, $allowedStatuses, true)) {
-            $errors[] = 'Invalid policy status.';
+            $errors[] = __('Invalid policy status.', 'ncdlabs-site-access-policies');
         }
 
         $authz = is_array($data['authz'] ?? null) ? $data['authz'] : [];

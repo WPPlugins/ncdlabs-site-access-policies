@@ -39,7 +39,8 @@ final class PolicyAnalyzer
                 $warnings[] = [
                     'policy_id' => $policy['id'],
                     'code' => 'duplicate_scope',
-                    'message' => 'Duplicate scope with policy #' . $seenScopes[$key],
+                    /* translators: %d: value */
+                    'message' => sprintf(__('Duplicate scope with policy #%d', 'ncdlabs-site-access-policies'), (int) $seenScopes[$key]),
                 ];
             }
             $seenScopes[$key] = $policy['id'];
@@ -51,7 +52,7 @@ final class PolicyAnalyzer
                     $warnings[] = [
                         'policy_id' => $policy['id'],
                         'code' => 'missing_authentication',
-                        'message' => 'Enabled policy has no authentication methods.',
+                        'message' => __('Enabled policy has no authentication methods.', 'ncdlabs-site-access-policies'),
                     ];
                 }
             }
@@ -74,7 +75,7 @@ final class PolicyAnalyzer
                 $warnings[] = [
                     'policy_id' => $policy['id'],
                     'code' => 'missing_password',
-                    'message' => 'Password authentication is enabled but no vault password is assigned (optional until needed).',
+                    'message' => __('Password authentication is enabled but no vault password is assigned (optional until needed).', 'ncdlabs-site-access-policies'),
                 ];
             }
 
@@ -83,7 +84,7 @@ final class PolicyAnalyzer
                 $errors[] = [
                     'policy_id' => $policy['id'],
                     'code' => 'invalid_redirect',
-                    'message' => 'Redirect destination is invalid or may loop.',
+                    'message' => __('Redirect destination is invalid or may loop.', 'ncdlabs-site-access-policies'),
                 ];
             }
 
@@ -97,7 +98,8 @@ final class PolicyAnalyzer
                         $warnings[] = [
                             'policy_id' => $policy['id'],
                             'code' => 'shadowed',
-                            'message' => 'May be shadowed by earlier entire-site policy #' . $earlier['id'],
+                            /* translators: %d: value */
+                            'message' => sprintf(__('May be shadowed by earlier entire-site policy #%d', 'ncdlabs-site-access-policies'), (int) $earlier['id']),
                         ];
                         break;
                     }

@@ -37,7 +37,7 @@ final class WordpressChallengePresentationAdapter implements ChallengePresentati
         }
         echo wp_json_encode([
             'code' => 'wpapm_forbidden',
-            'message' => 'Authentication required.',
+            'message' => __('Authentication required.', 'ncdlabs-site-access-policies'),
             'challenge_type' => $decision->type->value,
             'strategy' => $decision->strategyId->value,
         ]);
@@ -54,7 +54,7 @@ final class WordpressChallengePresentationAdapter implements ChallengePresentati
         }
         $message = (string) ($appearanceHints['denied_text'] ?? '');
         if ($message === '') {
-            $message = 'You are not authorized to access this resource.';
+            $message = __('You are not authorized to access this resource.', 'ncdlabs-site-access-policies');
         }
         $status = absint($decision->httpStatus > 0 ? $decision->httpStatus : 403);
         if (function_exists('wp_die')) {

@@ -18,6 +18,12 @@ type ChallengeConfig = {
   nonce: string;
   hidePasswordLabel: string;
   showPasswordLabel: string;
+  authFailed: string;
+  passkeysUnavailable: string;
+  passkeyStartFailed: string;
+  passkeyCancelled: string;
+  passkeyFailed: string;
+  recoveryFailed: string;
 };
 
 declare global {
@@ -35,12 +41,20 @@ function boot(): void {
   const passkeyAction = cfg.passkeyAction || '';
   const recoveryAction = cfg.recoveryAction || '';
   const nonce = cfg.nonce || '';
+  const authFailed = cfg.authFailed || 'Authentication failed';
+  const passkeysUnavailable = cfg.passkeysUnavailable || 'Passkeys are not available in this browser.';
+  const passkeyStartFailed = cfg.passkeyStartFailed || 'Unable to start passkey login';
+  const passkeyCancelled = cfg.passkeyCancelled || 'Passkey ceremony cancelled';
+  const passkeyFailed = cfg.passkeyFailed || 'Passkey authentication failed';
+  const recoveryFailed = cfg.recoveryFailed || 'Recovery failed';
+  const hidePasswordLabel = cfg.hidePasswordLabel || 'Hide password';
+  const showPasswordLabel = cfg.showPasswordLabel || 'Show password';
   const err = document.getElementById('wpapm-err');
   const showErr = (m: string | undefined) => {
     if (!err) {
       return;
     }
-    err.textContent = m || 'Authentication failed';
+    err.textContent = m || authFailed;
     (err as HTMLElement).style.display = 'block';
   };
 
@@ -81,10 +95,7 @@ function boot(): void {
       const show = pwInput.type === 'password';
       pwInput.type = show ? 'text' : 'password';
       pwToggle.setAttribute('aria-pressed', show ? 'true' : 'false');
-      pwToggle.setAttribute(
-        'aria-label',
-        show ? cfg.hidePasswordLabel || 'Hide password' : cfg.showPasswordLabel || 'Show password',
-      );
+      pwToggle.setAttribute('aria-label', show ? hidePasswordLabel : showPasswordLabel);
       const eye = pwToggle.querySelector('.wpapm-password-input__icon--show');
       const eyeOff = pwToggle.querySelector('.wpapm-password-input__icon--hide');
       if (eye instanceof HTMLElement) {
@@ -104,7 +115,7 @@ function boot(): void {
       }
       try {
         if (!window.PublicKeyCredential) {
-          showErr('Passkeys are not available in this browser.');
+          showErr(passkeysUnavailable);
           return;
         }
         const optRes = await fetch(passkeyOptionsAction, {
@@ -118,14 +129,14 @@ function boot(): void {
           challenge_key?: string;
         };
         if (!optRes.ok) {
-          showErr(optData.message || 'Unable to start passkey login');
+          showErr(optData.message || passkeyStartFailed);
           return;
         }
         const assertion = (await navigator.credentials.get({
           publicKey: preparePublicKeyRequestOptions(optData.publicKey || {}),
         })) as PublicKeyCredential | null;
         if (!assertion) {
-          showErr('Passkey ceremony cancelled');
+          showErr(passkeyCancelled);
           return;
         }
         const credential = await credentialToJson(assertion);
@@ -146,7 +157,7 @@ function boot(): void {
         }
         showErr(data.message);
       } catch (e) {
-        const message = e instanceof Error ? e.message : 'Passkey authentication failed';
+        const message = e instanceof Error ? e.message : passkeyFailed;
         showErr(message);
       }
     });
@@ -170,7 +181,7 @@ function boot(): void {
         location.href = returnUrl;
         return;
       }
-      showErr(data.message || 'Recovery failed');
+      showErr(data.message || recoveryFailed);
     });
   }
 }

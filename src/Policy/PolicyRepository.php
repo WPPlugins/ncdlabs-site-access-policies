@@ -157,7 +157,8 @@ final class PolicyRepository implements PolicyListSource
             return null;
         }
 
-        return $this->update($policyId, array_merge($snapshot, ['change_notes' => 'Restored revision #' . $row['revision_number']]));
+        /* translators: %d: value */
+        return $this->update($policyId, array_merge($snapshot, ['change_notes' => sprintf(__('Restored revision #%d', 'ncdlabs-site-access-policies'), (int) $row['revision_number'])]));
     }
 
     private function saveRevision(array $policy, string $notes): void

@@ -4,6 +4,7 @@ import { Badge } from '../ui/StatusBadge';
 import { PepperMascot } from '../Pepper';
 import { pepperMessage } from '../../lib/pepper/messages';
 import type { DashboardRecommendation } from './types';
+import { __ } from '../../lib/i18n';
 
 type Props = {
   recommendations: DashboardRecommendation[];
@@ -17,12 +18,12 @@ export function RecommendationsWidget({ recommendations, elevate }: Props) {
   return (
     <section
       className={`wpapm-dash-recs${elevate ? ' wpapm-overview-hero' : ''}`}
-      aria-label="Security recommendations"
+      aria-label={__('Security recommendations', 'ncdlabs-site-access-policies')}
       data-widget-id="recommendations"
     >
       <div className="wpapm-dash-recs__header">
         <div>
-          <h2 className="wpapm-section-title">Security recommendations</h2>
+          <h2 className="wpapm-section-title">{__('Security recommendations', 'ncdlabs-site-access-policies')}</h2>
           <p className="wpapm-section-lead">
             {recommendations.length === 0
               ? 'Nothing urgent right now.'
@@ -32,7 +33,7 @@ export function RecommendationsWidget({ recommendations, elevate }: Props) {
           </p>
         </div>
         <Button variant="secondary" onClick={() => navigate('/diagnostics')}>
-          Open diagnostics
+          {__('Open diagnostics', 'ncdlabs-site-access-policies')}
         </Button>
       </div>
 
@@ -58,14 +59,14 @@ export function RecommendationsWidget({ recommendations, elevate }: Props) {
               >
                 <div className="wpapm-alert-card__meta">
                   {rec.severity === 'critical' || rec.kind === 'critical_alert' ? (
-                    <Badge tone="danger">Critical</Badge>
+                    <Badge tone="danger">{__('Critical', 'ncdlabs-site-access-policies')}</Badge>
                   ) : rec.severity === 'warning' ? (
-                    <Badge tone="warning">Warning</Badge>
+                    <Badge tone="warning">{__('Warning', 'ncdlabs-site-access-policies')}</Badge>
                   ) : (
-                    <Badge tone="info">Recommendation</Badge>
+                    <Badge tone="info">{__('Recommendation', 'ncdlabs-site-access-policies')}</Badge>
                   )}
-                  {rec.autofix_available ? <Badge tone="info">Auto-fix</Badge> : null}
-                  {!rec.autofix_available && rec.docs_url ? <Badge tone="neutral">Guide</Badge> : null}
+                  {rec.autofix_available ? <Badge tone="info">{__('Auto-fix', 'ncdlabs-site-access-policies')}</Badge> : null}
+                  {!rec.autofix_available && rec.docs_url ? <Badge tone="neutral">{__('Guide', 'ncdlabs-site-access-policies')}</Badge> : null}
                 </div>
                 <h3 className="wpapm-alert-card__title">{rec.title}</h3>
                 <p className="wpapm-alert-card__summary">{rec.summary}</p>
@@ -73,7 +74,7 @@ export function RecommendationsWidget({ recommendations, elevate }: Props) {
                 {rec.policy_id ? (
                   <p className="wpapm-alert-card__meta-line">Policy #{rec.policy_id}</p>
                 ) : null}
-                <span className="wpapm-alert-card__cta">Review &amp; fix</span>
+                <span className="wpapm-alert-card__cta">{__('Review &amp; fix', 'ncdlabs-site-access-policies')}</span>
               </button>
             );
           })}

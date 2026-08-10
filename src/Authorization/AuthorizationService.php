@@ -18,6 +18,8 @@ use WPAccessPolicyManager\Domain\Request\AuthenticationState;
 use WPAccessPolicyManager\Domain\Request\UserIdentity;
 use WPAccessPolicyManager\Infrastructure\WordPress\WordPressRequestContextFactory;
 use WPAccessPolicyManager\Support\TableNames;
+use WPAccessPolicyManager\Support\EmailAddress;
+use WPAccessPolicyManager\Support\TypedLists;
 
 final class AuthorizationService
 {
@@ -204,35 +206,13 @@ final class AuthorizationService
     /** @param mixed $values @return list<int> */
     private function intList(mixed $values): array
     {
-        if (! is_array($values)) {
-            return [];
-        }
-        $out = [];
-        foreach ($values as $value) {
-            $id = (int) $value;
-            if ($id > 0) {
-                $out[] = $id;
-            }
-        }
-
-        return array_values(array_unique($out));
+        return TypedLists::positiveInts($values);
     }
 
     /** @param mixed $values @return list<string> */
     private function stringList(mixed $values): array
     {
-        if (! is_array($values)) {
-            return [];
-        }
-        $out = [];
-        foreach ($values as $value) {
-            $s = trim((string) $value);
-            if ($s !== '') {
-                $out[] = $s;
-            }
-        }
-
-        return array_values(array_unique($out));
+        return TypedLists::nonEmptyStrings($values);
     }
 
     public function authorizeUser(int $userId, array $opts = []): void

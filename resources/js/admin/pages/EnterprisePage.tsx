@@ -5,6 +5,7 @@ import { Upgrade } from '../components/feedback/Upgrade';
 import { Button } from '../components/ui/Button';
 import { hasAnyFeature, hasFeature } from '../lib/features';
 import { NoticeAlert, type Notice } from './shared/notice';
+import { __ } from '../lib/i18n';
 
 export function EnterprisePage() {
   const unlocked = hasAnyFeature('identity_providers', 'scim', 'compliance', 'siem');
@@ -69,8 +70,8 @@ export function EnterprisePage() {
     return (
       <>
         <PageHeader
-          title="Enterprise"
-          description="Identity providers, SCIM, SIEM, and compliance evidence."
+          title={__('Enterprise', 'ncdlabs-site-access-policies')}
+          description={__('Identity providers, SCIM, SIEM, and compliance evidence.', 'ncdlabs-site-access-policies')}
         />
         <Upgrade edition="Enterprise" />
       </>
@@ -80,37 +81,37 @@ export function EnterprisePage() {
   return (
     <>
       <PageHeader
-        title="Enterprise"
-        description="Identity providers, SCIM, SIEM forwarding, and compliance evidence."
+        title={__('Enterprise', 'ncdlabs-site-access-policies')}
+        description={__('Identity providers, SCIM, SIEM forwarding, and compliance evidence.', 'ncdlabs-site-access-policies')}
         primaryAction={
           hasFeature('compliance') ? (
-            <Button onClick={() => void downloadCompliance()}>Download compliance evidence</Button>
+            <Button onClick={() => void downloadCompliance()}>{__('Download compliance evidence', 'ncdlabs-site-access-policies')}</Button>
           ) : undefined
         }
       />
       <NoticeAlert notice={notice} onDismiss={() => setNotice(null)} />
       {hasFeature('identity_providers') ? (
         <div className="wpapm-panel">
-          <h3 className="wpapm-section-title">Identity providers</h3>
+          <h3 className="wpapm-section-title">{__('Identity providers', 'ncdlabs-site-access-policies')}</h3>
           <table className="wpapm-table wpapm-table--responsive">
             <thead>
               <tr>
-                <th>Provider</th>
-                <th>Type</th>
-                <th>Configured</th>
+                <th>{__('Provider', 'ncdlabs-site-access-policies')}</th>
+                <th>{__('Type', 'ncdlabs-site-access-policies')}</th>
+                <th>{__('Configured', 'ncdlabs-site-access-policies')}</th>
               </tr>
             </thead>
             <tbody>
               {providers.length === 0 ? (
                 <tr>
-                  <td colSpan={3}>No identity providers configured yet.</td>
+                  <td colSpan={3}>{__('No identity providers configured yet.', 'ncdlabs-site-access-policies')}</td>
                 </tr>
               ) : (
                 providers.map((provider) => (
                   <tr key={String(provider.id)}>
-                    <td data-label="Provider">{String(provider.label)}</td>
-                    <td data-label="Type">{String(provider.type)}</td>
-                    <td data-label="Configured">{provider.configured ? 'Yes' : 'No'}</td>
+                    <td data-label={__('Provider', 'ncdlabs-site-access-policies')}>{String(provider.label)}</td>
+                    <td data-label={__('Type', 'ncdlabs-site-access-policies')}>{String(provider.type)}</td>
+                    <td data-label={__('Configured', 'ncdlabs-site-access-policies')}>{provider.configured ? 'Yes' : 'No'}</td>
                   </tr>
                 ))
               )}
@@ -120,15 +121,15 @@ export function EnterprisePage() {
       ) : null}
       {hasFeature('scim') ? (
         <div className="wpapm-panel">
-          <h3 className="wpapm-section-title">SCIM</h3>
+          <h3 className="wpapm-section-title">{__('SCIM', 'ncdlabs-site-access-policies')}</h3>
           <pre className="wpapm-code-block">{JSON.stringify(scim, null, 2)}</pre>
         </div>
       ) : null}
       {hasFeature('siem') ? (
         <div className="wpapm-panel">
-          <h3 className="wpapm-section-title">SIEM endpoints</h3>
+          <h3 className="wpapm-section-title">{__('SIEM endpoints', 'ncdlabs-site-access-policies')}</h3>
           <div className="wpapm-field">
-            <label htmlFor="wpapm-siem-endpoints">Webhook URLs (one per line)</label>
+            <label htmlFor="wpapm-siem-endpoints">{__('Webhook URLs (one per line)', 'ncdlabs-site-access-policies')}</label>
             <textarea
               id="wpapm-siem-endpoints"
               className="wpapm-code-block"
@@ -137,7 +138,7 @@ export function EnterprisePage() {
               onChange={(e) => setSiemEndpoints(e.target.value)}
             />
           </div>
-          <Button onClick={() => void saveSiem()}>Save SIEM endpoints</Button>
+          <Button onClick={() => void saveSiem()}>{__('Save SIEM endpoints', 'ncdlabs-site-access-policies')}</Button>
         </div>
       ) : null}
     </>

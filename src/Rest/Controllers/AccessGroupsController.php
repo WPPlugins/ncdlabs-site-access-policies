@@ -32,7 +32,7 @@ final class AccessGroupsController extends AbstractRestController
         try {
             $group = $this->container->get(AccessGroupService::class)->update((int) $request['id'], $request->get_json_params() ?: []);
 
-            return $group ? new WP_REST_Response($group) : new WP_REST_Response(['message' => 'Not found'], 404);
+            return $group ? new WP_REST_Response($group) : $this->notFound();
         } catch (\Throwable $e) {
             return $this->upgradeResponse($e, 'pro');
         }

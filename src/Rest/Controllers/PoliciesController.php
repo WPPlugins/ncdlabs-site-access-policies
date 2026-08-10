@@ -23,7 +23,7 @@ final class PoliciesController extends AbstractRestController
     {
         $policy = $this->container->get(PolicyRepository::class)->find((int) $request['id']);
 
-        return $policy ? new WP_REST_Response($policy) : new WP_REST_Response(['message' => 'Not found'], 404);
+        return $policy ? new WP_REST_Response($policy) : $this->notFound();
     }
     public function createPolicy(WP_REST_Request $request): WP_REST_Response
     {
@@ -42,7 +42,7 @@ final class PoliciesController extends AbstractRestController
     {
         $existing = $this->container->get(PolicyRepository::class)->find((int) $request['id']);
         if (! $existing) {
-            return new WP_REST_Response(['message' => 'Not found'], 404);
+            return $this->notFound();
         }
 
         $data = $request->get_json_params() ?: [];
@@ -57,7 +57,7 @@ final class PoliciesController extends AbstractRestController
 
         $policy = $this->container->get(PolicyRepository::class)->update((int) $request['id'], $data);
         if (! $policy) {
-            return new WP_REST_Response(['message' => 'Not found'], 404);
+            return $this->notFound();
         }
         $this->container->get(AuditService::class)->log('policy_modified', ['policy_id' => $policy['id'], 'result' => 'ok']);
 

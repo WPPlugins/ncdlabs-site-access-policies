@@ -27,6 +27,7 @@ delete_option('wpapm_uninstall_mode');
 delete_option('wpapm_policy_ui');
 delete_option('wpapm_onboarding');
 delete_option('wpapm_welcome_seen');
+delete_option('wpapm_language_pack_locale');
 delete_option('wpapm_setup_mode');
 delete_option('wpapm_setup_policy_id');
 delete_option('wpapm_notifications');

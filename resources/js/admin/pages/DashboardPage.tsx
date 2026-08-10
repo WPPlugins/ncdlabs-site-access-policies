@@ -15,6 +15,7 @@ import {
   StatusHeroWidget,
   type DashboardData,
 } from '../components/dashboard';
+import { __ } from '../lib/i18n';
 
 function isUrgent(maturity: string): boolean {
   return maturity === 'critical' || maturity === 'needs_attention';
@@ -41,7 +42,7 @@ export function DashboardPage() {
 
   if (error) {
     return (
-      <Alert variant="danger" title="Could not load dashboard" role="alert">
+      <Alert variant="danger" title={__('Could not load dashboard', 'ncdlabs-site-access-policies')} role="alert">
         {error}
       </Alert>
     );
@@ -56,8 +57,8 @@ export function DashboardPage() {
   return (
     <>
       <PageHeader
-        title="Security Dashboard"
-        description="Is the site protected, what needs attention, and what to do next."
+        title={__('Security Dashboard', 'ncdlabs-site-access-policies')}
+        description={__('Is the site protected, what needs attention, and what to do next.', 'ncdlabs-site-access-policies')}
         primaryAction={
           <Button onClick={() => go(data.primary_action.href)}>{data.primary_action.label}</Button>
         }

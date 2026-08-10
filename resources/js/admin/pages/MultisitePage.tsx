@@ -4,6 +4,7 @@ import { PageHeader } from '../components/layout/PageHeader';
 import { Upgrade } from '../components/feedback/Upgrade';
 import { hasFeature } from '../lib/features';
 import { NoticeAlert, type Notice } from './shared/notice';
+import { __ } from '../lib/i18n';
 
 export function MultisitePage() {
   const templatesUnlocked = hasFeature('policy_templates');
@@ -14,18 +15,18 @@ export function MultisitePage() {
   const templates = Array.isArray(data?.templates) ? data.templates : [];
   return (
     <>
-      <PageHeader title="Multisite" description="Network policy templates and license usage." />
+      <PageHeader title={__('Multisite', 'ncdlabs-site-access-policies')} description={__('Network policy templates and license usage.', 'ncdlabs-site-access-policies')} />
       <NoticeAlert notice={notice} onDismiss={() => setNotice(null)} />
       <div className="wpapm-grid">
-        <div className="wpapm-card"><div className="label">Multisite</div><div className="value">{data?.is_multisite ? 'Yes' : 'No'}</div></div>
-        <div className="wpapm-card"><div className="label">Network active</div><div className="value">{data?.network_active ? 'Yes' : 'No'}</div></div>
-        <div className="wpapm-card"><div className="label">Super admin bypass</div><div className="value">{data?.super_admin_bypass ? 'Yes' : 'No'}</div></div>
+        <div className="wpapm-card"><div className="label">{__('Multisite', 'ncdlabs-site-access-policies')}</div><div className="value">{data?.is_multisite ? 'Yes' : 'No'}</div></div>
+        <div className="wpapm-card"><div className="label">{__('Network active', 'ncdlabs-site-access-policies')}</div><div className="value">{data?.network_active ? 'Yes' : 'No'}</div></div>
+        <div className="wpapm-card"><div className="label">{__('Super admin bypass', 'ncdlabs-site-access-policies')}</div><div className="value">{data?.super_admin_bypass ? 'Yes' : 'No'}</div></div>
       </div>
-      <div className="wpapm-panel"><h3 className="wpapm-section-title">License usage</h3><pre className="wpapm-code-block">{JSON.stringify(data?.license_usage ?? null, null, 2)}</pre></div>
+      <div className="wpapm-panel"><h3 className="wpapm-section-title">{__('License usage', 'ncdlabs-site-access-policies')}</h3><pre className="wpapm-code-block">{JSON.stringify(data?.license_usage ?? null, null, 2)}</pre></div>
       <div className="wpapm-panel">
-        <h3 className="wpapm-section-title">Policy templates</h3>
+        <h3 className="wpapm-section-title">{__('Policy templates', 'ncdlabs-site-access-policies')}</h3>
         {templatesUnlocked ? (
-          templates.length === 0 ? <p>No network templates available.</p> : <pre className="wpapm-code-block">{JSON.stringify(templates, null, 2)}</pre>
+          templates.length === 0 ? <p>{__('No network templates available.', 'ncdlabs-site-access-policies')}</p> : <pre className="wpapm-code-block">{JSON.stringify(templates, null, 2)}</pre>
         ) : (
           <Upgrade edition="Agency" />
         )}

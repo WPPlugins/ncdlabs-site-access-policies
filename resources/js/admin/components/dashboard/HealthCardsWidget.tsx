@@ -1,11 +1,12 @@
 import { Button } from '../ui/Button';
 import type { HealthCard, StatusTone } from './types';
+import { __ } from '../../lib/i18n';
 
 const TONE_LABEL: Record<StatusTone, string> = {
-  ok: 'Healthy',
-  warn: 'Needs attention',
-  fail: 'Critical',
-  info: 'Info',
+  ok: __('Healthy', 'ncdlabs-site-access-policies'),
+  warn: __('Needs attention', 'ncdlabs-site-access-policies'),
+  fail: __('Critical', 'ncdlabs-site-access-policies'),
+  info: __('Info', 'ncdlabs-site-access-policies'),
 };
 
 function StatusLight({ tone }: { tone: StatusTone }) {
@@ -25,9 +26,9 @@ type Props = {
 
 export function HealthCardsWidget({ cards, onAction }: Props) {
   return (
-    <section aria-label="Health summaries" data-widget-id="health_cards">
-      <h2 className="wpapm-section-title">Health</h2>
-      <p className="wpapm-section-lead">Protection, identity, sessions, and site readiness at a glance.</p>
+    <section aria-label={__('Health summaries', 'ncdlabs-site-access-policies')} data-widget-id="health_cards">
+      <h2 className="wpapm-section-title">{__('Health', 'ncdlabs-site-access-policies')}</h2>
+      <p className="wpapm-section-lead">{__('Protection, identity, sessions, and site readiness at a glance.', 'ncdlabs-site-access-policies')}</p>
       <div className="wpapm-dash-health-grid">
         {cards.map((card) => (
           <article

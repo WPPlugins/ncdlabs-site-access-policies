@@ -268,7 +268,7 @@ final class WordPressRequestContextFactory
             parse_str($qs, $parsed);
         }
 
-        return is_array($parsed) ? $parsed : [];
+        return $parsed;
     }
 
     private function resolveUser(): UserIdentity
@@ -294,7 +294,7 @@ final class WordPressRequestContextFactory
         }
         $domain = '';
         if ($email !== '' && str_contains($email, '@')) {
-            $domain = strtolower(substr($email, (int) strrpos($email, '@') + 1));
+            $domain = \WPAccessPolicyManager\Support\EmailAddress::domain($email);
         }
 
         $roles = array_values(array_map('strval', (array) ($user->roles ?? [])));

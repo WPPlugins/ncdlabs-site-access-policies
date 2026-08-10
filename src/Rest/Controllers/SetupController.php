@@ -26,7 +26,7 @@ final class SetupController extends AbstractRestController
                 $this->container->get(SetupWizardService::class)->preview($request->get_json_params() ?: [])
             );
         } catch (\Throwable $e) {
-            return new WP_REST_Response(['message' => $e->getMessage()], 400);
+            return $this->fromThrowable($e);
         }
     }
     public function setupApply(WP_REST_Request $request): WP_REST_Response
@@ -36,9 +36,7 @@ final class SetupController extends AbstractRestController
                 $this->container->get(SetupWizardService::class)->apply($request->get_json_params() ?: [])
             );
         } catch (\Throwable $e) {
-            $code = str_contains($e->getMessage(), 'requires the') ? 402 : 400;
-
-            return new WP_REST_Response(['message' => $e->getMessage()], $code);
+            return $this->fromThrowable($e);
         }
     }
     public function setupSkip(): WP_REST_Response

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { __ } from '../../lib/i18n';
 
 export type CommandItem = {
   id: string;
@@ -83,11 +84,11 @@ export function CommandPalette({ open, onClose, commands }: Props) {
   return (
     <>
       <div className="wpapm-backdrop" onClick={onClose} aria-hidden="true" />
-      <div className="wpapm-command-palette" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div className="wpapm-command-palette" role="dialog" aria-modal="true" aria-label={__('Command palette', 'ncdlabs-site-access-policies')}>
         <input
           className="wpapm-command-palette__input"
           autoFocus
-          placeholder="Search commands…"
+          placeholder={__('Search commands…', 'ncdlabs-site-access-policies')}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -97,7 +98,7 @@ export function CommandPalette({ open, onClose, commands }: Props) {
         <div className="wpapm-command-palette__list" role="listbox">
           {filtered.length === 0 ? (
             <p className="wpapm-field-hint" style={{ padding: 12 }}>
-              No matching commands.
+              {__('No matching commands.', 'ncdlabs-site-access-policies')}
             </p>
           ) : (
             groups.map((group) => (

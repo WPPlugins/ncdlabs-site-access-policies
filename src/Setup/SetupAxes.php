@@ -35,8 +35,8 @@ final class SetupAxes
             'scope' => [
                 ['id' => 'entire_site', 'label' => __('Entire site', 'ncdlabs-site-access-policies'), 'requires_value' => false],
                 ['id' => 'path', 'label' => __('Path', 'ncdlabs-site-access-policies'), 'requires_value' => true],
-                ['id' => 'hostname', 'label' => __('Hostname', 'ncdlabs-site-access-policies'), 'requires_value' => true],
-                ['id' => 'hostname_path', 'label' => __('Hostname + path', 'ncdlabs-site-access-policies'), 'requires_value' => true],
+                ['id' => 'hostname', 'label' => __('Domain name', 'ncdlabs-site-access-policies'), 'requires_value' => true],
+                ['id' => 'hostname_path', 'label' => __('Domain name + path', 'ncdlabs-site-access-policies'), 'requires_value' => true],
             ],
             'who' => [
                 ['id' => 'gate', 'label' => __('Shared password', 'ncdlabs-site-access-policies'), 'edition' => Edition::Free->value],
@@ -204,9 +204,16 @@ final class SetupAxes
     public static function validateForApply(array $params): void
     {
         $scopeType = (string) ($params['scope_type'] ?? 'entire_site');
-        if ($scopeType !== 'entire_site' && trim((string) ($params['scope_value'] ?? '')) === '') {
+        $scopeValue = trim((string) ($params['scope_value'] ?? ''));
+        if ($scopeType !== 'entire_site' && $scopeValue === '') {
             // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception message is not HTML output
-            throw new \InvalidArgumentException(__('Enter a scope value for path or hostname protection.', 'ncdlabs-site-access-policies'));
+            throw new \InvalidArgumentException(__('Enter a scope value for path or domain name protection.', 'ncdlabs-site-access-policies'));
+        }
+
+        $scopeErrors = (new \WPAccessPolicyManager\Policy\ScopeMatcher())->validate($scopeType, $scopeValue);
+        if ($scopeErrors !== []) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception message is not HTML output
+            throw new \InvalidArgumentException((string) $scopeErrors[0]);
         }
 
         if (($params['who'] ?? '') === 'users' && ($params['user_ids'] ?? []) === []) {
@@ -243,8 +250,8 @@ final class SetupAxes
         $scopeValue = (string) ($params['scope_value'] ?? '');
         $where = match ($scopeType) {
             'path' => $scopeValue !== '' ? $scopeValue : __('path', 'ncdlabs-site-access-policies'),
-            'hostname' => $scopeValue !== '' ? $scopeValue : __('hostname', 'ncdlabs-site-access-policies'),
-            'hostname_path' => $scopeValue !== '' ? $scopeValue : __('host + path', 'ncdlabs-site-access-policies'),
+            'hostname' => $scopeValue !== '' ? $scopeValue : __('domain name', 'ncdlabs-site-access-policies'),
+            'hostname_path' => $scopeValue !== '' ? $scopeValue : __('domain name + path', 'ncdlabs-site-access-policies'),
             default => __('Entire site', 'ncdlabs-site-access-policies'),
         };
 
@@ -395,16 +402,16 @@ final class SetupAxes
     private static function policyName(string $recipeId, array $params): string
     {
         $labels = [
-            'staging_gate' => 'Setup: Staging Gate',
-            'policy_driven' => 'Setup: Policy Driven',
-            'user_driven' => 'Setup: User Driven',
-            'staff_access' => 'Setup: Staff Access',
-            'role_driven' => 'Setup: Role Driven',
-            'path_protection' => 'Setup: Path Protection',
-            'lockdown' => 'Setup: Lockdown Allow Path',
-            'email_domain' => 'Setup: Email Domain',
-            'access_groups' => 'Setup: Access Groups',
-            'observe' => 'Setup: Observe',
+            'staging_gate' => __('Setup: Staging Gate', 'ncdlabs-site-access-policies'),
+            'policy_driven' => __('Setup: Policy Driven', 'ncdlabs-site-access-policies'),
+            'user_driven' => __('Setup: User Driven', 'ncdlabs-site-access-policies'),
+            'staff_access' => __('Setup: Staff Access', 'ncdlabs-site-access-policies'),
+            'role_driven' => __('Setup: Role Driven', 'ncdlabs-site-access-policies'),
+            'path_protection' => __('Setup: Domain / Path Protection', 'ncdlabs-site-access-policies'),
+            'lockdown' => __('Setup: Lockdown Allow Path', 'ncdlabs-site-access-policies'),
+            'email_domain' => __('Setup: Email Domain', 'ncdlabs-site-access-policies'),
+            'access_groups' => __('Setup: Access Groups', 'ncdlabs-site-access-policies'),
+            'observe' => __('Setup: Observe', 'ncdlabs-site-access-policies'),
         ];
 
         if (isset($labels[$recipeId]) && (string) ($params['scope_type'] ?? '') === 'entire_site'
@@ -413,9 +420,9 @@ final class SetupAxes
         }
 
         if ((string) ($params['scope_type'] ?? '') !== 'entire_site') {
-            return 'Setup: Path Protection';
+            return __('Setup: Domain / Path Protection', 'ncdlabs-site-access-policies');
         }
 
-        return $labels[$recipeId] ?? 'Setup: Custom';
+        return $labels[$recipeId] ?? __('Setup: Custom', 'ncdlabs-site-access-policies');
     }
 }

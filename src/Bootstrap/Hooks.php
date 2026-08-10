@@ -12,6 +12,7 @@ use WPAccessPolicyManager\Database\Migrator;
 use WPAccessPolicyManager\Diagnostics\SiteHealth;
 use WPAccessPolicyManager\Policy\Enforcement;
 use WPAccessPolicyManager\Rest\RestRegistrar;
+use WPAccessPolicyManager\Support\PluginLanguagePackService;
 use WPAccessPolicyManager\Support\Privacy;
 use WPAccessPolicyManager\Support\StagingHostDetector;
 
@@ -22,6 +23,24 @@ final class Hooks
         $container->set(Enforcement::class, static function (Container $c): Enforcement {
             return new Enforcement($c);
         });
+
+        add_action('init', static function (): void {
+            load_plugin_textdomain(
+                'ncdlabs-site-access-policies',
+                false,
+                dirname(WPAPM_PLUGIN_BASENAME) . '/languages'
+            );
+        }, 0);
+
+        add_action('admin_init', static function (): void {
+            if (wp_doing_ajax()) {
+                return;
+            }
+            if (! current_user_can('install_languages') && ! current_user_can('update_core')) {
+                return;
+            }
+            (new PluginLanguagePackService())->ensureForCurrentLocale();
+        }, 5);
 
         add_action('plugins_loaded', static function () use ($container): void {
             (new Migrator())->run();

@@ -76,6 +76,15 @@ class MultisiteService
             ]];
         }
 
+        // Network-wide inventory requires network admin (site admins see current site only).
+        if (! current_user_can('manage_network') && ! (function_exists('is_super_admin') && is_super_admin())) {
+            return [[
+                'blog_id' => get_current_blog_id(),
+                'name' => (string) get_bloginfo('name'),
+                'url' => home_url('/'),
+            ]];
+        }
+
         $sites = get_sites(['number' => 500]);
         $out = [];
         foreach ($sites as $site) {

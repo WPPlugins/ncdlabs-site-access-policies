@@ -1,6 +1,7 @@
 import { PepperGuide } from '../Pepper';
 import { isPepperGuidanceEnabled } from '../../lib/pepper/preferences';
 import { upgradeUrl } from '../../lib/features';
+import { __, sprintf } from '../../lib/i18n';
 
 type Props = {
   edition: string;
@@ -23,13 +24,22 @@ export function Upgrade({ edition, url }: Props) {
   }
   return (
     <div className="wpapm-upgrade">
-      <h3 className="wpapm-section-title">Available in Premium ({edition})</h3>
+      <h3 className="wpapm-section-title">
+        {sprintf(
+          /* translators: %s: Premium edition name */
+          __('Available in Premium (%s)', 'ncdlabs-site-access-policies'),
+          edition
+        )}
+      </h3>
       <p>
-        This comes from the Premium companion plugin from ncdLabs — not the free WordPress.org plugin.
+        {__(
+          'This comes from the Premium companion plugin from ncdLabs — not the free WordPress.org plugin.',
+          'ncdlabs-site-access-policies'
+        )}
       </p>
       <p>
         <a className="button button-primary" href={href} target="_blank" rel="noopener noreferrer">
-          Learn about Premium
+          {__('Learn about Premium', 'ncdlabs-site-access-policies')}
         </a>
       </p>
     </div>

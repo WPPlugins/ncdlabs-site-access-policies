@@ -5,6 +5,7 @@ import { Upgrade } from '../components/feedback/Upgrade';
 import { Button } from '../components/ui/Button';
 import { hasFeature } from '../lib/features';
 import { NoticeAlert, type Notice } from './shared/notice';
+import { __ } from '../lib/i18n';
 
 export function ImportExportPage() {
   const importUnlocked = hasFeature('full_import_export');
@@ -13,7 +14,7 @@ export function ImportExportPage() {
 
   return (
     <>
-      <PageHeader title="Import / Export" description="Configuration backup and restore. Full import is Pro." />
+      <PageHeader title={__('Import / Export', 'ncdlabs-site-access-policies')} description={__('Configuration backup and restore. Full import is Pro.', 'ncdlabs-site-access-policies')} />
       <div className="wpapm-actions">
         <Button onClick={() => api<Record<string, unknown>>('/import-export/export')
           .then((d) => {
@@ -22,7 +23,7 @@ export function ImportExportPage() {
           })
           .catch((e: Error) => setNotice({ message: e.message, variant: 'danger' }))}
         >
-          Export JSON
+          {__('Export JSON', 'ncdlabs-site-access-policies')}
         </Button>
         <Button
           variant="secondary"
@@ -46,7 +47,7 @@ export function ImportExportPage() {
       {!importUnlocked ? <Upgrade edition="Pro" /> : null}
       <div className="wpapm-panel">
         <div className="wpapm-field">
-          <label>Configuration JSON</label>
+          <label>{__('Configuration JSON', 'ncdlabs-site-access-policies')}</label>
           <textarea
             className="wpapm-code-block"
             rows={14}
@@ -58,7 +59,7 @@ export function ImportExportPage() {
             }}
           />
           {!importUnlocked ? (
-            <p className="wpapm-field-hint">Export works on Free. Importing a configuration requires Pro.</p>
+            <p className="wpapm-field-hint">{__('Export works on Free. Importing a configuration requires Pro.', 'ncdlabs-site-access-policies')}</p>
           ) : null}
         </div>
       </div>

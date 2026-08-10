@@ -21,7 +21,7 @@ final class DashboardController extends AbstractRestController
         $alert = $this->container->get(CriticalAlertService::class)->get((string) $request['id']);
         if ($alert === null) {
             return new WP_REST_Response([
-                'message' => 'Alert not found or already resolved.',
+                'message' => __('Alert not found or already resolved.', 'ncdlabs-site-access-policies'),
                 'resolved' => true,
             ], 404);
         }

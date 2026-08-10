@@ -38,4 +38,25 @@ abstract class AbstractRestController
             'upgrade_url' => AddonRegistry::instance()->upgradeUrl($fallbackTier),
         ], 402);
     }
+
+    protected function notFound(string $message = ''): WP_REST_Response
+    {
+        return new WP_REST_Response([
+            'message' => $message !== '' ? $message : __('Not found', 'ncdlabs-site-access-policies'),
+        ], 404);
+    }
+
+    protected function badRequest(string $message): WP_REST_Response
+    {
+        return new WP_REST_Response(['message' => $message], 400);
+    }
+
+    protected function fromThrowable(\Throwable $e, string $fallbackTier = 'pro'): WP_REST_Response
+    {
+        if ($e instanceof FeatureUnavailableException) {
+            return $this->upgradeResponse($e, $fallbackTier);
+        }
+
+        return $this->badRequest($e->getMessage());
+    }
 }

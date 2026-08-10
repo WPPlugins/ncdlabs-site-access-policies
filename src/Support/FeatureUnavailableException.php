@@ -12,7 +12,7 @@ final class FeatureUnavailableException extends \RuntimeException
         ?string $message = null,
     ) {
         $tierLabel = ucfirst($tier);
-        $featureLabel = $feature !== '' ? str_replace('_', ' ', $feature) : 'This feature';
+        $featureLabel = $feature !== '' ? str_replace('_', ' ', $feature) : __('This feature', 'ncdlabs-site-access-policies');
         parent::__construct($message ?? sprintf(
             /* translators: 1: feature name, 2: Premium tier (Pro/Agency/Enterprise) */
             __('%1$s needs the Premium companion (%2$s).', 'ncdlabs-site-access-policies'),

@@ -8,6 +8,7 @@ import { StatusBadge } from '../components/ui/StatusBadge';
 import { UserMultiSelect } from '../components/ui/UserMultiSelect';
 import { ConfirmDialog } from '../components/overlays/ConfirmDialog';
 import { NoticeAlert, type Notice } from './shared/notice';
+import { __ } from '../lib/i18n';
 
 export function UsersPage() {
   const [rows, setRows] = useState<Array<Record<string, unknown>>>([]);
@@ -75,11 +76,11 @@ export function UsersPage() {
 
   return (
     <>
-      <PageHeader title="Users" description="Authorize existing WordPress users without duplicating accounts." />
+      <PageHeader title={__('Users', 'ncdlabs-site-access-policies')} description={__('Authorize existing WordPress users without duplicating accounts.', 'ncdlabs-site-access-policies')} />
       <div className="wpapm-panel">
         <UserMultiSelect
           id="wpapm-authorize-users"
-          label="Users to authorize"
+          label={__('Users to authorize', 'ncdlabs-site-access-policies')}
           value={selectedIds}
           onChange={setSelectedIds}
           excludeIds={authorizedIds}
@@ -91,20 +92,20 @@ export function UsersPage() {
       </div>
       <div className="wpapm-panel">
         <table className="wpapm-table wpapm-table--responsive">
-          <thead><tr><th>User ID</th><th>Login</th><th>Email</th><th>Status</th><th>Last access</th><th></th></tr></thead>
+          <thead><tr><th>{__('User ID', 'ncdlabs-site-access-policies')}</th><th>{__('Login', 'ncdlabs-site-access-policies')}</th><th>{__('Email', 'ncdlabs-site-access-policies')}</th><th>{__('Status', 'ncdlabs-site-access-policies')}</th><th>{__('Last access', 'ncdlabs-site-access-policies')}</th><th></th></tr></thead>
           <tbody>
-            {rows.length === 0 ? <tr><td colSpan={6}>No authorized users yet.</td></tr> : rows.map((row) => (
+            {rows.length === 0 ? <tr><td colSpan={6}>{__('No authorized users yet.', 'ncdlabs-site-access-policies')}</td></tr> : rows.map((row) => (
               <tr key={String(row.id ?? row.wp_user_id)}>
-                <td data-label="User ID">{String(row.wp_user_id ?? row.id ?? '—')}</td>
-                <td data-label="Login">{String(row.login ?? row.user_login ?? '—')}</td>
-                <td data-label="Email">{String(row.email ?? row.user_email ?? '—')}</td>
-                <td data-label="Status">
+                <td data-label={__('User ID', 'ncdlabs-site-access-policies')}>{String(row.wp_user_id ?? row.id ?? '—')}</td>
+                <td data-label={__('Login', 'ncdlabs-site-access-policies')}>{String(row.login ?? row.user_login ?? '—')}</td>
+                <td data-label={__('Email', 'ncdlabs-site-access-policies')}>{String(row.email ?? row.user_email ?? '—')}</td>
+                <td data-label={__('Status', 'ncdlabs-site-access-policies')}>
                   <StatusBadge status={String(row.status ?? '—')} />
                 </td>
-                <td data-label="Last access">{String(row.last_access_at ?? '—')}</td>
+                <td data-label={__('Last access', 'ncdlabs-site-access-policies')}>{String(row.last_access_at ?? '—')}</td>
                 <td>
                   <IconActionButton
-                    label="Revoke"
+                    label={__('Revoke', 'ncdlabs-site-access-policies')}
                     variant="danger"
                     onClick={() => {
                       const wpUserId = Number(row.wp_user_id ?? row.id);
@@ -127,7 +128,7 @@ export function UsersPage() {
       <ConfirmDialog
         open={revokeTarget !== null}
         title={revokeTarget?.title ?? 'Revoke user?'}
-        confirmLabel="Revoke user"
+        confirmLabel={__('Revoke user', 'ncdlabs-site-access-policies')}
         busy={busy}
         onConfirm={() => void confirmRevoke()}
         onClose={() => setRevokeTarget(null)}

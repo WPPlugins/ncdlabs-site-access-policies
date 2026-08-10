@@ -8,6 +8,7 @@ import { RoleMultiSelect } from '../components/ui/RoleMultiSelect';
 import { UserSelect } from '../components/ui/UserMultiSelect';
 import { AccessGroupMultiSelect } from '../components/ui/AccessGroupMultiSelect';
 import { Badge, toneFromOutcome } from '../components/ui/StatusBadge';
+import { __ } from '../lib/i18n';
 
 type TimelineStep = {
   id: string;
@@ -321,20 +322,20 @@ export function SimulatorPage() {
   return (
     <>
       <PageHeader
-        title="Policy Simulator"
-        description="Try sample requests through the same decision pipeline used in production — without changing sessions or cookies."
+        title={__('Policy Simulator', 'ncdlabs-site-access-policies')}
+        description={__('Try sample requests through the same decision pipeline used in production — without changing sessions or cookies.', 'ncdlabs-site-access-policies')}
         primaryAction={
           <Button variant="primary" loading={busy} onClick={() => void run()}>
-            Run simulation
+            {__('Run simulation', 'ncdlabs-site-access-policies')}
           </Button>
         }
         secondaryActions={
           <>
             <Button variant="secondary" disabled={busy} onClick={() => void saveScenario()}>
-              Save scenario
+              {__('Save scenario', 'ncdlabs-site-access-policies')}
             </Button>
             <Button variant="tertiary" disabled={busy} onClick={() => void exportScenarios()}>
-              Export
+              {__('Export', 'ncdlabs-site-access-policies')}
             </Button>
           </>
         }
@@ -345,21 +346,21 @@ export function SimulatorPage() {
       ) : null}
 
       <div className="wpapm-sim-layout">
-        <section className="wpapm-panel" aria-label="Simulation request">
-          <h2 className="wpapm-section-title">Request</h2>
-          <p className="wpapm-section-lead">Describe the visitor context. Nothing here mutates production state.</p>
+        <section className="wpapm-panel" aria-label={__('Simulation request', 'ncdlabs-site-access-policies')}>
+          <h2 className="wpapm-section-title">{__('Request', 'ncdlabs-site-access-policies')}</h2>
+          <p className="wpapm-section-lead">{__('Describe the visitor context. Nothing here mutates production state.', 'ncdlabs-site-access-policies')}</p>
 
           <div className="wpapm-field-row">
             <label className="wpapm-field">
-              <span>Hostname</span>
+              <span>{__('Domain name', 'ncdlabs-site-access-policies')}</span>
               <input value={form.hostname} onChange={(e) => setForm({ ...form, hostname: e.target.value })} />
             </label>
             <label className="wpapm-field">
-              <span>Path</span>
+              <span>{__('Path', 'ncdlabs-site-access-policies')}</span>
               <input value={form.path} onChange={(e) => setForm({ ...form, path: e.target.value })} />
             </label>
             <label className="wpapm-field wpapm-field--narrow">
-              <span>Method</span>
+              <span>{__('Method', 'ncdlabs-site-access-policies')}</span>
               <select value={form.method} onChange={(e) => setForm({ ...form, method: e.target.value })}>
                 {['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD'].map((m) => (
                   <option key={m} value={m}>
@@ -377,7 +378,7 @@ export function SimulatorPage() {
                 checked={form.logged_in}
                 onChange={(e) => setForm({ ...form, logged_in: e.target.checked })}
               />
-              <span>WordPress user logged in</span>
+              <span>{__('WordPress user logged in', 'ncdlabs-site-access-policies')}</span>
             </label>
             <label className="wpapm-checkbox">
               <input
@@ -385,7 +386,7 @@ export function SimulatorPage() {
                 checked={form.password_session}
                 onChange={(e) => setForm({ ...form, password_session: e.target.checked })}
               />
-              <span>Valid password plugin session</span>
+              <span>{__('Valid password plugin session', 'ncdlabs-site-access-policies')}</span>
             </label>
             <label className="wpapm-checkbox">
               <input
@@ -393,7 +394,7 @@ export function SimulatorPage() {
                 checked={form.passkey_session}
                 onChange={(e) => setForm({ ...form, passkey_session: e.target.checked })}
               />
-              <span>Valid passkey plugin session</span>
+              <span>{__('Valid passkey plugin session', 'ncdlabs-site-access-policies')}</span>
             </label>
             <label className="wpapm-checkbox">
               <input
@@ -401,7 +402,7 @@ export function SimulatorPage() {
                 checked={form.global_observe}
                 onChange={(e) => setForm({ ...form, global_observe: e.target.checked })}
               />
-              <span>Global observe mode</span>
+              <span>{__('Global observe mode', 'ncdlabs-site-access-policies')}</span>
             </label>
             <label className="wpapm-checkbox">
               <input
@@ -409,7 +410,7 @@ export function SimulatorPage() {
                 checked={form.email_domain_ok}
                 onChange={(e) => setForm({ ...form, email_domain_ok: e.target.checked })}
               />
-              <span>Email domain allowed (simulation)</span>
+              <span>{__('Email domain allowed (simulation)', 'ncdlabs-site-access-policies')}</span>
             </label>
             <label className="wpapm-checkbox">
               <input
@@ -417,13 +418,13 @@ export function SimulatorPage() {
                 checked={form.authorized_user}
                 onChange={(e) => setForm({ ...form, authorized_user: e.target.checked })}
               />
-              <span>Authorized-user record (simulation)</span>
+              <span>{__('Authorized-user record (simulation)', 'ncdlabs-site-access-policies')}</span>
             </label>
           </div>
 
           <div className="wpapm-field-row">
             <div className="wpapm-field">
-              <span>WordPress user</span>
+              <span>{__('WordPress user', 'ncdlabs-site-access-policies')}</span>
               <UserSelect
                 value={form.wp_user_id}
                 onChange={(value) =>
@@ -436,47 +437,47 @@ export function SimulatorPage() {
               />
             </div>
             <label className="wpapm-field">
-              <span>Email</span>
+              <span>{__('Email', 'ncdlabs-site-access-policies')}</span>
               <input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
             </label>
           </div>
 
           <RoleMultiSelect
-            label="Roles"
+            label={__('Roles', 'ncdlabs-site-access-policies')}
             value={form.roles}
             onChange={(roles) => setForm({ ...form, roles })}
           />
 
           <label className="wpapm-field">
-            <span>Capabilities <span className="wpapm-field__optional">(comma-separated)</span></span>
+            <span>{__('Capabilities', 'ncdlabs-site-access-policies')} <span className="wpapm-field__optional">{__('(comma-separated)', 'ncdlabs-site-access-policies')}</span></span>
             <input
               value={form.capabilities}
               onChange={(e) => setForm({ ...form, capabilities: e.target.value })}
-              placeholder="edit_posts, manage_options"
+              placeholder={__('edit_posts, manage_options', 'ncdlabs-site-access-policies')}
             />
           </label>
 
           <AccessGroupMultiSelect
-            label="Access groups"
+            label={__('Access groups', 'ncdlabs-site-access-policies')}
             value={form.access_group_ids}
             onChange={(ids) => setForm({ ...form, access_group_ids: ids })}
           />
 
           <div className="wpapm-field-row">
             <label className="wpapm-field wpapm-field--narrow">
-              <span>Session policy ID</span>
+              <span>{__('Session policy ID', 'ncdlabs-site-access-policies')}</span>
               <input
                 value={form.session_policy_id}
                 onChange={(e) => setForm({ ...form, session_policy_id: e.target.value })}
-                placeholder="optional"
+                placeholder={__('optional', 'ncdlabs-site-access-policies')}
               />
             </label>
             <label className="wpapm-field wpapm-field--narrow">
-              <span>IP</span>
+              <span>{__('IP', 'ncdlabs-site-access-policies')}</span>
               <input value={form.ip} onChange={(e) => setForm({ ...form, ip: e.target.value })} />
             </label>
             <label className="wpapm-field">
-              <span>Authentication method <span className="wpapm-field__optional">(hint)</span></span>
+              <span>{__('Authentication method', 'ncdlabs-site-access-policies')} <span className="wpapm-field__optional">{__('(hint)', 'ncdlabs-site-access-policies')}</span></span>
               <select
                 value={form.authentication_method}
                 onChange={(e) => setForm({ ...form, authentication_method: e.target.value })}
@@ -490,10 +491,10 @@ export function SimulatorPage() {
           </div>
 
           <details className="wpapm-field">
-            <summary>Advanced request context</summary>
-            <p className="wpapm-field-hint">JSON objects only. Secrets are redacted in reports; simulation never writes cookies.</p>
+            <summary>{__('Advanced request context', 'ncdlabs-site-access-policies')}</summary>
+            <p className="wpapm-field-hint">{__('JSON objects only. Secrets are redacted in reports; simulation never writes cookies.', 'ncdlabs-site-access-policies')}</p>
             <label className="wpapm-field">
-              <span>Query parameters</span>
+              <span>{__('Query parameters', 'ncdlabs-site-access-policies')}</span>
               <textarea
                 rows={3}
                 value={form.query_json}
@@ -502,7 +503,7 @@ export function SimulatorPage() {
               />
             </label>
             <label className="wpapm-field">
-              <span>Headers</span>
+              <span>{__('Headers', 'ncdlabs-site-access-policies')}</span>
               <textarea
                 rows={3}
                 value={form.headers_json}
@@ -511,7 +512,7 @@ export function SimulatorPage() {
               />
             </label>
             <label className="wpapm-field">
-              <span>Cookies <span className="wpapm-field__optional">(optional)</span></span>
+              <span>{__('Cookies', 'ncdlabs-site-access-policies')} <span className="wpapm-field__optional">{__('(optional)', 'ncdlabs-site-access-policies')}</span></span>
               <textarea
                 rows={3}
                 value={form.cookies_json}
@@ -521,10 +522,10 @@ export function SimulatorPage() {
             </label>
           </details>
 
-          <h3 className="wpapm-section-title">Scenarios</h3>
+          <h3 className="wpapm-section-title">{__('Scenarios', 'ncdlabs-site-access-policies')}</h3>
           <div className="wpapm-field-row">
             <label className="wpapm-field">
-              <span>Saved scenario</span>
+              <span>{__('Saved scenario', 'ncdlabs-site-access-policies')}</span>
               <select
                 value={selectedScenarioId}
                 onChange={(e) => {
@@ -545,16 +546,16 @@ export function SimulatorPage() {
               </select>
             </label>
             <label className="wpapm-field">
-              <span>Scenario name</span>
+              <span>{__('Scenario name', 'ncdlabs-site-access-policies')}</span>
               <input value={scenarioName} onChange={(e) => setScenarioName(e.target.value)} />
             </label>
           </div>
           <div className="wpapm-actions">
             <Button variant="secondary" disabled={busy} onClick={() => void duplicateScenario()}>
-              Duplicate
+              {__('Duplicate', 'ncdlabs-site-access-policies')}
             </Button>
             <Button variant="danger-secondary" disabled={busy || !selectedScenarioId} onClick={() => void deleteScenario()}>
-              Delete
+              {__('Delete', 'ncdlabs-site-access-policies')}
             </Button>
             <label className="wpapm-btn secondary">
               Import JSON
@@ -572,18 +573,18 @@ export function SimulatorPage() {
           </div>
         </section>
 
-        <section className="wpapm-panel" aria-label="Simulation results">
+        <section className="wpapm-panel" aria-label={__('Simulation results', 'ncdlabs-site-access-policies')}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', alignItems: 'flex-start' }}>
             <div>
-              <h2 className="wpapm-section-title">Results</h2>
-              <p className="wpapm-section-lead">Outcome from the production Decision Engine.</p>
+              <h2 className="wpapm-section-title">{__('Results', 'ncdlabs-site-access-policies')}</h2>
+              <p className="wpapm-section-lead">{__('Outcome from the production Decision Engine.', 'ncdlabs-site-access-policies')}</p>
               {report ? (
                 <p>
                   <Badge tone={toneFromOutcome(report.outcome || '')}>{report.outcome}</Badge>{' '}
                   <code>{report.reason_code}</code>
                 </p>
               ) : (
-                <p className="wpapm-section-lead">Run a simulation to see the timeline.</p>
+                <p className="wpapm-section-lead">{__('Run a simulation to see the timeline.', 'ncdlabs-site-access-policies')}</p>
               )}
             </div>
             <PepperGuide
@@ -617,7 +618,7 @@ export function SimulatorPage() {
           ) : null}
 
           {report?.explanation ? (
-            <Alert variant="info" title="Explain decision">
+            <Alert variant="info" title={__('Explain decision', 'ncdlabs-site-access-policies')}>
               {report.explanation}
             </Alert>
           ) : null}
@@ -667,7 +668,7 @@ export function SimulatorPage() {
 
           {raw ? (
             <details>
-              <summary>Raw response</summary>
+              <summary>{__('Raw response', 'ncdlabs-site-access-policies')}</summary>
               <pre className="wpapm-code-block">{JSON.stringify(raw, null, 2)}</pre>
             </details>
           ) : null}

@@ -75,6 +75,12 @@ final class ChallengeRenderer
             'nonce' => $nonce,
             'hidePasswordLabel' => __('Hide password', 'ncdlabs-site-access-policies'),
             'showPasswordLabel' => __('Show password', 'ncdlabs-site-access-policies'),
+            'authFailed' => __('Authentication failed', 'ncdlabs-site-access-policies'),
+            'passkeysUnavailable' => __('Passkeys are not available in this browser.', 'ncdlabs-site-access-policies'),
+            'passkeyStartFailed' => __('Unable to start passkey login', 'ncdlabs-site-access-policies'),
+            'passkeyCancelled' => __('Passkey ceremony cancelled', 'ncdlabs-site-access-policies'),
+            'passkeyFailed' => __('Passkey authentication failed', 'ncdlabs-site-access-policies'),
+            'recoveryFailed' => __('Recovery failed', 'ncdlabs-site-access-policies'),
         ]);
 
         echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
@@ -150,7 +156,13 @@ final class ChallengeRenderer
      *   recoveryAction:string,
      *   nonce:string,
      *   hidePasswordLabel:string,
-     *   showPasswordLabel:string
+     *   showPasswordLabel:string,
+     *   authFailed:string,
+     *   passkeysUnavailable:string,
+     *   passkeyStartFailed:string,
+     *   passkeyCancelled:string,
+     *   passkeyFailed:string,
+     *   recoveryFailed:string
      * } $data
      */
     private function prepareAssets(array $data): void

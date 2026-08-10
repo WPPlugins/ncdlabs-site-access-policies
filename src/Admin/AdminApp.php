@@ -53,7 +53,12 @@ final class AdminApp
         }
 
         if (file_exists($assetJs)) {
-            wp_enqueue_script('wpapm-admin', WPAPM_PLUGIN_URL . 'build/admin.js', [], $verJs, true);
+            wp_enqueue_script('wpapm-admin', WPAPM_PLUGIN_URL . 'build/admin.js', ['wp-i18n'], $verJs, true);
+            wp_set_script_translations(
+                'wpapm-admin',
+                'ncdlabs-site-access-policies',
+                WPAPM_PLUGIN_DIR . 'languages'
+            );
         }
 
         wp_localize_script('wpapm-admin', 'wpapmAdmin', self::localizedData());

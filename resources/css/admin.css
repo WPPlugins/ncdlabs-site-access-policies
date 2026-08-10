@@ -8,6 +8,7 @@
 @import "./tokens/layout.css";
 @import "./components/base.css";
 @import "./components/button.css";
+@import "./components/password-input.css";
 @import "./components/form.css";
 @import "./components/alert.css";
 @import "./components/badge.css";

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { __ } from '../../lib/i18n';
 
 type Props = {
   open: boolean;
@@ -51,7 +52,7 @@ export function Drawer({ open, title, children, footer, size = 'md', onClose }: 
           <h2 id={titleId} className="wpapm-drawer__title">
             {title}
           </h2>
-          <button type="button" className="wpapm-icon-btn" aria-label="Close" onClick={onClose}>
+          <button type="button" className="wpapm-icon-btn" aria-label={__('Close', 'ncdlabs-site-access-policies')} onClick={onClose}>
             ×
           </button>
         </div>

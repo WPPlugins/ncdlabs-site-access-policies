@@ -4,20 +4,20 @@ Tags: access-control, authentication, passkeys, authorization, staging
 Requires at least: 6.8
 Tested up to: 7.0
 Requires PHP: 8.3
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Modern Identity and Access Management for WordPress — policy-based site, hostname, and path protection.
+Modern Identity and Access Management for WordPress — policy-based site, domain name, and path protection.
 
 == Description ==
 
-ncdLabs Site Access Policies is a policy-based access layer for WordPress. Protect entire sites, hostnames, and URL paths with passwords, passkeys, and WordPress users — without server configuration.
+ncdLabs Site Access Policies is a policy-based access layer for WordPress. Protect entire sites, domain names, and URL paths with passwords, passkeys, and WordPress users — without server configuration.
 
 = Included in Free =
 
 * Unlimited policies with drag-and-drop ordering
-* Exact and wildcard hostname/path matching
+* Exact and wildcard domain name/path matching
 * Password, passkey, and WordPress login authentication
 * User, role, and capability authorization (boolean authz trees)
 * Secure sessions, audit log, simulator, analyzer, and recovery
@@ -57,10 +57,17 @@ Yes. The plugin is licensed GPLv2 or later. Bundled production libraries are GPL
 == Screenshots ==
 
 1. Security Dashboard — protection status, recommendations, and quick actions.
-2. Policies — ordered first-match rules for site, hostname, and path protection.
+2. Policies — ordered first-match rules for site, domain name, and path protection.
 3. Policy Simulator — try sample requests through the live decision pipeline safely.
 
 == Changelog ==
+
+= 1.0.3 =
+* Scope UI uses “domain name” wording (exact/wildcard/domain name and path) instead of hostname
+* Domain / Path Protection setup recipe naming and description
+* Public challenge password field layout overflow fix
+* Hardened enforcement exemptions (exact wp-login.php / wp-admin path matching)
+* Multisite network actions require network admin; safer email-domain JIT roles and IdP outbound URL checks
 
 = 1.0.2 =
 * WordPress.org review follow-up: dbDelta via require_once + immediate call helper; no wholesale $_GET/$_SERVER/$_COOKIE assignment in request context factory

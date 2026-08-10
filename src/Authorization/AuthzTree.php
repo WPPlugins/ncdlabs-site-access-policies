@@ -246,11 +246,12 @@ final class AuthzTree
         $nodes = 0;
         self::walkValidate($tree, 1, $nodes, $errors);
         if ($nodes > self::MAX_NODES) {
-            $errors[] = sprintf('Authorization tree exceeds %d nodes.', self::MAX_NODES);
+            /* translators: %d: value */
+            $errors[] = sprintf(__('Authorization tree exceeds %d nodes.', 'ncdlabs-site-access-policies'), self::MAX_NODES);
         }
 
         if (self::hasPasswordHolderAndIdentityConflict($tree, $authMethods)) {
-            $errors[] = 'password_holder cannot be AND-combined with identity rules when password/passkey are the only sign-in methods (no WordPress user is bound).';
+            $errors[] = __('password_holder cannot be AND-combined with identity rules when password/passkey are the only sign-in methods (no WordPress user is bound).', 'ncdlabs-site-access-policies');
         }
 
         return array_values(array_unique($errors));
@@ -263,7 +264,8 @@ final class AuthzTree
     private static function walkValidate(array $node, int $depth, int &$nodes, array &$errors): void
     {
         if ($depth > self::MAX_DEPTH) {
-            $errors[] = sprintf('Authorization tree exceeds depth %d.', self::MAX_DEPTH);
+            /* translators: %d: value */
+            $errors[] = sprintf(__('Authorization tree exceeds depth %d.', 'ncdlabs-site-access-policies'), self::MAX_DEPTH);
 
             return;
         }
@@ -284,7 +286,8 @@ final class AuthzTree
                 self::PRED_AUTHORIZED_USER,
             ];
             if (! in_array($type, $allowed, true)) {
-                $errors[] = 'Unknown authorization predicate: ' . $type;
+                /* translators: %s: value */
+                $errors[] = sprintf(__('Unknown authorization predicate: %s', 'ncdlabs-site-access-policies'), $type);
             }
 
             return;
@@ -292,7 +295,7 @@ final class AuthzTree
         if ($op === 'not') {
             $children = (array) ($node['children'] ?? []);
             if (count($children) !== 1 || ! is_array($children[0] ?? null)) {
-                $errors[] = 'NOT groups require exactly one child.';
+                $errors[] = __('NOT groups require exactly one child.', 'ncdlabs-site-access-policies');
 
                 return;
             }
@@ -303,13 +306,14 @@ final class AuthzTree
         if ($op === 'and' || $op === 'or') {
             $children = (array) ($node['children'] ?? []);
             if ($children === []) {
-                $errors[] = strtoupper($op) . ' groups require at least one child.';
+                /* translators: %s: value */
+                $errors[] = sprintf(__('%s groups require at least one child.', 'ncdlabs-site-access-policies'), strtoupper($op));
 
                 return;
             }
             foreach ($children as $child) {
                 if (! is_array($child)) {
-                    $errors[] = 'Invalid child node in authorization tree.';
+                    $errors[] = __('Invalid child node in authorization tree.', 'ncdlabs-site-access-policies');
                     continue;
                 }
                 self::walkValidate($child, $depth + 1, $nodes, $errors);
@@ -317,7 +321,7 @@ final class AuthzTree
 
             return;
         }
-        $errors[] = 'Invalid authorization tree operator.';
+        $errors[] = __('Invalid authorization tree operator.', 'ncdlabs-site-access-policies');
     }
 
     /**
@@ -601,7 +605,11 @@ final class AuthzTree
         if ($op === 'not') {
             $inner = is_array($tree['children'][0] ?? null) ? self::summarize($tree['children'][0]) : '?';
 
-            return 'NOT (' . $inner . ')';
+            return sprintf(
+                /* translators: %s: nested authorization rule summary */
+                __('NOT (%s)', 'ncdlabs-site-access-policies'),
+                $inner
+            );
         }
         if ($op === 'and' || $op === 'or') {
             $parts = [];
@@ -610,12 +618,14 @@ final class AuthzTree
                     $parts[] = self::summarize($child);
                 }
             }
-            $join = $op === 'and' ? ' AND ' : ' OR ';
+            $join = $op === 'and'
+                ? __(' AND ', 'ncdlabs-site-access-policies')
+                : __(' OR ', 'ncdlabs-site-access-policies');
 
             return '(' . implode($join, $parts) . ')';
         }
 
-        return 'deny';
+        return __('deny', 'ncdlabs-site-access-policies');
     }
 
     /** @param array<string, mixed> $pred */
@@ -625,16 +635,20 @@ final class AuthzTree
         $params = is_array($pred['params'] ?? null) ? $pred['params'] : [];
 
         return match ($type) {
-            self::PRED_ALLOW_ALL => 'Anyone who completes authentication',
-            self::PRED_ANY_LOGGED_IN => 'Any logged-in user',
-            self::PRED_PASSWORD_HOLDER => 'Password holder',
-            self::PRED_PASSKEY_HOLDER => 'Passkey holder',
-            self::PRED_USER_IDS => 'User in {' . implode(',', array_map('intval', (array) ($params['ids'] ?? []))) . '}',
-            self::PRED_ROLES => 'Role in {' . implode(',', array_map('strval', (array) ($params['roles'] ?? []))) . '}',
-            self::PRED_CAPABILITIES => 'Capability in {' . implode(',', array_map('strval', (array) ($params['capabilities'] ?? []))) . '}',
-            self::PRED_ACCESS_GROUPS => 'Access group in {' . implode(',', array_map('intval', (array) ($params['ids'] ?? []))) . '}',
-            self::PRED_EMAIL_DOMAIN => 'Approved email domain',
-            self::PRED_AUTHORIZED_USER => 'Authorized user record',
+            self::PRED_ALLOW_ALL => __('Anyone who completes authentication', 'ncdlabs-site-access-policies'),
+            self::PRED_ANY_LOGGED_IN => __('Any logged-in user', 'ncdlabs-site-access-policies'),
+            self::PRED_PASSWORD_HOLDER => __('Password holder', 'ncdlabs-site-access-policies'),
+            self::PRED_PASSKEY_HOLDER => __('Passkey holder', 'ncdlabs-site-access-policies'),
+            /* translators: %s: value */
+            self::PRED_USER_IDS => sprintf(__('User in {%s}', 'ncdlabs-site-access-policies'), implode(',', array_map('intval', (array) ($params['ids'] ?? [])))),
+            /* translators: %s: value */
+            self::PRED_ROLES => sprintf(__('Role in {%s}', 'ncdlabs-site-access-policies'), implode(',', array_map('strval', (array) ($params['roles'] ?? [])))),
+            /* translators: %s: value */
+            self::PRED_CAPABILITIES => sprintf(__('Capability in {%s}', 'ncdlabs-site-access-policies'), implode(',', array_map('strval', (array) ($params['capabilities'] ?? [])))),
+            /* translators: %s: value */
+            self::PRED_ACCESS_GROUPS => sprintf(__('Access group in {%s}', 'ncdlabs-site-access-policies'), implode(',', array_map('intval', (array) ($params['ids'] ?? [])))),
+            self::PRED_EMAIL_DOMAIN => __('Approved email domain', 'ncdlabs-site-access-policies'),
+            self::PRED_AUTHORIZED_USER => __('Authorized user record', 'ncdlabs-site-access-policies'),
             default => $type,
         };
     }
