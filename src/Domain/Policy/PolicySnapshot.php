@@ -41,25 +41,38 @@ final readonly class PolicySnapshot
     }
 
     /**
-     * Active when status is active and schedule window (if any) includes $now.
+     * Active when status is evaluable and the UTC schedule window (if any) includes $now.
+     * Status `scheduled` is active only inside [starts_at, ends_at].
+     * Before start / after end → inactive (treated as not yet active / expired).
      */
     public function isActiveForEvaluation(\DateTimeImmutable $now): bool
     {
+        $timestamp = $now->getTimestamp();
+
         if ($this->startsAt !== null && $this->startsAt !== '') {
-            $start = strtotime($this->startsAt);
-            if ($start !== false && $start > $now->getTimestamp()) {
+            $start = strtotime($this->startsAt . ' UTC');
+            if ($start === false) {
+                $start = strtotime($this->startsAt);
+            }
+            if ($start !== false && $start > $timestamp) {
                 return false;
             }
         }
 
         if ($this->endsAt !== null && $this->endsAt !== '') {
-            $end = strtotime($this->endsAt);
-            if ($end !== false && $end < $now->getTimestamp()) {
+            $end = strtotime($this->endsAt . ' UTC');
+            if ($end === false) {
+                $end = strtotime($this->endsAt);
+            }
+            if ($end !== false && $end < $timestamp) {
                 return false;
             }
         }
 
-        return in_array($this->status, [PolicyStatus::Enabled, PolicyStatus::ObserveOnly], true)
-            || $this->isDefault;
+        return in_array(
+            $this->status,
+            [PolicyStatus::Enabled, PolicyStatus::ObserveOnly, PolicyStatus::Scheduled],
+            true
+        ) || $this->isDefault;
     }
 }

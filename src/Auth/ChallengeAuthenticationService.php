@@ -54,8 +54,27 @@ final class ChallengeAuthenticationService
             return null;
         }
         $policy = $this->policies->find($policyId);
-        if (! is_array($policy) || ! in_array($policy['status'] ?? '', ['enabled', 'observe-only'], true)) {
+        if ($policy === null) {
             return null;
+        }
+        $status = (string) ($policy['status'] ?? '');
+        if (! in_array($status, ['enabled', 'observe-only', 'scheduled'], true)) {
+            return null;
+        }
+        if ($status === 'scheduled') {
+            $now = time();
+            if (! empty($policy['starts_at'])) {
+                $start = strtotime((string) $policy['starts_at'] . ' UTC') ?: strtotime((string) $policy['starts_at']);
+                if ($start !== false && $start > $now) {
+                    return null;
+                }
+            }
+            if (! empty($policy['ends_at'])) {
+                $end = strtotime((string) $policy['ends_at'] . ' UTC') ?: strtotime((string) $policy['ends_at']);
+                if ($end !== false && $end < $now) {
+                    return null;
+                }
+            }
         }
 
         return $policy;
@@ -159,7 +178,10 @@ final class ChallengeAuthenticationService
             ]);
             $this->limiter->hit($key);
 
-            return ['status' => 401, 'body' => ['message' => __('Invalid password', 'ncdlabs-site-access-policies')]];
+            return [
+                'status' => 403,
+                'body' => ['message' => __('You are not authorized to access this resource.', 'ncdlabs-site-access-policies')],
+            ];
         }
 
         $this->limiter->clear($key);
@@ -276,7 +298,10 @@ final class ChallengeAuthenticationService
             ]);
             $this->limiter->hit($key);
 
-            return ['status' => 401, 'body' => ['message' => __('Authentication failed', 'ncdlabs-site-access-policies')]];
+            return [
+                'status' => 403,
+                'body' => ['message' => __('You are not authorized to access this resource.', 'ncdlabs-site-access-policies')],
+            ];
         }
 
         $this->limiter->clear($key);
@@ -409,23 +434,12 @@ final class ChallengeAuthenticationService
                 throw new \RuntimeException(__('Not authorized for this policy.', 'ncdlabs-site-access-policies'));
             }
 
-            $this->sessions->create([
-                'policy_id' => $policyId,
+            $body = $this->completeCredentialAuth($policy, 'verified_email', [
                 'session_type' => 'email',
-                'auth_method' => 'verified_email',
                 'wp_user_id' => $completed['wp_user_id'] ?? null,
-                'ttl' => (int) ($policy['behavior']['session_duration'] ?? 86400),
-                'idle_timeout' => (int) ($policy['behavior']['idle_timeout'] ?? 3600),
-                'max_sessions' => (int) ($policy['behavior']['max_sessions'] ?? 0),
-            ]);
-            $this->audit->log('successful_authentication', [
-                'result' => 'ok',
-                'auth_method' => 'verified_email',
-                'policy_id' => $policyId,
-                'user_id' => $completed['wp_user_id'] ?? null,
-            ]);
+            ], []);
 
-            return ['status' => 200, 'body' => ['ok' => true] + $completed];
+            return ['status' => 200, 'body' => $body + $completed];
         } catch (\Throwable $e) {
             return ['status' => 400, 'body' => ['message' => $e->getMessage()]];
         }
@@ -505,24 +519,22 @@ final class ChallengeAuthenticationService
                 throw new \RuntimeException(__('Not authorized for this policy.', 'ncdlabs-site-access-policies'));
             }
 
-            $this->sessions->create([
-                'policy_id' => $policyId,
+            $trackerMethod = in_array('idp', $methods, true) ? 'idp' : $authMethod;
+            $body = $this->completeCredentialAuth($policy, $trackerMethod, [
                 'session_type' => 'idp',
                 'auth_method' => $authMethod,
                 'wp_user_id' => $result['wp_user_id'] ?? null,
-                'ttl' => (int) ($policy['behavior']['session_duration'] ?? 86400),
-                'idle_timeout' => (int) ($policy['behavior']['idle_timeout'] ?? 3600),
-                'max_sessions' => (int) ($policy['behavior']['max_sessions'] ?? 0),
-            ]);
-            $this->audit->log('successful_authentication', [
-                'result' => 'ok',
-                'auth_method' => $authMethod,
-                'policy_id' => $policyId,
-                'user_id' => $result['wp_user_id'] ?? null,
-            ]);
+            ], []);
             $return = $this->safeRedirect->sanitize($result['return_url'] ?? null);
+            if (! empty($body['partial'])) {
+                return [
+                    'status' => 200,
+                    'body' => $body,
+                    'redirect' => $return,
+                ];
+            }
 
-            return ['status' => 302, 'body' => ['ok' => true], 'redirect' => $return, 'exit' => true];
+            return ['status' => 302, 'body' => $body, 'redirect' => $return, 'exit' => true];
         } catch (\Throwable $e) {
             $this->audit->log('failed_authentication', [
                 'result' => 'fail',
@@ -539,6 +551,9 @@ final class ChallengeAuthenticationService
     }
 
     /**
+     * Sync passively satisfied methods (e.g. WordPress login) into the ALL tracker,
+     * then record $method and create a full plugin session only when complete.
+     *
      * @param array<string, mixed> $sessionExtra
      * @param array<string, mixed> $params
      * @return array<string, mixed>
@@ -546,11 +561,13 @@ final class ChallengeAuthenticationService
     public function completeCredentialAuth(array $policy, string $method, array $sessionExtra, array $params): array
     {
         $policyId = (int) $policy['id'];
-        $methods = is_array($policy['auth_methods'] ?? null) ? $policy['auth_methods'] : [];
+        $methods = is_array($policy['auth_methods'] ?? null) ? array_map('strval', $policy['auth_methods']) : [];
         $authMode = (string) ($policy['auth_mode'] ?? 'any');
         if ($authMode === 'one') {
             $authMode = 'any';
         }
+
+        $this->syncPassiveMethods($policy);
 
         if ($authMode === 'all' && $methods !== []) {
             $progress = $this->authMode->record($policyId, $method, $methods);
@@ -572,10 +589,15 @@ final class ChallengeAuthenticationService
             $this->authMode->clear($policyId);
         }
 
+        $sessionType = (string) ($sessionExtra['session_type'] ?? 'credential');
+        unset($sessionExtra['session_type']);
+        $authMethod = (string) ($sessionExtra['auth_method'] ?? $method);
+        unset($sessionExtra['auth_method']);
+
         $this->sessions->create(array_merge([
             'policy_id' => $policyId,
-            'session_type' => 'credential',
-            'auth_method' => $method,
+            'session_type' => $sessionType,
+            'auth_method' => $authMethod,
             'ttl' => (int) ($policy['behavior']['session_duration'] ?? 86400),
             'idle_timeout' => (int) ($policy['behavior']['idle_timeout'] ?? 3600),
             'max_sessions' => (int) ($policy['behavior']['max_sessions'] ?? 0),
@@ -583,7 +605,7 @@ final class ChallengeAuthenticationService
         $this->audit->log('successful_authentication', [
             'result' => 'ok',
             'policy_id' => $policyId,
-            'auth_method' => $method,
+            'auth_method' => $authMethod,
             'credential_id' => $sessionExtra['credential_id'] ?? null,
         ]);
 
@@ -594,5 +616,61 @@ final class ChallengeAuthenticationService
                 isset($params['return_url']) ? (string) $params['return_url'] : null
             ),
         ];
+    }
+
+    /**
+     * Record WordPress login into auth_mode=all progress when the visitor is logged in.
+     *
+     * @param array<string, mixed> $policy
+     * @return array<string, mixed>|null
+     */
+    public function acknowledgeWordpressLogin(array $policy): ?array
+    {
+        $methods = is_array($policy['auth_methods'] ?? null) ? array_map('strval', $policy['auth_methods']) : [];
+        $authMode = (string) ($policy['auth_mode'] ?? 'any');
+        if ($authMode === 'one') {
+            $authMode = 'any';
+        }
+        if ($authMode !== 'all' || ! in_array('wordpress_login', $methods, true)) {
+            return null;
+        }
+        if (! is_user_logged_in() || get_current_user_id() <= 0) {
+            return null;
+        }
+
+        return $this->completeCredentialAuth($policy, 'wordpress_login', [
+            'session_type' => 'wordpress',
+            'wp_user_id' => get_current_user_id(),
+        ], []);
+    }
+
+    /**
+     * @param array<string, mixed> $policy
+     */
+    public function syncPassiveMethods(array $policy): void
+    {
+        $methods = is_array($policy['auth_methods'] ?? null) ? array_map('strval', $policy['auth_methods']) : [];
+        $authMode = (string) ($policy['auth_mode'] ?? 'any');
+        if ($authMode === 'one') {
+            $authMode = 'any';
+        }
+        if ($authMode !== 'all' || $methods === []) {
+            return;
+        }
+
+        $policyId = (int) ($policy['id'] ?? 0);
+        if ($policyId <= 0) {
+            return;
+        }
+
+        $satisfied = $this->authMode->satisfied($policyId, $methods);
+        if (
+            in_array('wordpress_login', $methods, true)
+            && ! in_array('wordpress_login', $satisfied, true)
+            && is_user_logged_in()
+            && get_current_user_id() > 0
+        ) {
+            $this->authMode->record($policyId, 'wordpress_login', $methods);
+        }
     }
 }

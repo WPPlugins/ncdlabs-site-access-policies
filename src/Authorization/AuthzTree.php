@@ -379,8 +379,11 @@ final class AuthzTree
      */
     public static function hasPasswordHolderAndIdentityConflict(array $tree, array $authMethods): bool
     {
-        $methods = array_values(array_intersect($authMethods, ['password', 'passkey', 'wordpress_login', 'idp']));
-        $canBindUser = in_array('wordpress_login', $methods, true) || in_array('idp', $methods, true);
+        $methods = array_values(array_intersect(
+            $authMethods,
+            ['password', 'passkey', 'wordpress_login', 'idp', 'oidc', 'saml']
+        ));
+        $canBindUser = (bool) array_intersect($methods, ['wordpress_login', 'idp', 'oidc', 'saml']);
         if ($canBindUser || $methods === []) {
             return false;
         }
@@ -393,10 +396,19 @@ final class AuthzTree
     {
         $op = (string) ($node['op'] ?? '');
         if ($op === 'and') {
-            $types = self::collectPredTypes($node);
-            $hasHolder = in_array(self::PRED_PASSWORD_HOLDER, $types, true)
-                || in_array(self::PRED_PASSKEY_HOLDER, $types, true);
-            $hasIdentity = (bool) array_intersect($types, self::IDENTITY_PREDS);
+            $hasHolder = false;
+            $hasIdentity = false;
+            foreach ((array) ($node['children'] ?? []) as $child) {
+                if (! is_array($child)) {
+                    continue;
+                }
+                if (self::findAndConflict($child)) {
+                    return true;
+                }
+                [$forcesHolder, $forcesIdentity] = self::forcesHolderAndIdentity($child);
+                $hasHolder = $hasHolder || $forcesHolder;
+                $hasIdentity = $hasIdentity || $forcesIdentity;
+            }
 
             return $hasHolder && $hasIdentity;
         }
@@ -409,6 +421,42 @@ final class AuthzTree
         }
 
         return false;
+    }
+
+    /**
+     * Types forced by this subtree for AND-conflict detection.
+     * OR/NOT do not force holder+identity onto a parent AND (alternatives / negation).
+     *
+     * @param array<string, mixed> $node
+     * @return array{0: bool, 1: bool}
+     */
+    private static function forcesHolderAndIdentity(array $node): array
+    {
+        $op = (string) ($node['op'] ?? '');
+        if ($op === 'pred') {
+            $type = (string) ($node['type'] ?? '');
+
+            return [
+                $type === self::PRED_PASSWORD_HOLDER || $type === self::PRED_PASSKEY_HOLDER,
+                in_array($type, self::IDENTITY_PREDS, true),
+            ];
+        }
+        if ($op === 'and') {
+            $hasHolder = false;
+            $hasIdentity = false;
+            foreach ((array) ($node['children'] ?? []) as $child) {
+                if (! is_array($child)) {
+                    continue;
+                }
+                [$forcesHolder, $forcesIdentity] = self::forcesHolderAndIdentity($child);
+                $hasHolder = $hasHolder || $forcesHolder;
+                $hasIdentity = $hasIdentity || $forcesIdentity;
+            }
+
+            return [$hasHolder, $hasIdentity];
+        }
+
+        return [false, false];
     }
 
     /**

@@ -15,11 +15,19 @@ final class EnterpriseController extends AbstractRestController
 {
     public function idp(): WP_REST_Response
     {
+        if (! AddonRegistry::instance()->has('identity_providers')) {
+            return new WP_REST_Response([
+                'providers' => [],
+                'upgrade_url' => AddonRegistry::instance()->upgradeUrl('enterprise'),
+            ]);
+        }
+
         return new WP_REST_Response($this->container->get(IdentityProviderRegistry::class)->providers());
     }
     public function saveIdp(WP_REST_Request $request): WP_REST_Response
     {
         try {
+            AddonRegistry::instance()->require('identity_providers', 'enterprise');
             $params = $request->get_json_params() ?: [];
             $id = (string) ($params['id'] ?? '');
             $config = is_array($params['config'] ?? null) ? $params['config'] : $params;
@@ -34,6 +42,8 @@ final class EnterpriseController extends AbstractRestController
     public function compliance(): WP_REST_Response
     {
         try {
+            AddonRegistry::instance()->require('compliance', 'enterprise');
+
             return new WP_REST_Response($this->container->get(ComplianceService::class)->evidencePackage());
         } catch (\Throwable $e) {
             return $this->upgradeResponse($e, 'enterprise');
@@ -41,11 +51,20 @@ final class EnterpriseController extends AbstractRestController
     }
     public function scim(): WP_REST_Response
     {
+        if (! AddonRegistry::instance()->has('scim')) {
+            return new WP_REST_Response([
+                'enabled' => false,
+                'upgrade_url' => AddonRegistry::instance()->upgradeUrl('enterprise'),
+            ]);
+        }
+
         return new WP_REST_Response($this->container->get(ScimService::class)->endpointInfo());
     }
     public function scimToken(WP_REST_Request $request): WP_REST_Response
     {
         try {
+            AddonRegistry::instance()->require('scim', 'enterprise');
+
             return new WP_REST_Response($this->container->get(ScimService::class)->rotateToken(), 201);
         } catch (\Throwable $e) {
             return $this->upgradeResponse($e, 'enterprise');
@@ -71,6 +90,7 @@ final class EnterpriseController extends AbstractRestController
     public function saveSiem(WP_REST_Request $request): WP_REST_Response
     {
         try {
+            AddonRegistry::instance()->require('siem', 'enterprise');
             $params = $request->get_json_params() ?: [];
             $endpoints = $params['endpoints'] ?? [];
 

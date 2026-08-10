@@ -44,10 +44,7 @@ final readonly class AuthorizationRequirement
 
     public function isAllowAll(): bool
     {
-        if ($this->legacyMode === AuthorizationMode::AllowAll) {
-            return true;
-        }
-
+        // Tree is evaluation truth; ignore stale legacy mode when they diverge.
         return ($this->tree['op'] ?? '') === 'pred'
             && ($this->tree['type'] ?? '') === 'allow_all';
     }

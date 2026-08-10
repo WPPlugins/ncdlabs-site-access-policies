@@ -59,11 +59,41 @@ final class ChallengeRenderer
         $allowPasskey = in_array('passkey', $methods, true);
         $allowWp = in_array('wordpress_login', $methods, true);
         $allowIdp = in_array('idp', $methods, true) || in_array('oidc', $methods, true) || in_array('saml', $methods, true);
+        $allowVerifiedEmail = in_array('verified_email', $methods, true) || in_array('email', $methods, true);
 
         $tracker = $this->authMode ?? new AuthModeTracker();
+        // Sync WordPress login into ALL progress before rendering remaining methods.
+        if ($needsAll = ($authMode === 'all' && is_array($methods) && $methods !== [])) {
+            try {
+                $auth = \WPAccessPolicyManager\wpapm_container()
+                    ->get(\WPAccessPolicyManager\Auth\ChallengeAuthenticationService::class);
+                $ack = $auth->acknowledgeWordpressLogin($policy);
+                if (is_array($ack) && empty($ack['partial']) && ! empty($ack['ok'])) {
+                    $redirectTo = $redirects->sanitize($ack['return_url'] ?? $return) ?: $return;
+                    wp_safe_redirect($redirectTo);
+                    exit;
+                }
+            } catch (\Throwable) {
+                // Fall through to challenge UI.
+            }
+        }
+
         $satisfied = $tracker->satisfied($policyId, is_array($methods) ? $methods : []);
         $required = is_array($methods) ? $methods : [];
         $needsAll = $authMode === 'all' && $required !== [];
+
+        // Under ALL, hide methods already recorded so the visitor sees remaining factors.
+        if ($needsAll) {
+            $allowPassword = $allowPassword && ! in_array('password', $satisfied, true);
+            $allowPasskey = $allowPasskey && ! in_array('passkey', $satisfied, true);
+            $allowWp = $allowWp && ! in_array('wordpress_login', $satisfied, true);
+            $allowIdp = $allowIdp && ! in_array('idp', $satisfied, true)
+                && ! in_array('oidc', $satisfied, true)
+                && ! in_array('saml', $satisfied, true);
+            $allowVerifiedEmail = $allowVerifiedEmail
+                && ! in_array('verified_email', $satisfied, true)
+                && ! in_array('email', $satisfied, true);
+        }
 
         $this->prepareAssets([
             'policyId' => $policyId,
@@ -129,6 +159,16 @@ final class ChallengeRenderer
         if ($allowIdp) {
             $idpUrl = rest_url('wpapm/v1/auth/idp/start') . '?policy_id=' . $policyId . '&return=' . rawurlencode($return);
             echo '<div class="alt"><a href="' . esc_url($idpUrl) . '">' . esc_html__('Sign in with Identity Provider', 'ncdlabs-site-access-policies') . '</a></div>';
+        }
+
+        if ($allowVerifiedEmail) {
+            $emailAction = esc_url(rest_url('wpapm/v1/auth/email/start'));
+            echo '<form method="post" action="' . esc_url($emailAction) . '" class="alt">';
+            echo '<input type="hidden" name="policy_id" value="' . esc_attr((string) $policyId) . '">';
+            echo '<label for="wpapm-email">' . esc_html__('Work email', 'ncdlabs-site-access-policies') . '</label>';
+            echo '<input id="wpapm-email" name="email" type="email" autocomplete="email" required>';
+            echo '<button type="submit" class="secondary">' . esc_html__('Send verification link', 'ncdlabs-site-access-policies') . '</button>';
+            echo '</form>';
         }
 
         echo '<details><summary>' . esc_html__('Use a recovery code', 'ncdlabs-site-access-policies') . '</summary>';

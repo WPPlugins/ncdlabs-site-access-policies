@@ -42,10 +42,12 @@
         ],
         "phpstan": "phpstan analyse -c phpstan.neon.dist --memory-limit=1G",
         "phpcs": "phpcs",
+        "phpcs:premium": "phpcs --standard=phpcs.premium.xml.dist",
         "phpcbf": "phpcbf",
         "analyse": [
             "@phpstan",
-            "@phpcs"
+            "@phpcs",
+            "@phpcs:premium"
         ]
     },
     "config": {

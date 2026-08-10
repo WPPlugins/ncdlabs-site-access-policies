@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Plugin Name:       ncdLabs Site Access Policies
  * Plugin URI:        https://ncdlabs.com/ncdlabs-site-access-policies/
  * Description:       Modern Identity and Access Management for WordPress — policy-based site, hostname, and path protection with passwords, passkeys, and WordPress users.
- * Version:           1.0.4
+ * Version:           1.0.5
  * Requires at least: 6.8
  * Requires PHP:      8.3
  * Author:            Lou Grossi
@@ -30,7 +30,7 @@ if (! defined('ABSPATH')) {
  * are retained intentionally so upgrades from beta/dev installs keep options,
  * tables, cron hooks, cookies, and capabilities. Do not rename persisted keys.
  */
-define('WPAPM_VERSION', '1.0.4');
+define('WPAPM_VERSION', '1.0.5');
 define('WPAPM_PLUGIN_FILE', __FILE__);
 define('WPAPM_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('WPAPM_PLUGIN_URL', plugin_dir_url(__FILE__));

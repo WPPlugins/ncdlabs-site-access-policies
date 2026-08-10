@@ -41,7 +41,7 @@ final class WordpressLoginChallengeStrategy implements ChallengeStrategy
             $context->methods,
             true,
             true,
-            401,
+            302,
             true,
             true,
             'challenge_wordpress_login',
@@ -49,7 +49,7 @@ final class WordpressLoginChallengeStrategy implements ChallengeStrategy
             [],
             ChallengeDecision::assertSafeDiagnostics([
                 'path' => 'wordpress_login',
-                'presentation' => 'html_with_login_link',
+                'presentation' => 'redirect_login',
                 'policy_id' => $context->policyId,
             ]),
         );

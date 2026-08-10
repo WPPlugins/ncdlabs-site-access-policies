@@ -109,7 +109,7 @@ use WPAccessPolicyManager\Support\OutboundUrlValidator;
 use WPAccessPolicyManager\Support\SettingsSanitizer;
 use WPAccessPolicyManager\Support\StagingHostDetector;
 
-final class Container
+final class Container implements ServiceLocator
 {
     /** @var array<string, callable(self): mixed> */
     private array $factories = [];

@@ -9,7 +9,7 @@ use WPAccessPolicyManager\Support\RequestVars;
 use WPAccessPolicyManager\Application\Challenge\ChallengePresentationAdapter;
 use WPAccessPolicyManager\Application\Decision\DecisionEngine;
 use WPAccessPolicyManager\Audit\AuditService;
-use WPAccessPolicyManager\Container;
+use WPAccessPolicyManager\ServiceLocator;
 use WPAccessPolicyManager\Domain\Challenge\ChallengePresentationType;
 use WPAccessPolicyManager\Domain\Decision\AccessDecision;
 use WPAccessPolicyManager\Infrastructure\Policy\PolicySnapshotMapper;
@@ -20,7 +20,7 @@ use WP_REST_Response;
 
 final class Enforcement
 {
-    public function __construct(private readonly Container $container)
+    public function __construct(private readonly ServiceLocator $container)
     {
     }
 
@@ -69,12 +69,17 @@ final class Enforcement
             return;
         }
 
-        status_header(401);
+        $status = $decision === 'deny' ? 403 : 401;
+        $message = $decision === 'deny'
+            ? __('Access denied.', 'ncdlabs-site-access-policies')
+            : __('Authentication required.', 'ncdlabs-site-access-policies');
+
+        status_header($status);
         nocache_headers();
         wp_send_json_error([
-            'code' => 'wpapm_forbidden',
-            'message' => __('Authentication required.', 'ncdlabs-site-access-policies'),
-        ], 401);
+            'code' => $decision === 'deny' ? 'wpapm_denied' : 'wpapm_forbidden',
+            'message' => $message,
+        ], $status);
     }
 
     /**
@@ -105,10 +110,14 @@ final class Enforcement
             return $result;
         }
 
+        $status = $decision === 'deny' ? 403 : 401;
+
         return new WP_REST_Response([
-            'code' => 'wpapm_forbidden',
-            'message' => __('Authentication required.', 'ncdlabs-site-access-policies'),
-        ], 401);
+            'code' => $decision === 'deny' ? 'wpapm_denied' : 'wpapm_forbidden',
+            'message' => $decision === 'deny'
+                ? __('Access denied.', 'ncdlabs-site-access-policies')
+                : __('Authentication required.', 'ncdlabs-site-access-policies'),
+        ], $status);
     }
 
     /**
@@ -232,8 +241,14 @@ final class Enforcement
         }
 
         if ($decision->isDeny()) {
-            if ($renderChallenge && is_array($legacy)) {
-                $this->deny($legacy, $decision->usedDefaultPolicy ? 'default_deny' : 'denied');
+            if ($renderChallenge) {
+                $reason = $decision->usedDefaultPolicy ? 'default_deny' : 'denied';
+                if (is_array($legacy)) {
+                    $this->deny($legacy, $reason);
+                }
+                // Fail closed: ConfigurationError and other denials without a presentation
+                // policy must still terminate ordinary page requests.
+                $this->denyGeneric($reason);
             }
 
             return 'deny';
@@ -246,13 +261,17 @@ final class Enforcement
                 'reason' => __('Authentication required', 'ncdlabs-site-access-policies'),
             ]);
 
-            if ($renderChallenge && is_array($legacy)) {
-                $adapter = $this->container->get(ChallengePresentationAdapter::class);
-                if ($decision->challenge->presentationType === ChallengePresentationType::RedirectLogin) {
-                    $adapter->presentWordpressLoginRedirect($decision->challenge, $legacy);
-                } else {
-                    $adapter->presentHtmlChallenge($decision->challenge, $legacy);
+            if ($renderChallenge) {
+                if (is_array($legacy)) {
+                    $adapter = $this->container->get(ChallengePresentationAdapter::class);
+                    if ($decision->challenge->presentationType === ChallengePresentationType::RedirectLogin) {
+                        $adapter->presentWordpressLoginRedirect($decision->challenge, $legacy);
+                    } else {
+                        $adapter->presentHtmlChallenge($decision->challenge, $legacy);
+                    }
                 }
+                // Challenge without a presentation policy cannot safely continue.
+                $this->denyGeneric('challenge_unavailable');
             }
 
             return 'challenge';
@@ -406,6 +425,28 @@ final class Enforcement
 
         wp_die(
             esc_html($message),
+            esc_html__('Access denied', 'ncdlabs-site-access-policies'),
+            ['response' => 403]
+        );
+    }
+
+    /**
+     * Fail-closed HTML denial when no presentation policy is available.
+     */
+    private function denyGeneric(string $reason): void
+    {
+        /** @var AuditService $audit */
+        $audit = $this->container->get(AuditService::class);
+        $audit->log('policy_denied', [
+            'policy_id' => null,
+            'result' => 'deny',
+            'reason' => $reason,
+        ]);
+
+        status_header(403);
+        nocache_headers();
+        wp_die(
+            esc_html__('You are not authorized to view this resource.', 'ncdlabs-site-access-policies'),
             esc_html__('Access denied', 'ncdlabs-site-access-policies'),
             ['response' => 403]
         );

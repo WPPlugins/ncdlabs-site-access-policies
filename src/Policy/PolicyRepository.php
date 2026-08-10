@@ -19,7 +19,7 @@ final class PolicyRepository implements PolicyListSource
         if ($enabledOnly) {
             $rows = $wpdb->get_results(
                 $wpdb->prepare(
-                    "SELECT * FROM %i WHERE status IN ('enabled','observe-only') OR is_default = 1 ORDER BY is_default ASC, sort_order ASC, id ASC",
+                    "SELECT * FROM %i WHERE status IN ('enabled','observe-only','scheduled') OR is_default = 1 ORDER BY is_default ASC, sort_order ASC, id ASC",
                     $table
                 ),
                 ARRAY_A
@@ -202,11 +202,14 @@ final class PolicyRepository implements PolicyListSource
             'authz' => JsonColumn::encode(AuthzTree::normalizeAuthz(is_array($data['authz'] ?? null) ? $data['authz'] : ['mode' => 'default_deny'])),
             'behavior' => JsonColumn::encode($data['behavior'] ?? []),
             'observe_only' => ! empty($data['observe_only']) ? 1 : 0,
+            // Schedule window is stored as UTC MySQL datetime (current_time(..., true)).
+            'starts_at' => self::nullableUtcDatetime($data['starts_at'] ?? null),
+            'ends_at' => self::nullableUtcDatetime($data['ends_at'] ?? null),
             'updated_at' => $now,
             'updated_by' => get_current_user_id() ?: null,
         ];
 
-        $formats = ['%s', '%s', '%d', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%d', '%s', '%d'];
+        $formats = ['%s', '%s', '%d', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%d', '%s', '%s', '%s', '%d'];
 
         if ($creating) {
             $row = array_merge([
@@ -234,8 +237,34 @@ final class PolicyRepository implements PolicyListSource
         $row['authz'] = AuthzTree::normalizeAuthz(JsonColumn::decodeArray((string) $row['authz']));
         $row['auth_methods'] = AuthzTree::ensureAuthMethodsForIdentity($row['auth_methods'], $row['authz']);
         $row['behavior'] = JsonColumn::decodeArray((string) $row['behavior']);
+        $row['starts_at'] = isset($row['starts_at']) && $row['starts_at'] !== '' ? (string) $row['starts_at'] : null;
+        $row['ends_at'] = isset($row['ends_at']) && $row['ends_at'] !== '' ? (string) $row['ends_at'] : null;
 
         return $row;
+    }
+
+    /**
+     * Normalize schedule fields to UTC MySQL datetime or null.
+     */
+    private static function nullableUtcDatetime(mixed $value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        if (is_numeric($value)) {
+            return gmdate('Y-m-d H:i:s', (int) $value);
+        }
+        $raw = trim((string) $value);
+        if ($raw === '') {
+            return null;
+        }
+        // Accept ISO-8601 / MySQL; store as UTC wall-clock string.
+        $ts = strtotime($raw);
+        if ($ts === false) {
+            return null;
+        }
+
+        return gmdate('Y-m-d H:i:s', $ts);
     }
 
     private function nullablePositiveInt(mixed $value): ?int
@@ -251,5 +280,9 @@ final class PolicyRepository implements PolicyListSource
     private function bustCache(): void
     {
         wp_cache_delete('wpapm_active_policies', 'wpapm');
+        // Minute-keyed schedule-aware keys from ArrayPolicySnapshotRepository.
+        $minute = gmdate('YmdHi');
+        wp_cache_delete('wpapm_active_policies_' . $minute, 'wpapm');
+        wp_cache_delete('wpapm_active_policies_' . gmdate('YmdHi', time() - 60), 'wpapm');
     }
 }

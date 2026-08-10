@@ -74,8 +74,10 @@ final class ArrayPolicySnapshotRepository implements PolicySnapshotRepository
      */
     private function loadActiveRows(\DateTimeImmutable $now): array
     {
+        // Minute-keyed cache avoids sticking with stale include/exclude across schedule boundaries.
+        $cacheKey = 'wpapm_active_policies_' . gmdate('YmdHi', $now->getTimestamp());
         if (function_exists('wp_cache_get')) {
-            $cached = wp_cache_get('wpapm_active_policies', 'wpapm');
+            $cached = wp_cache_get($cacheKey, 'wpapm');
             if (is_array($cached)) {
                 /** @var list<array<string, mixed>> $cached */
                 return $cached;
@@ -86,19 +88,37 @@ final class ArrayPolicySnapshotRepository implements PolicySnapshotRepository
         $filtered = array_values(array_filter(
             $this->policies->all(true),
             static function (array $policy) use ($timestamp): bool {
-                if (! empty($policy['starts_at']) && strtotime((string) $policy['starts_at']) > $timestamp) {
+                $status = (string) ($policy['status'] ?? '');
+                $statusOk = in_array($status, ['enabled', 'observe-only', 'scheduled'], true)
+                    || ! empty($policy['is_default']);
+                if (! $statusOk) {
                     return false;
                 }
-                if (! empty($policy['ends_at']) && strtotime((string) $policy['ends_at']) < $timestamp) {
-                    return false;
+                if (! empty($policy['starts_at'])) {
+                    $start = strtotime((string) $policy['starts_at'] . ' UTC');
+                    if ($start === false) {
+                        $start = strtotime((string) $policy['starts_at']);
+                    }
+                    if ($start !== false && $start > $timestamp) {
+                        return false;
+                    }
+                }
+                if (! empty($policy['ends_at'])) {
+                    $end = strtotime((string) $policy['ends_at'] . ' UTC');
+                    if ($end === false) {
+                        $end = strtotime((string) $policy['ends_at']);
+                    }
+                    if ($end !== false && $end < $timestamp) {
+                        return false;
+                    }
                 }
 
-                return in_array($policy['status'], ['enabled', 'observe-only'], true) || ! empty($policy['is_default']);
+                return true;
             },
         ));
 
         if (function_exists('wp_cache_set')) {
-            wp_cache_set('wpapm_active_policies', $filtered, 'wpapm', 60);
+            wp_cache_set($cacheKey, $filtered, 'wpapm', 60);
         }
 
         return $filtered;

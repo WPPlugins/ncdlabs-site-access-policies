@@ -52,7 +52,9 @@ final readonly class AccessDecision
 
     public function isDeny(): bool
     {
-        return $this->outcome === DecisionOutcome::Deny;
+        // ConfigurationError must fail closed at presentation boundaries.
+        return $this->outcome === DecisionOutcome::Deny
+            || $this->outcome === DecisionOutcome::ConfigurationError;
     }
 
     public function isChallenge(): bool

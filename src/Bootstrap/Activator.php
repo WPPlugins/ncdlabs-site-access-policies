@@ -6,7 +6,6 @@ namespace WPAccessPolicyManager\Bootstrap;
 
 use WPAccessPolicyManager\Database\Migrator;
 use WPAccessPolicyManager\Support\Capabilities;
-use WPAccessPolicyManager\Support\PluginLanguagePackService;
 
 final class Activator
 {
@@ -32,8 +31,6 @@ final class Activator
         update_option('wpapm_onboarding', true);
         add_option('wpapm_welcome_seen', false);
         update_option('wpapm_uninstall_mode', 'preserve');
-
-        (new PluginLanguagePackService())->ensureForCurrentLocale();
 
         if (! wp_next_scheduled('wpapm_daily_cleanup')) {
             wp_schedule_event(time(), 'daily', 'wpapm_daily_cleanup');

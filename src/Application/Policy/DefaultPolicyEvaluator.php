@@ -128,7 +128,6 @@ final class DefaultPolicyEvaluator implements PolicyEvaluator
             );
         }
 
-        $deniedAuthz = AuthorizationResult::allowAll();
         if ($authn['wordpress_candidate']) {
             $authz = $this->authorization->evaluateForWordpressLogin($policy, $context);
             if ($authz->allowed) {
@@ -155,12 +154,24 @@ final class DefaultPolicyEvaluator implements PolicyEvaluator
                     true,
                 );
             }
-            // Authz denied: fall through to challenge (matches Enforcement).
-            $deniedAuthz = $authz;
-            $warnings[] = new PolicyEvaluationWarning(
-                'wordpress_authz_denied',
-                $authz->detail !== '' ? $authz->detail : 'WordPress user not authorized; challenging.',
-                'authz',
+            // Logged-in WordPress user failed authorization: deny (do not redirect to wp-login).
+            return new PolicyEvaluationResult(
+                $policy,
+                true,
+                false,
+                true,
+                DecisionOutcome::Deny,
+                DecisionReasonCode::UserNotAuthorized,
+                $authn['decision'],
+                $authz,
+                ChallengeDecision::none(),
+                false,
+                $warnings,
+                [DecisionReasonCode::UserNotAuthorized, $authz->reasonCode],
+                [
+                    'path' => 'wordpress_authz_denied',
+                    'authz_detail' => $authz->detail,
+                ],
             );
         }
 
@@ -174,7 +185,7 @@ final class DefaultPolicyEvaluator implements PolicyEvaluator
             DecisionOutcome::ChallengeRequired,
             DecisionReasonCode::AuthenticationRequired,
             $authn['decision'],
-            $deniedAuthz,
+            AuthorizationResult::allowAll(),
             $challenge,
             false,
             $warnings,

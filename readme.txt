@@ -4,7 +4,7 @@ Tags: access-control, authentication, passkeys, authorization, staging
 Requires at least: 6.8
 Tested up to: 7.0
 Requires PHP: 8.3
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,7 +30,9 @@ Product page: https://ncdlabs.com/ncdlabs-site-access-policies/
 
 = Privacy =
 
-By default this plugin does **not** contact external servers. Optional integrations you configure yourself (identity providers, SIEM webhooks, cloud backups) send only the data required for that service. Password hashes and private keys are never transmitted to cloud backups.
+By default this plugin does **not** contact external servers. Language packs are handled by WordPress’s normal translation updates — this plugin does not call WordPress.org on activation. Optional integrations you configure yourself (identity providers, SIEM webhooks, cloud backups) send only the data required for that service. Password hashes and private keys are never transmitted to cloud backups.
+
+WordPress Tools → Export / Erase Personal Data includes plugin records linked to the requested user (sessions, passkeys, authorized-user links, access-group memberships, and audit events). Audit events are anonymized rather than deleted so security retention remains intact. Shared policies and vault credentials belonging to other users are never erased.
 
 Full notice: https://ncdlabs.com/products/ncdlabs-site-access-policies/privacy/
 
@@ -61,6 +63,12 @@ Yes. The plugin is licensed GPLv2 or later. Bundled production libraries are GPL
 3. Policy Simulator — try sample requests through the live decision pipeline safely.
 
 == Changelog ==
+
+= 1.0.5 =
+* Security: fail closed on configuration errors without a presentation policy; Premium entitlement defaults fail closed (explicit SKU); truthful cloud backup results.
+* Fix: auth_mode=all shared completion for WordPress login, password, passkey, IdP, and verified email.
+* Fix: genuine privacy export/erase; remove plugin-initiated language-pack downloads.
+* Feature: persist and evaluate scheduled policy starts_at/ends_at (UTC) with admin UI.
 
 = 1.0.4 =
 * WordPress-login-only challenges redirect to wp-login.php (with safe return URL) instead of the HTML challenge page

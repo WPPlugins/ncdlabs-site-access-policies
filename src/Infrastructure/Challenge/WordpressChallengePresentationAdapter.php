@@ -35,7 +35,8 @@ final class WordpressChallengePresentationAdapter implements ChallengePresentati
         $return = $redirects->currentRequestUrl();
         $login = wp_login_url($return);
         if (! headers_sent()) {
-            status_header($decision->httpStatus > 0 ? $decision->httpStatus : 302);
+            // Login redirects are always temporary navigations (never 401).
+            status_header(302);
             if ($decision->noCache && function_exists('nocache_headers')) {
                 nocache_headers();
             }

@@ -90,6 +90,8 @@ type Policy = {
     session_duration?: number;
     idle_timeout?: number;
   };
+  starts_at?: string | null;
+  ends_at?: string | null;
 };
 
 type VaultPassword = {
@@ -125,6 +127,8 @@ export function PolicyWizardPage() {
   const [idleTimeout, setIdleTimeout] = useState(3600);
   const [observeOnly, setObserveOnly] = useState(false);
   const [status, setStatus] = useState('enabled');
+  const [startsAt, setStartsAt] = useState('');
+  const [endsAt, setEndsAt] = useState('');
   const [examples, setExamples] = useState<string[]>([]);
   const [errors, setErrors] = useState<string[]>([]);
   const [sim, setSim] = useState<Record<string, unknown> | null>(null);
@@ -186,6 +190,8 @@ export function PolicyWizardPage() {
     setIdleTimeout(policy.behavior?.idle_timeout ?? 3600);
     setObserveOnly(policy.observe_only ?? policy.status === 'observe-only');
     setStatus(policy.status || 'draft');
+    setStartsAt(policy.starts_at || '');
+    setEndsAt(policy.ends_at || '');
     setExamples([]);
     setErrors([]);
     setSim(null);
@@ -244,10 +250,14 @@ export function PolicyWizardPage() {
         idle_timeout: idleTimeout,
         default_action: 'allow',
       },
+      starts_at: startsAt || null,
+      ends_at: endsAt || null,
     };
   }, [
     name,
     status,
+    startsAt,
+    endsAt,
     observeOnly,
     scopeType,
     scopeValue,
@@ -683,7 +693,29 @@ export function PolicyWizardPage() {
                 <option value="enabled">{__('Enabled', 'ncdlabs-site-access-policies')}</option>
                 <option value="disabled">{__('Disabled', 'ncdlabs-site-access-policies')}</option>
                 <option value="observe-only">{__('Observe only', 'ncdlabs-site-access-policies')}</option>
+                <option value="scheduled">{__('Scheduled', 'ncdlabs-site-access-policies')}</option>
+                <option value="expired">{__('Expired', 'ncdlabs-site-access-policies')}</option>
               </select>
+            </div>
+            <div className="wpapm-field-row">
+              <div className="wpapm-field">
+                <label>{__('Starts at (UTC)', 'ncdlabs-site-access-policies')}</label>
+                <input
+                  type="datetime-local"
+                  value={startsAt.replace(' ', 'T').slice(0, 16)}
+                  onChange={(e) => setStartsAt(e.target.value ? e.target.value.replace('T', ' ') + ':00' : '')}
+                />
+                <p className="wpapm-field-hint">{__('Leave empty for no start boundary. Values are stored as UTC.', 'ncdlabs-site-access-policies')}</p>
+              </div>
+              <div className="wpapm-field">
+                <label>{__('Ends at (UTC)', 'ncdlabs-site-access-policies')}</label>
+                <input
+                  type="datetime-local"
+                  value={endsAt.replace(' ', 'T').slice(0, 16)}
+                  onChange={(e) => setEndsAt(e.target.value ? e.target.value.replace('T', ' ') + ':00' : '')}
+                />
+                <p className="wpapm-field-hint">{__('Leave empty for no end boundary. Values are stored as UTC.', 'ncdlabs-site-access-policies')}</p>
+              </div>
             </div>
           </>
         )}
