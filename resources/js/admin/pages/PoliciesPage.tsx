@@ -18,10 +18,16 @@ type Policy = {
   sort_order: number;
 };
 
+function policyIsActive(status: string): boolean {
+  return status === 'enabled' || status === 'observe-only';
+}
+
 export function PoliciesPage() {
   const navigate = useNavigate();
   const [policies, setPolicies] = useState<Policy[] | null>(null);
   const [loadError, setLoadError] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [busyId, setBusyId] = useState<number | null>(null);
   const [analysis, setAnalysis] = useState<{ errors: unknown[]; warnings: unknown[] } | null>(null);
   const [draggedId, setDraggedId] = useState<number | null>(null);
 
@@ -75,6 +81,33 @@ export function PoliciesPage() {
     await reorder(ids);
   };
 
+  const toggleStatus = async (policy: Policy) => {
+    const nextStatus = policyIsActive(policy.status) ? 'disabled' : 'enabled';
+    setActionError('');
+    setBusyId(policy.id);
+    try {
+      const updated = await api<Policy>(`/policies/${policy.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          status: nextStatus,
+          change_notes: nextStatus === 'disabled' ? 'Disabled from policy list' : 'Enabled from policy list',
+        }),
+      });
+      setPolicies((current) =>
+        current
+          ? current.map((row) => (row.id === policy.id ? { ...row, status: updated.status || nextStatus } : row))
+          : current,
+      );
+      api<{ errors: unknown[]; warnings: unknown[] }>('/analyze')
+        .then(setAnalysis)
+        .catch(() => setAnalysis(null));
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : __('Unable to update policy status.', 'ncdlabs-site-access-policies'));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   return (
     <>
       <PageHeader
@@ -87,6 +120,12 @@ export function PoliciesPage() {
       {loadError ? (
         <Alert variant="danger" title={__('Unable to load policies', 'ncdlabs-site-access-policies')}>
           {loadError}
+        </Alert>
+      ) : null}
+
+      {actionError ? (
+        <Alert variant="danger" title={__('Unable to update policy', 'ncdlabs-site-access-policies')}>
+          {actionError}
         </Alert>
       ) : null}
 
@@ -134,10 +173,21 @@ export function PoliciesPage() {
                   <td data-label={__('Actions', 'ncdlabs-site-access-policies')}>
                     {!p.is_default ? (
                       <div className="wpapm-actions">
-                        <Button variant="secondary" size="compact" onClick={() => void move(p.id, -1)}>
+                        <Button
+                          variant="secondary"
+                          size="compact"
+                          loading={busyId === p.id}
+                          disabled={busyId !== null}
+                          onClick={() => void toggleStatus(p)}
+                        >
+                          {policyIsActive(p.status)
+                            ? __('Disable', 'ncdlabs-site-access-policies')
+                            : __('Enable', 'ncdlabs-site-access-policies')}
+                        </Button>
+                        <Button variant="secondary" size="compact" disabled={busyId !== null} onClick={() => void move(p.id, -1)}>
                           {__('Up', 'ncdlabs-site-access-policies')}
                         </Button>
-                        <Button variant="secondary" size="compact" onClick={() => void move(p.id, 1)}>
+                        <Button variant="secondary" size="compact" disabled={busyId !== null} onClick={() => void move(p.id, 1)}>
                           {__('Down', 'ncdlabs-site-access-policies')}
                         </Button>
                       </div>

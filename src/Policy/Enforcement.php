@@ -10,6 +10,7 @@ use WPAccessPolicyManager\Application\Challenge\ChallengePresentationAdapter;
 use WPAccessPolicyManager\Application\Decision\DecisionEngine;
 use WPAccessPolicyManager\Audit\AuditService;
 use WPAccessPolicyManager\Container;
+use WPAccessPolicyManager\Domain\Challenge\ChallengePresentationType;
 use WPAccessPolicyManager\Domain\Decision\AccessDecision;
 use WPAccessPolicyManager\Infrastructure\Policy\PolicySnapshotMapper;
 use WPAccessPolicyManager\Infrastructure\WordPress\WordPressRequestContextFactory;
@@ -246,8 +247,12 @@ final class Enforcement
             ]);
 
             if ($renderChallenge && is_array($legacy)) {
-                $this->container->get(ChallengePresentationAdapter::class)
-                    ->presentHtmlChallenge($decision->challenge, $legacy);
+                $adapter = $this->container->get(ChallengePresentationAdapter::class);
+                if ($decision->challenge->presentationType === ChallengePresentationType::RedirectLogin) {
+                    $adapter->presentWordpressLoginRedirect($decision->challenge, $legacy);
+                } else {
+                    $adapter->presentHtmlChallenge($decision->challenge, $legacy);
+                }
             }
 
             return 'challenge';
@@ -299,7 +304,7 @@ final class Enforcement
         $path = (string) (wp_parse_url(RequestVars::server('REQUEST_URI', '/'), PHP_URL_PATH) ?: '/');
 
         // Exact login script only — substring matches let content paths evade policies.
-        if (\WPAccessPolicyManager\Support\WordpressCorePath::isWpLoginPath($path)) {
+        if (\WPAccessPolicyManager\Support\WordpressCorePath::isWpLoginRequest()) {
             return true;
         }
 

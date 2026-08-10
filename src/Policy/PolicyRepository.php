@@ -193,7 +193,10 @@ final class PolicyRepository implements PolicyListSource
             'sort_order' => (int) ($data['sort_order'] ?? 0),
             'scope_type' => (string) ($data['scope_type'] ?? 'entire_site'),
             'scope_value' => (string) ($data['scope_value'] ?? ''),
-            'auth_methods' => JsonColumn::encode($data['auth_methods'] ?? []),
+            'auth_methods' => JsonColumn::encode(AuthzTree::ensureAuthMethodsForIdentity(
+                is_array($data['auth_methods'] ?? null) ? $data['auth_methods'] : [],
+                is_array($data['authz'] ?? null) ? $data['authz'] : ['mode' => 'default_deny']
+            )),
             'auth_mode' => (string) ($data['auth_mode'] ?? 'any'),
             'password_id' => $this->nullablePositiveInt($data['password_id'] ?? null),
             'authz' => JsonColumn::encode(AuthzTree::normalizeAuthz(is_array($data['authz'] ?? null) ? $data['authz'] : ['mode' => 'default_deny'])),
@@ -229,6 +232,7 @@ final class PolicyRepository implements PolicyListSource
             ? (int) $row['password_id']
             : null;
         $row['authz'] = AuthzTree::normalizeAuthz(JsonColumn::decodeArray((string) $row['authz']));
+        $row['auth_methods'] = AuthzTree::ensureAuthMethodsForIdentity($row['auth_methods'], $row['authz']);
         $row['behavior'] = JsonColumn::decodeArray((string) $row['behavior']);
 
         return $row;

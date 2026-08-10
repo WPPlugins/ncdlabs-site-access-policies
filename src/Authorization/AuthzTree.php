@@ -38,6 +38,55 @@ final class AuthzTree
     ];
 
     /**
+     * True when the tree requires a WordPress user identity (not just password/passkey).
+     *
+     * @param array<string, mixed> $tree
+     */
+    public static function requiresWordpressIdentity(array $tree): bool
+    {
+        return (bool) array_intersect(self::collectPredTypes($tree), self::IDENTITY_PREDS);
+    }
+
+    /**
+     * Ensure wordpress_login is present when authorization needs a WP user.
+     * Prevents password-only challenges on “logged-in users” policies.
+     *
+     * @param list<string>|array<int, mixed> $authMethods
+     * @param array<string, mixed> $authz
+     * @return list<string>
+     */
+    public static function ensureAuthMethodsForIdentity(array $authMethods, array $authz): array
+    {
+        $methods = [];
+        foreach ($authMethods as $method) {
+            if (! is_string($method) && ! is_numeric($method)) {
+                continue;
+            }
+            $m = strtolower(trim((string) $method));
+            if ($m !== '' && ! in_array($m, $methods, true)) {
+                $methods[] = $m;
+            }
+        }
+
+        $normalized = self::normalizeAuthz($authz);
+        $tree = is_array($normalized['tree'] ?? null) ? $normalized['tree'] : self::pred(self::PRED_ALLOW_ALL);
+        if (! self::requiresWordpressIdentity($tree)) {
+            return $methods;
+        }
+
+        if (
+            ! in_array('wordpress_login', $methods, true)
+            && ! in_array('idp', $methods, true)
+            && ! in_array('oidc', $methods, true)
+            && ! in_array('saml', $methods, true)
+        ) {
+            $methods[] = 'wordpress_login';
+        }
+
+        return $methods;
+    }
+
+    /**
      * Ensure authz payload has version + tree (migrates legacy OR fields).
      *
      * @param array<string, mixed> $authz

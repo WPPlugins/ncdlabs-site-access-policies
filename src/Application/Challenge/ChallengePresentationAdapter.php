@@ -17,6 +17,13 @@ interface ChallengePresentationAdapter
      */
     public function presentHtmlChallenge(ChallengeDecision $decision, array $presentationPolicy): void;
 
+    /**
+     * Redirect to wp-login.php with a safe return URL (WordPress-login-only challenges).
+     *
+     * @param array<string, mixed> $presentationPolicy
+     */
+    public function presentWordpressLoginRedirect(ChallengeDecision $decision, array $presentationPolicy): void;
+
     public function presentJsonUnauthorized(ChallengeDecision $decision): void;
 
     /**

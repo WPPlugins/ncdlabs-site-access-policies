@@ -18,6 +18,34 @@ final class WordpressCorePath
         return $basename === 'wp-login.php';
     }
 
+    /**
+     * True for the WordPress login screen regardless of how the request was routed.
+     */
+    public static function isWpLoginRequest(): bool
+    {
+        if (\function_exists('is_login') && \is_login()) {
+            return true;
+        }
+
+        if (isset($GLOBALS['pagenow']) && $GLOBALS['pagenow'] === 'wp-login.php') {
+            return true;
+        }
+
+        $path = (string) (\wp_parse_url(RequestVars::server('REQUEST_URI', '/'), PHP_URL_PATH) ?: '/');
+        if (self::isWpLoginPath($path)) {
+            return true;
+        }
+
+        foreach (['SCRIPT_NAME', 'PHP_SELF'] as $key) {
+            $script = (string) RequestVars::server($key, '');
+            if ($script !== '' && self::isWpLoginPath($script)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public static function isWpAdminPath(string $path): bool
     {
         $path = self::normalizePath($path);

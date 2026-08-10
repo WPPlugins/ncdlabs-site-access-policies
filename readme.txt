@@ -4,7 +4,7 @@ Tags: access-control, authentication, passkeys, authorization, staging
 Requires at least: 6.8
 Tested up to: 7.0
 Requires PHP: 8.3
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -61,6 +61,11 @@ Yes. The plugin is licensed GPLv2 or later. Bundled production libraries are GPL
 3. Policy Simulator — try sample requests through the live decision pipeline safely.
 
 == Changelog ==
+
+= 1.0.4 =
+* WordPress-login-only challenges redirect to wp-login.php (with safe return URL) instead of the HTML challenge page
+* Policies whose authorization needs a WordPress user automatically include wordpress_login among auth methods
+* More reliable wp-login.php exemption detection via is_login() / script name (not only REQUEST_URI basename)
 
 = 1.0.3 =
 * Scope UI uses “domain name” wording (exact/wildcard/domain name and path) instead of hostname

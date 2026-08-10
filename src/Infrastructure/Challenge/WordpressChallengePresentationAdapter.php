@@ -7,6 +7,7 @@ namespace WPAccessPolicyManager\Infrastructure\Challenge;
 use WPAccessPolicyManager\Application\Challenge\ChallengePresentationAdapter;
 use WPAccessPolicyManager\Domain\Decision\ChallengeDecision;
 use WPAccessPolicyManager\Policy\ChallengeRenderer;
+use WPAccessPolicyManager\Support\SafeRedirect;
 
 /**
  * WordPress presentation adapter: HTML challenge via ChallengeRenderer, JSON/deny helpers.
@@ -16,6 +17,7 @@ final class WordpressChallengePresentationAdapter implements ChallengePresentati
 {
     public function __construct(
         private readonly ChallengeRenderer $renderer,
+        private readonly ?SafeRedirect $redirects = null,
     ) {
     }
 
@@ -24,6 +26,22 @@ final class WordpressChallengePresentationAdapter implements ChallengePresentati
         // Strategy is already chosen on $decision; HTML still reads auth_methods from the presentation array.
         unset($decision);
         $this->renderer->render($presentationPolicy);
+    }
+
+    public function presentWordpressLoginRedirect(ChallengeDecision $decision, array $presentationPolicy): void
+    {
+        unset($presentationPolicy);
+        $redirects = $this->redirects ?? new SafeRedirect();
+        $return = $redirects->currentRequestUrl();
+        $login = wp_login_url($return);
+        if (! headers_sent()) {
+            status_header($decision->httpStatus > 0 ? $decision->httpStatus : 302);
+            if ($decision->noCache && function_exists('nocache_headers')) {
+                nocache_headers();
+            }
+        }
+        wp_safe_redirect($login, 302);
+        exit;
     }
 
     public function presentJsonUnauthorized(ChallengeDecision $decision): void
