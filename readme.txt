@@ -4,7 +4,7 @@ Tags: access-control, authentication, passkeys, authorization, staging
 Requires at least: 6.8
 Tested up to: 7.0
 Requires PHP: 8.3
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,6 +63,10 @@ Yes. The plugin is licensed GPLv2 or later. Bundled production libraries are GPL
 3. Policy Simulator — try sample requests through the live decision pipeline safely.
 
 == Changelog ==
+
+= 1.0.6 =
+* Fix: whitelist confirmed WordPress login URL (auto-detect via wp_login_url) so path protection policies requiring login do not redirect-loop.
+* Policy and Setup wizards ask admins to confirm or enter the site login address; exact-path exemption plus runtime fallback for existing policies.
 
 = 1.0.5 =
 * Security: fail closed on configuration errors without a presentation policy; Premium entitlement defaults fail closed (explicit SKU); truthful cloud backup results.

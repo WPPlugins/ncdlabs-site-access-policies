@@ -16,6 +16,7 @@ final readonly class BehaviorDefinition
         public int $maxSessions,
         public string $redirect,
         public string $auditLevel,
+        public string $loginUrl = '',
     ) {
     }
 
@@ -26,6 +27,7 @@ final readonly class BehaviorDefinition
             86400,
             3600,
             0,
+            '',
             '',
             '',
         );

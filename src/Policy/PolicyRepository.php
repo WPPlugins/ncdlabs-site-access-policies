@@ -187,20 +187,24 @@ final class PolicyRepository implements PolicyListSource
 
     private function prepareForDb(array $data, string $now, bool $creating): array
     {
+        $methods = AuthzTree::ensureAuthMethodsForIdentity(
+            is_array($data['auth_methods'] ?? null) ? $data['auth_methods'] : [],
+            is_array($data['authz'] ?? null) ? $data['authz'] : ['mode' => 'default_deny']
+        );
+        $behavior = is_array($data['behavior'] ?? null) ? $data['behavior'] : [];
+        $behavior = \WPAccessPolicyManager\Support\LoginUrl::ensureBehaviorLoginUrl($behavior, array_map('strval', $methods));
+
         $row = [
             'name' => (string) ($data['name'] ?? 'Untitled policy'),
             'status' => (string) ($data['status'] ?? 'draft'),
             'sort_order' => (int) ($data['sort_order'] ?? 0),
             'scope_type' => (string) ($data['scope_type'] ?? 'entire_site'),
             'scope_value' => (string) ($data['scope_value'] ?? ''),
-            'auth_methods' => JsonColumn::encode(AuthzTree::ensureAuthMethodsForIdentity(
-                is_array($data['auth_methods'] ?? null) ? $data['auth_methods'] : [],
-                is_array($data['authz'] ?? null) ? $data['authz'] : ['mode' => 'default_deny']
-            )),
+            'auth_methods' => JsonColumn::encode($methods),
             'auth_mode' => (string) ($data['auth_mode'] ?? 'any'),
             'password_id' => $this->nullablePositiveInt($data['password_id'] ?? null),
             'authz' => JsonColumn::encode(AuthzTree::normalizeAuthz(is_array($data['authz'] ?? null) ? $data['authz'] : ['mode' => 'default_deny'])),
-            'behavior' => JsonColumn::encode($data['behavior'] ?? []),
+            'behavior' => JsonColumn::encode($behavior),
             'observe_only' => ! empty($data['observe_only']) ? 1 : 0,
             // Schedule window is stored as UTC MySQL datetime (current_time(..., true)).
             'starts_at' => self::nullableUtcDatetime($data['starts_at'] ?? null),

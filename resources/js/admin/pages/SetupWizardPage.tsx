@@ -56,6 +56,7 @@ export type Draft = {
   email_mode: string;
   group_name: string;
   authz_mode: string;
+  login_url: string;
 };
 
 export const defaultDraft = (): Draft => ({
@@ -75,6 +76,7 @@ export const defaultDraft = (): Draft => ({
   email_mode: 'existing_only',
   group_name: 'Setup Group',
   authz_mode: 'allow_all',
+  login_url: '',
 });
 
 export function draftPayload(recipe: string, draft: Draft) {
@@ -101,6 +103,7 @@ export function draftPayload(recipe: string, draft: Draft) {
     email_mode: draft.email_mode,
     group_name: draft.group_name,
     authz_mode: draft.authz_mode,
+    login_url: draft.login_url,
   };
 }
 
@@ -150,6 +153,13 @@ export function composeSummary(draft: Draft): string {
   return `${where} · ${whoLabels[draft.who] || draft.who} · ${postureLabels[draft.posture] || draft.posture}`;
 }
 
+export function draftNeedsWordPressLogin(draft: Draft): boolean {
+  if (['staff', 'users', 'roles', 'email_domain', 'access_groups', 'idp'].includes(draft.who)) {
+    return true;
+  }
+  return draft.who === 'custom' && draft.auth_methods.includes('wordpress_login');
+}
+
 export function SetupWizardPage() {
   const navigate = useNavigate();
   const [recipes, setRecipes] = useState<SetupRecipe[]>([]);
@@ -164,8 +174,10 @@ export function SetupWizardPage() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  const [detectedLoginPath, setDetectedLoginPath] = useState('/wp-login.php');
 
   const selected = useMemo(() => recipes.find((m) => m.id === recipeId) || null, [recipes, recipeId]);
+  const showLoginUrl = draftNeedsWordPressLogin(draft);
 
   useEffect(() => {
     api<{
@@ -182,6 +194,21 @@ export function SetupWizardPage() {
       .catch((e: Error) => setError(e.message));
   }, []);
 
+  useEffect(() => {
+    api<{ path?: string }>('/site-login-url')
+      .then((res) => {
+        const path = (res.path || '/wp-login.php').trim() || '/wp-login.php';
+        setDetectedLoginPath(path);
+        setDraft((d) => (d.login_url.trim() === '' ? { ...d, login_url: path } : d));
+      })
+      .catch(() => setDetectedLoginPath('/wp-login.php'));
+  }, []);
+
+  useEffect(() => {
+    if (!showLoginUrl) return;
+    setDraft((d) => (d.login_url.trim() === '' ? { ...d, login_url: detectedLoginPath } : d));
+  }, [showLoginUrl, detectedLoginPath]);
+
   const setField = <K extends keyof Draft>(key: K, value: Draft[K]) => {
     setDraft((d) => ({ ...d, [key]: value }));
   };
@@ -190,7 +217,12 @@ export function SetupWizardPage() {
     setDraft((d) => {
       const has = d.auth_methods.includes(method);
       const next = has ? d.auth_methods.filter((m) => m !== method) : [...d.auth_methods, method];
-      return { ...d, auth_methods: next.length ? next : ['password'] };
+      const auth_methods = next.length ? next : ['password'];
+      const login_url =
+        !has && method === 'wordpress_login' && d.login_url.trim() === ''
+          ? detectedLoginPath
+          : d.login_url;
+      return { ...d, auth_methods, login_url };
     });
   };
 
@@ -591,6 +623,35 @@ export function SetupWizardPage() {
                 value={draft.group_name}
                 onChange={(e) => setField('group_name', e.target.value)}
               />
+            </div>
+          ) : null}
+
+          {showLoginUrl ? (
+            <div className="wpapm-field">
+              <label htmlFor="wpapm-setup-login-url">
+                {__('WordPress login page', 'ncdlabs-site-access-policies')}
+              </label>
+              <input
+                id="wpapm-setup-login-url"
+                value={draft.login_url}
+                onChange={(e) => setField('login_url', e.target.value)}
+                placeholder={detectedLoginPath}
+                autoComplete="off"
+              />
+              <p className="wpapm-field-hint">
+                {__(
+                  'Detected from this site. Confirm or enter the login address to whitelist so visitors can sign in without a redirect loop.',
+                  'ncdlabs-site-access-policies'
+                )}
+              </p>
+              {draft.login_url.trim() !== '' && draft.login_url.trim() !== detectedLoginPath ? (
+                <p className="wpapm-field-hint">
+                  {__('Detected address:', 'ncdlabs-site-access-policies')} {detectedLoginPath}{' '}
+                  <Button variant="secondary" onClick={() => setField('login_url', detectedLoginPath)}>
+                    {__('Use detected', 'ncdlabs-site-access-policies')}
+                  </Button>
+                </p>
+              ) : null}
             </div>
           ) : null}
 

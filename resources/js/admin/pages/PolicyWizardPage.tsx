@@ -89,6 +89,7 @@ type Policy = {
   behavior?: {
     session_duration?: number;
     idle_timeout?: number;
+    login_url?: string;
   };
   starts_at?: string | null;
   ends_at?: string | null;
@@ -125,6 +126,8 @@ export function PolicyWizardPage() {
   const [policyUi, setPolicyUi] = useState<'simple' | 'advanced'>('simple');
   const [sessionDuration, setSessionDuration] = useState(86400);
   const [idleTimeout, setIdleTimeout] = useState(3600);
+  const [loginUrl, setLoginUrl] = useState('');
+  const [detectedLoginPath, setDetectedLoginPath] = useState('/wp-login.php');
   const [observeOnly, setObserveOnly] = useState(false);
   const [status, setStatus] = useState('enabled');
   const [startsAt, setStartsAt] = useState('');
@@ -188,6 +191,12 @@ export function PolicyWizardPage() {
     }
     setSessionDuration(policy.behavior?.session_duration ?? 86400);
     setIdleTimeout(policy.behavior?.idle_timeout ?? 3600);
+    const storedLogin = (policy.behavior?.login_url || '').trim();
+    const loadedMethods = policy.auth_methods || [];
+    setLoginUrl(
+      storedLogin ||
+        (loadedMethods.includes('wordpress_login') ? detectedLoginPath : '')
+    );
     setObserveOnly(policy.observe_only ?? policy.status === 'observe-only');
     setStatus(policy.status || 'draft');
     setStartsAt(policy.starts_at || '');
@@ -206,6 +215,23 @@ export function PolicyWizardPage() {
       setPolicyUi('simple');
     });
   }, []);
+
+  useEffect(() => {
+    api<{ path?: string; url?: string }>('/site-login-url')
+      .then((res) => {
+        const path = (res.path || '/wp-login.php').trim() || '/wp-login.php';
+        setDetectedLoginPath(path);
+        setLoginUrl((current) => (current.trim() === '' ? path : current));
+      })
+      .catch(() => {
+        setDetectedLoginPath('/wp-login.php');
+      });
+  }, []);
+
+  useEffect(() => {
+    if (!methods.includes('wordpress_login')) return;
+    setLoginUrl((current) => (current.trim() === '' ? detectedLoginPath : current));
+  }, [methods, detectedLoginPath]);
 
   useEffect(() => {
     api<VaultPassword[]>('/passwords')
@@ -249,6 +275,9 @@ export function PolicyWizardPage() {
         session_duration: sessionDuration,
         idle_timeout: idleTimeout,
         default_action: 'allow',
+        ...(methods.includes('wordpress_login')
+          ? { login_url: (loginUrl.trim() || detectedLoginPath).trim() }
+          : {}),
       },
       starts_at: startsAt || null,
       ends_at: endsAt || null,
@@ -273,6 +302,8 @@ export function PolicyWizardPage() {
     users,
     sessionDuration,
     idleTimeout,
+    loginUrl,
+    detectedLoginPath,
   ]);
 
   const validateScope = async () => {
@@ -287,7 +318,13 @@ export function PolicyWizardPage() {
 
   const toggleMethod = (m: string) => {
     if (!methodAvailable(m)) return;
-    setMethods((prev) => (prev.includes(m) ? prev.filter((x) => x !== m) : [...prev, m]));
+    setMethods((prev) => {
+      const next = prev.includes(m) ? prev.filter((x) => x !== m) : [...prev, m];
+      if (!prev.includes(m) && m === 'wordpress_login') {
+        setLoginUrl((current) => (current.trim() === '' ? detectedLoginPath : current));
+      }
+      return next;
+    });
   };
 
   const createVaultPassword = async () => {
@@ -551,6 +588,34 @@ export function PolicyWizardPage() {
                 >
                   {creatingPassword ? 'Saving…' : 'Create in vault'}
                 </Button>
+              </div>
+            ) : null}
+            {methods.includes('wordpress_login') ? (
+              <div className="wpapm-field">
+                <label htmlFor="wpapm-policy-login-url">
+                  {__('WordPress login page', 'ncdlabs-site-access-policies')}
+                </label>
+                <input
+                  id="wpapm-policy-login-url"
+                  value={loginUrl}
+                  onChange={(e) => setLoginUrl(e.target.value)}
+                  placeholder={detectedLoginPath}
+                  autoComplete="off"
+                />
+                <p className="wpapm-field-hint">
+                  {__(
+                    'Detected from this site. Confirm or enter the login address to whitelist so visitors can sign in without a redirect loop.',
+                    'ncdlabs-site-access-policies'
+                  )}
+                </p>
+                {loginUrl.trim() !== '' && loginUrl.trim() !== detectedLoginPath ? (
+                  <p className="wpapm-field-hint">
+                    {__('Detected address:', 'ncdlabs-site-access-policies')} {detectedLoginPath}{' '}
+                    <Button variant="secondary" onClick={() => setLoginUrl(detectedLoginPath)}>
+                      {__('Use detected', 'ncdlabs-site-access-policies')}
+                    </Button>
+                  </p>
+                ) : null}
               </div>
             ) : null}
           </>

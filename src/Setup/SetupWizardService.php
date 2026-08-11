@@ -332,6 +332,7 @@ final class SetupWizardService
             'email_mode' => (($input['email_mode'] ?? 'existing_only') === 'create') ? 'create' : 'existing_only',
             'group_name' => sanitize_text_field((string) ($input['group_name'] ?? 'Setup Group')),
             'authz_mode' => sanitize_key((string) ($input['authz_mode'] ?? '')),
+            'login_url' => sanitize_text_field((string) ($input['login_url'] ?? '')),
             'idp' => is_array($idp) ? $idp : null,
         ];
     }

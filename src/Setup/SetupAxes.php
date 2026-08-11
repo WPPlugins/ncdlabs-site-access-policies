@@ -314,7 +314,7 @@ final class SetupAxes
             'authz' => ['mode' => 'default_deny'],
         ];
 
-        return match ($who) {
+        $payload = match ($who) {
             'gate' => array_merge($base, [
                 'auth_methods' => ! empty($params['include_passkey']) ? ['password', 'passkey'] : ['password'],
                 'authz' => AuthzTree::normalizeAuthz(['mode' => 'allow_all']),
@@ -355,6 +355,21 @@ final class SetupAxes
                 'authz' => AuthzTree::normalizeAuthz(['mode' => 'allow_all']),
             ]),
         };
+
+        $methods = is_array($payload['auth_methods'] ?? null) ? array_map('strval', $payload['auth_methods']) : [];
+        $behavior = is_array($payload['behavior'] ?? null) ? $payload['behavior'] : [];
+        if (\in_array('wordpress_login', $methods, true)) {
+            $loginUrl = trim((string) ($params['login_url'] ?? ''));
+            if ($loginUrl !== '') {
+                $behavior['login_url'] = $loginUrl;
+            }
+            $payload['behavior'] = \WPAccessPolicyManager\Support\LoginUrl::ensureBehaviorLoginUrl($behavior, $methods);
+        } else {
+            unset($behavior['login_url']);
+            $payload['behavior'] = $behavior;
+        }
+
+        return $payload;
     }
 
     /** @param array<string, mixed> $params @return array<string, mixed> */

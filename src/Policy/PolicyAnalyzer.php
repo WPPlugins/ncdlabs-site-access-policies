@@ -88,6 +88,21 @@ final class PolicyAnalyzer
                 ];
             }
 
+            if (
+                ($policy['status'] ?? '') === 'enabled'
+                && in_array('wordpress_login', $methods, true)
+                && trim((string) (($policy['behavior']['login_url'] ?? '') ?: '')) === ''
+            ) {
+                $warnings[] = [
+                    'policy_id' => $policy['id'],
+                    'code' => 'missing_login_url',
+                    'message' => __(
+                        'WordPress login is enabled but no login page is confirmed. Open the policy and confirm the login address to avoid redirect loops.',
+                        'ncdlabs-site-access-policies'
+                    ),
+                ];
+            }
+
             // Shadow detection: earlier entire_site shadows later policies.
             if ($index > 0) {
                 foreach (array_slice($all, 0, $index) as $earlier) {

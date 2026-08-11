@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WPAccessPolicyManager\Policy;
 
+use WPAccessPolicyManager\Support\LoginUrl;
 use WPAccessPolicyManager\Support\RequestVars;
 
 use WPAccessPolicyManager\Application\Challenge\ChallengePresentationAdapter;
@@ -327,6 +328,11 @@ final class Enforcement
             return true;
         }
 
+        // Confirmed / detected login path (custom login URLs from filters or policy setup).
+        if ($this->isWhitelistedLoginPath($path)) {
+            return true;
+        }
+
         // Lockout prevention: administrators retain wp-admin access (path under admin_url only).
         if (\WPAccessPolicyManager\Support\WordpressCorePath::isWpAdminPath($path) && is_user_logged_in()
             && (current_user_can('manage_options') || current_user_can('manage_wpag'))) {
@@ -397,6 +403,37 @@ final class Enforcement
             ->consumeRecoveryCode($code, 'query_param');
 
         return ($result['status'] ?? '') === 'ok';
+    }
+
+    /**
+     * Exempt the site login path so WordPress-login challenges cannot redirect-loop.
+     * Always includes the path from wp_login_url() (runtime fallback for existing policies)
+     * plus any per-policy confirmed behavior.login_url values.
+     */
+    private function isWhitelistedLoginPath(string $requestPath): bool
+    {
+        if (LoginUrl::requestPathMatches($requestPath, LoginUrl::detectPath())) {
+            return true;
+        }
+
+        try {
+            /** @var PolicyRepository $policies */
+            $policies = $this->container->get(PolicyRepository::class);
+        } catch (\Throwable) {
+            return false;
+        }
+
+        foreach ($policies->all() as $policy) {
+            $loginUrl = trim((string) (($policy['behavior']['login_url'] ?? '') ?: ''));
+            if ($loginUrl === '') {
+                continue;
+            }
+            if (LoginUrl::requestPathMatches($requestPath, $loginUrl)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function deny(array $policy, string $reason): void

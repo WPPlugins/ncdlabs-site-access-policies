@@ -238,6 +238,7 @@ final class PolicySnapshotMapper
             (int) ($behavior['max_sessions'] ?? $defaults->maxSessions),
             (string) ($behavior['redirect'] ?? ''),
             (string) ($behavior['audit_level'] ?? ''),
+            (string) ($behavior['login_url'] ?? ''),
         );
     }
 
@@ -303,6 +304,7 @@ final class PolicySnapshotMapper
                 'max_sessions' => $snapshot->behavior->maxSessions,
                 'redirect' => $snapshot->behavior->redirect,
                 'audit_level' => $snapshot->behavior->auditLevel,
+                'login_url' => $snapshot->behavior->loginUrl,
             ],
             'observe_only' => $snapshot->observeOnly,
             'starts_at' => $snapshot->startsAt,

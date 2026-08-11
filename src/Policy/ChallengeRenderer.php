@@ -152,7 +152,8 @@ final class ChallengeRenderer
         }
 
         if ($allowWp) {
-            $login = wp_login_url($return);
+            $confirmed = (string) (($policy['behavior']['login_url'] ?? '') ?: '');
+            $login = \WPAccessPolicyManager\Support\LoginUrl::buildRedirectUrl($confirmed, $return);
             echo '<div class="alt"><a href="' . esc_url($login) . '">' . esc_html__('Sign in with WordPress', 'ncdlabs-site-access-policies') . '</a></div>';
         }
 

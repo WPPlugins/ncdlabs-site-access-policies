@@ -78,6 +78,7 @@ final class RestRegistrar
         $this->route('/users/(?P<id>\\d+)/revoke', 'POST', [$usersSessions, 'revokeUser'], 'manage_wpag_users');
         $this->route('/site-users', 'GET', [$usersSessions, 'listSiteUsers'], 'manage_wpag');
         $this->route('/site-roles', 'GET', [$usersSessions, 'listSiteRoles'], 'manage_wpag');
+        $this->route('/site-login-url', 'GET', [$usersSessions, 'siteLoginUrl'], 'manage_wpag');
         $this->route('/sessions', 'GET', [$usersSessions, 'listSessions'], 'manage_wpag_sessions');
         $this->route('/sessions/(?P<id>\\d+)/revoke', 'POST', [$usersSessions, 'revokeSession'], 'manage_wpag_sessions');
         $this->route('/audit', 'GET', [$auditRecovery, 'audit'], 'view_wpag_audit');

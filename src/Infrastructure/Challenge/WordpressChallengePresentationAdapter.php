@@ -30,10 +30,10 @@ final class WordpressChallengePresentationAdapter implements ChallengePresentati
 
     public function presentWordpressLoginRedirect(ChallengeDecision $decision, array $presentationPolicy): void
     {
-        unset($presentationPolicy);
         $redirects = $this->redirects ?? new SafeRedirect();
         $return = $redirects->currentRequestUrl();
-        $login = wp_login_url($return);
+        $confirmed = (string) (($presentationPolicy['behavior']['login_url'] ?? '') ?: '');
+        $login = \WPAccessPolicyManager\Support\LoginUrl::buildRedirectUrl($confirmed, $return);
         if (! headers_sent()) {
             // Login redirects are always temporary navigations (never 401).
             status_header(302);

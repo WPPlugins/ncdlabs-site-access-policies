@@ -40,6 +40,11 @@ final class PolicyValidator
             }
         }
 
+        $loginUrl = trim((string) (($data['behavior']['login_url'] ?? '') ?: ''));
+        if ($loginUrl !== '' && ! \WPAccessPolicyManager\Support\LoginUrl::isValid($loginUrl)) {
+            $errors[] = __('Login page address must be a path or same-site URL.', 'ncdlabs-site-access-policies');
+        }
+
         $status = (string) ($data['status'] ?? 'draft');
         $allowedStatuses = ['draft', 'enabled', 'disabled', 'scheduled', 'expired', 'observe-only'];
         if (! in_array($status, $allowedStatuses, true)) {

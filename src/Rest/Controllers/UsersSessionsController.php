@@ -33,6 +33,17 @@ final class UsersSessionsController extends AbstractRestController
 
         return new WP_REST_Response($roles);
     }
+
+    public function siteLoginUrl(): WP_REST_Response
+    {
+        $detected = \WPAccessPolicyManager\Support\LoginUrl::detect();
+
+        return new WP_REST_Response([
+            'url' => $detected['url'],
+            'path' => $detected['path'],
+        ]);
+    }
+
     public function authorizeUser(WP_REST_Request $request): WP_REST_Response
     {
         $this->container->get(AuthorizationService::class)->authorizeUser((int) $request['id'], $request->get_json_params() ?: []);
