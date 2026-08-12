@@ -10,13 +10,13 @@ type Props = {
 
 export function ActivityTimelineWidget({ items, onOpenAudit }: Props) {
   return (
-    <section className="wpapm-panel" aria-label={__('Activity timeline', 'ncdlabs-site-access-policies')} data-widget-id="activity">
-      <h2 className="wpapm-section-title">{__('Activity', 'ncdlabs-site-access-policies')}</h2>
+    <section className="wpapm-panel" aria-label={__('Activity Timeline', 'ncdlabs-site-access-policies')} data-widget-id="activity">
+      <h2 className="wpapm-section-title">{__('Activity Timeline', 'ncdlabs-site-access-policies')}</h2>
       <p className="wpapm-section-lead">{__('Recent policy, authentication, and admin changes.', 'ncdlabs-site-access-policies')}</p>
 
       {items.length === 0 ? (
         <EmptyState
-          title={__('No recent activity', 'ncdlabs-site-access-policies')}
+          title={__('No Recent Activity', 'ncdlabs-site-access-policies')}
           pose="standingBy"
           compact
           primaryAction={{ label: 'Open audit log', onClick: onOpenAudit }}

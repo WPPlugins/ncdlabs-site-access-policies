@@ -13,14 +13,24 @@ final class PasskeysController extends AbstractRestController
 {
     public function listPasskeys(): WP_REST_Response
     {
-        return new WP_REST_Response($this->container->get(PasskeyService::class)->list());
+        try {
+            return new WP_REST_Response($this->container->get(PasskeyService::class)->list());
+        } catch (\Throwable $e) {
+            return $this->upgradeResponse($e, 'pro');
+        }
     }
+
     public function passkeyRegisterOptions(): WP_REST_Response
     {
-        $userId = get_current_user_id();
+        try {
+            $userId = get_current_user_id();
 
-        return new WP_REST_Response($this->container->get(PasskeyService::class)->createRegistrationOptions($userId));
+            return new WP_REST_Response($this->container->get(PasskeyService::class)->createRegistrationOptions($userId));
+        } catch (\Throwable $e) {
+            return $this->upgradeResponse($e, 'pro');
+        }
     }
+
     public function passkeyRegister(WP_REST_Request $request): WP_REST_Response
     {
         try {
@@ -41,9 +51,10 @@ final class PasskeysController extends AbstractRestController
 
             return new WP_REST_Response($result, 201);
         } catch (\Throwable $e) {
-            return new WP_REST_Response(['message' => $e->getMessage()], 400);
+            return $this->upgradeResponse($e, 'pro');
         }
     }
+
     public function updatePasskeyLabel(WP_REST_Request $request): WP_REST_Response
     {
         try {
@@ -57,14 +68,19 @@ final class PasskeysController extends AbstractRestController
 
             return new WP_REST_Response(['ok' => true]);
         } catch (\Throwable $e) {
-            return new WP_REST_Response(['message' => $e->getMessage()], 400);
+            return $this->upgradeResponse($e, 'pro');
         }
     }
+
     public function revokePasskey(WP_REST_Request $request): WP_REST_Response
     {
-        $this->container->get(PasskeyService::class)->revoke((int) $request['id']);
-        $this->container->get(AuditService::class)->log('passkey_revoked', ['result' => 'ok']);
+        try {
+            $this->container->get(PasskeyService::class)->revoke((int) $request['id']);
+            $this->container->get(AuditService::class)->log('passkey_revoked', ['result' => 'ok']);
 
-        return new WP_REST_Response(['ok' => true]);
+            return new WP_REST_Response(['ok' => true]);
+        } catch (\Throwable $e) {
+            return $this->upgradeResponse($e, 'pro');
+        }
     }
 }

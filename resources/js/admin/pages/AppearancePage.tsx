@@ -5,6 +5,8 @@ import { Upgrade } from '../components/feedback/Upgrade';
 import { Button } from '../components/ui/Button';
 import { hasFeature } from '../lib/features';
 import { NoticeAlert, type Notice } from './shared/notice';
+import { FieldError } from '../components/ui/FieldError';
+import { fieldClassName, hasFieldErrors, requiredText, type FieldErrors } from '../lib/formValidation';
 import { __ } from '../lib/i18n';
 
 export function AppearancePage() {
@@ -14,15 +16,23 @@ export function AppearancePage() {
     name: '', login_title: '', welcome_text: '', denied_text: '', footer_text: '', support_contact: '',
   });
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const load = () => api<Array<Record<string, unknown>>>('/appearance').then(setRows);
   useEffect(() => { void load(); }, []);
 
   const create = async () => {
     if (!unlocked) return;
+    const nameErr = requiredText(profile.name, __('Enter a profile name.', 'ncdlabs-site-access-policies'));
+    const next: FieldErrors = nameErr ? { name: nameErr } : {};
+    setFieldErrors(next);
+    if (hasFieldErrors(next)) {
+      return;
+    }
     const { name, ...config } = profile;
     try {
       await api('/appearance', { method: 'POST', body: JSON.stringify({ name, config }) });
       setProfile({ name: '', login_title: '', welcome_text: '', denied_text: '', footer_text: '', support_contact: '' });
+      setFieldErrors({});
       setNotice({ message: 'Appearance profile created.', variant: 'success' });
       await load();
     } catch (e) {
@@ -43,14 +53,32 @@ export function AppearancePage() {
       </div>
       {unlocked ? (
         <div className="wpapm-panel">
-          <h3 className="wpapm-section-title">{__('Create profile', 'ncdlabs-site-access-policies')}</h3>
+          <h3 className="wpapm-section-title">{__('Create Profile', 'ncdlabs-site-access-policies')}</h3>
           {Object.entries(profile).map(([key, value]) => (
-            <div className="wpapm-field" key={key}>
-              <label>{key.split('_').map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1)}`).join(' ')}</label>
-              {key.endsWith('_text') ? <textarea value={value} onChange={(e) => setProfile((current) => ({ ...current, [key]: e.target.value }))} /> : <input value={value} onChange={(e) => setProfile((current) => ({ ...current, [key]: e.target.value }))} />}
+            <div className={fieldClassName(key === 'name' ? fieldErrors.name : undefined)} key={key}>
+              <label htmlFor={`wpapm-appearance-${key}`}>{key.split('_').map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1)}`).join(' ')}</label>
+              {key.endsWith('_text') ? (
+                <textarea
+                  id={`wpapm-appearance-${key}`}
+                  value={value}
+                  onChange={(e) => setProfile((current) => ({ ...current, [key]: e.target.value }))}
+                />
+              ) : (
+                <input
+                  id={`wpapm-appearance-${key}`}
+                  value={value}
+                  onChange={(e) => {
+                    setProfile((current) => ({ ...current, [key]: e.target.value }));
+                    if (key === 'name') setFieldErrors((prev) => ({ ...prev, name: '' }));
+                  }}
+                  aria-invalid={key === 'name' && Boolean(fieldErrors.name)}
+                  aria-describedby={key === 'name' && fieldErrors.name ? 'wpapm-appearance-name-error' : undefined}
+                />
+              )}
+              {key === 'name' ? <FieldError id="wpapm-appearance-name-error">{fieldErrors.name}</FieldError> : null}
             </div>
           ))}
-          <Button disabled={!profile.name.trim()} onClick={() => void create()}>{__('Create profile', 'ncdlabs-site-access-policies')}</Button>
+          <Button onClick={() => void create()}>{__('Create Profile', 'ncdlabs-site-access-policies')}</Button>
           <NoticeAlert notice={notice} onDismiss={() => setNotice(null)} />
         </div>
       ) : (

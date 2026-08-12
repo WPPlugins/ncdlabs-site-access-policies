@@ -4,7 +4,7 @@ Tags: access-control, authentication, passkeys, authorization, staging
 Requires at least: 6.8
 Tested up to: 7.0
 Requires PHP: 8.3
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,19 +12,19 @@ Modern Identity and Access Management for WordPress — policy-based site, domai
 
 == Description ==
 
-ncdLabs Site Access Policies is a policy-based access layer for WordPress. Protect entire sites, domain names, and URL paths with passwords, passkeys, and WordPress users — without server configuration.
+ncdLabs Site Access Policies is a policy-based access layer for WordPress. Protect entire sites, domain names, and URL paths with passwords and WordPress users — without server configuration. Passkeys (WebAuthn) are included in the optional Premium companion (Pro).
 
 = Included in Free =
 
 * Unlimited policies with drag-and-drop ordering
 * Exact and wildcard domain name/path matching
-* Password, passkey, and WordPress login authentication
+* Password and WordPress login authentication
 * User, role, and capability authorization (boolean authz trees)
 * Secure sessions, audit log, simulator, analyzer, and recovery
 
 = Optional Premium companion (sold separately) =
 
-Advanced capabilities (access groups, custom appearance profiles, SSO/IdP, SCIM, agency multisite tools, and more) are provided by a **separate Premium plugin** you download from ncdLabs after purchase. The Free plugin never locks included code behind a license key.
+Advanced capabilities (passkeys, access groups, custom appearance profiles, SSO/IdP, SCIM, agency multisite tools, and more) are provided by a **separate Premium plugin** you download from ncdLabs after purchase. The Free plugin never locks included code behind a license key.
 
 Product page: https://ncdlabs.com/ncdlabs-site-access-policies/
 
@@ -48,6 +48,14 @@ Full notice: https://ncdlabs.com/products/ncdlabs-site-access-policies/privacy/
 
 No. Every feature shipped in the Free plugin works without payment. Premium is a separate download.
 
+= How do I unlock Premium after purchase? =
+
+Install the Premium companion zip, then add `define('WPAPM_PREMIUM_SKU', 'pro');` (or `agency` / `enterprise`) to wp-config.php. The plugin does not phone home for license checks — entitlement is explicit configuration only. Your purchase confirmation email includes the exact line for your edition.
+
+= Does the plugin contact external servers? =
+
+Not by default. WordPress core handles translation updates; this plugin does not fetch language packs on activation. Optional Premium features you configure (identity providers, SIEM webhooks, cloud backups) send data only to endpoints you choose.
+
 = Where is the source for the admin JavaScript? =
 
 Unminified sources live in `resources/js/`. Build with `npm install && npm run build`. Development repository: https://git.ncdlabs.com/ncdlabs/ncdlabs-site-access-policies
@@ -63,6 +71,9 @@ Yes. The plugin is licensed GPLv2 or later. Bundled production libraries are GPL
 3. Policy Simulator — try sample requests through the live decision pipeline safely.
 
 == Changelog ==
+
+= 1.0.7 =
+* Fix: alert coach heading now shows a normal apostrophe in “What's going on”.
 
 = 1.0.6 =
 * Fix: whitelist confirmed WordPress login URL (auto-detect via wp_login_url) so path protection policies requiring login do not redirect-loop.

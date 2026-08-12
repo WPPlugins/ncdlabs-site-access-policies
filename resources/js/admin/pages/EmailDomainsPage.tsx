@@ -6,6 +6,8 @@ import { Button } from '../components/ui/Button';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { hasFeature } from '../lib/features';
 import { NoticeAlert, type Notice } from './shared/notice';
+import { FieldError } from '../components/ui/FieldError';
+import { emailDomainError, fieldClassName, hasFieldErrors, type FieldErrors } from '../lib/formValidation';
 import { __ } from '../lib/i18n';
 
 export function EmailDomainsPage() {
@@ -15,6 +17,7 @@ export function EmailDomainsPage() {
   const [mode, setMode] = useState('existing_only');
   const [defaultRole, setDefaultRole] = useState('subscriber');
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const load = () => api<Array<Record<string, unknown>>>('/email-domains').then(setRows);
 
   useEffect(() => {
@@ -26,9 +29,16 @@ export function EmailDomainsPage() {
   }
 
   const create = async () => {
+    const domainErr = emailDomainError(domain);
+    const next: FieldErrors = domainErr ? { domain: domainErr } : {};
+    setFieldErrors(next);
+    if (hasFieldErrors(next)) {
+      return;
+    }
     try {
       await api('/email-domains', { method: 'POST', body: JSON.stringify({ domain, mode, settings: { default_role: defaultRole } }) });
       setDomain('');
+      setFieldErrors({});
       setNotice({ message: 'Email domain added.', variant: 'success' });
       await load();
     } catch (e) {
@@ -40,10 +50,24 @@ export function EmailDomainsPage() {
     <>
       <PageHeader title={__('Email Domains', 'ncdlabs-site-access-policies')} description={__('Manage exact-domain authorization and provisioning (Pro).', 'ncdlabs-site-access-policies')} />
       <div className="wpapm-panel">
-        <div className="wpapm-field"><label>{__('Domain', 'ncdlabs-site-access-policies')}</label><input placeholder={__('example.org', 'ncdlabs-site-access-policies')} value={domain} onChange={(e) => setDomain(e.target.value)} /></div>
+        <div className={fieldClassName(fieldErrors.domain)}>
+          <label htmlFor="wpapm-email-domain">{__('Domain', 'ncdlabs-site-access-policies')}</label>
+          <input
+            id="wpapm-email-domain"
+            placeholder={__('example.org', 'ncdlabs-site-access-policies')}
+            value={domain}
+            onChange={(e) => {
+              setDomain(e.target.value);
+              setFieldErrors((prev) => ({ ...prev, domain: '' }));
+            }}
+            aria-invalid={Boolean(fieldErrors.domain)}
+            aria-describedby={fieldErrors.domain ? 'wpapm-email-domain-error' : undefined}
+          />
+          <FieldError id="wpapm-email-domain-error">{fieldErrors.domain}</FieldError>
+        </div>
         <div className="wpapm-field"><label>{__('Mode', 'ncdlabs-site-access-policies')}</label><select value={mode} onChange={(e) => setMode(e.target.value)}><option value="existing_only">{__('Existing users only', 'ncdlabs-site-access-policies')}</option><option value="create">{__('Create users', 'ncdlabs-site-access-policies')}</option></select></div>
         <div className="wpapm-field"><label>{__('Default role', 'ncdlabs-site-access-policies')}</label><input value={defaultRole} onChange={(e) => setDefaultRole(e.target.value)} /></div>
-        <Button disabled={!domain.trim()} onClick={() => void create()}>{__('Add domain', 'ncdlabs-site-access-policies')}</Button>
+        <Button onClick={() => void create()}>{__('Add domain', 'ncdlabs-site-access-policies')}</Button>
         <NoticeAlert notice={notice} onDismiss={() => setNotice(null)} />
       </div>
       <div className="wpapm-panel"><table className="wpapm-table wpapm-table--responsive">

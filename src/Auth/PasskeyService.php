@@ -10,6 +10,7 @@ use ParagonIE\ConstantTime\Base64UrlSafe;
 use Symfony\Component\Serializer\Encoder\JsonEncode;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 use Symfony\Component\Serializer\SerializerInterface;
+use WPAccessPolicyManager\Support\AddonRegistry;
 use WPAccessPolicyManager\Support\SettingsSanitizer;
 use WPAccessPolicyManager\Support\TableNames;
 use Webauthn\AttestationStatement\AttestationStatementSupportManager;
@@ -39,6 +40,7 @@ final class PasskeyService
 
     public function list(?int $userId = null): array
     {
+        $this->assertPro();
         global $wpdb;
         $table = TableNames::passkeys();
         if ($userId) {
@@ -107,6 +109,7 @@ final class PasskeyService
 
     public function updateLabel(int $id, string $label): bool
     {
+        $this->assertPro();
         $clean = sanitize_text_field($label);
         if ($clean === '') {
             throw new \InvalidArgumentException(__('Label is required.', 'ncdlabs-site-access-policies'));
@@ -154,6 +157,7 @@ final class PasskeyService
      */
     public function createRegistrationOptions(int $userId): array
     {
+        $this->assertPro();
         $user = get_userdata($userId);
         if (! $user) {
             throw new \InvalidArgumentException(__('User not found.', 'ncdlabs-site-access-policies'));
@@ -200,6 +204,7 @@ final class PasskeyService
      */
     public function completeRegistration(int $userId, array $credential): array
     {
+        $this->assertPro();
         $stored = get_transient(self::CHALLENGE_TRANSIENT . 'reg_' . $userId);
         if (! is_array($stored) || ($stored['expires'] ?? 0) < time() || empty($stored['options'])) {
             throw new \RuntimeException(__('Challenge expired.', 'ncdlabs-site-access-policies'));
@@ -276,6 +281,7 @@ final class PasskeyService
      */
     public function createAuthenticationOptions(?int $policyId = null): array
     {
+        $this->assertPro();
         $rp = $this->relyingParty();
         $challenge = random_bytes(32);
         $key = 'auth_' . bin2hex(random_bytes(8));
@@ -312,6 +318,7 @@ final class PasskeyService
      */
     public function verifyAssertion(string $challengeKey, array $assertion): ?array
     {
+        $this->assertPro();
         $stored = get_transient(self::CHALLENGE_TRANSIENT . $challengeKey);
         if (! is_array($stored) || ($stored['expires'] ?? 0) < time() || empty($stored['options'])) {
             return null;
@@ -402,6 +409,7 @@ final class PasskeyService
 
     public function revoke(int $id): void
     {
+        $this->assertPro();
         global $wpdb;
         $wpdb->update(
             TableNames::passkeys(),
@@ -428,6 +436,11 @@ final class PasskeyService
         $login = trim((string) $user->user_login);
 
         return $login !== '' ? $login : null;
+    }
+
+    private function assertPro(): void
+    {
+        AddonRegistry::instance()->require('passkeys', 'pro');
     }
 
     public function isAvailable(): bool

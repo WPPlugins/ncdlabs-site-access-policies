@@ -89,6 +89,7 @@ final class AddonRegistry
             'appearance_profiles',
             'advanced_notifications',
             'full_import_export',
+            'passkeys',
         ];
 
         foreach ($enterprise as $f) {

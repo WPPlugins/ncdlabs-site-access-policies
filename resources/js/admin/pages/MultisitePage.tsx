@@ -19,12 +19,12 @@ export function MultisitePage() {
       <NoticeAlert notice={notice} onDismiss={() => setNotice(null)} />
       <div className="wpapm-grid">
         <div className="wpapm-card"><div className="label">{__('Multisite', 'ncdlabs-site-access-policies')}</div><div className="value">{data?.is_multisite ? 'Yes' : 'No'}</div></div>
-        <div className="wpapm-card"><div className="label">{__('Network active', 'ncdlabs-site-access-policies')}</div><div className="value">{data?.network_active ? 'Yes' : 'No'}</div></div>
-        <div className="wpapm-card"><div className="label">{__('Super admin bypass', 'ncdlabs-site-access-policies')}</div><div className="value">{data?.super_admin_bypass ? 'Yes' : 'No'}</div></div>
+        <div className="wpapm-card"><div className="label">{__('Network Active', 'ncdlabs-site-access-policies')}</div><div className="value">{data?.network_active ? 'Yes' : 'No'}</div></div>
+        <div className="wpapm-card"><div className="label">{__('Super Admin Bypass', 'ncdlabs-site-access-policies')}</div><div className="value">{data?.super_admin_bypass ? 'Yes' : 'No'}</div></div>
       </div>
-      <div className="wpapm-panel"><h3 className="wpapm-section-title">{__('License usage', 'ncdlabs-site-access-policies')}</h3><pre className="wpapm-code-block">{JSON.stringify(data?.license_usage ?? null, null, 2)}</pre></div>
+      <div className="wpapm-panel"><h3 className="wpapm-section-title">{__('License Usage', 'ncdlabs-site-access-policies')}</h3><pre className="wpapm-code-block">{JSON.stringify(data?.license_usage ?? null, null, 2)}</pre></div>
       <div className="wpapm-panel">
-        <h3 className="wpapm-section-title">{__('Policy templates', 'ncdlabs-site-access-policies')}</h3>
+        <h3 className="wpapm-section-title">{__('Policy Templates', 'ncdlabs-site-access-policies')}</h3>
         {templatesUnlocked ? (
           templates.length === 0 ? <p>{__('No network templates available.', 'ncdlabs-site-access-policies')}</p> : <pre className="wpapm-code-block">{JSON.stringify(templates, null, 2)}</pre>
         ) : (

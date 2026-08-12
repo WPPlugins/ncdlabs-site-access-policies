@@ -8,6 +8,14 @@ import { RoleMultiSelect } from '../components/ui/RoleMultiSelect';
 import { UserSelect } from '../components/ui/UserMultiSelect';
 import { AccessGroupMultiSelect } from '../components/ui/AccessGroupMultiSelect';
 import { Badge, toneFromOutcome } from '../components/ui/StatusBadge';
+import { FieldError } from '../components/ui/FieldError';
+import {
+  fieldClassName,
+  hasFieldErrors,
+  jsonObjectError,
+  requiredText,
+  type FieldErrors,
+} from '../lib/formValidation';
 import { __ } from '../lib/i18n';
 
 type TimelineStep = {
@@ -99,6 +107,7 @@ export function SimulatorPage() {
   const [diff, setDiff] = useState<DiffChange[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
     timeline: true,
     diagnostics: false,
@@ -115,6 +124,25 @@ export function SimulatorPage() {
       setMsg(e.message || 'Could not load saved scenarios.');
     });
   }, [loadScenarios]);
+
+  const validateRequest = (): FieldErrors => {
+    const next: FieldErrors = {};
+    const hostErr = requiredText(form.hostname, __('Enter a domain name.', 'ncdlabs-site-access-policies'));
+    if (hostErr) next.hostname = hostErr;
+    const path = form.path.trim();
+    if (path === '') {
+      next.path = __('Enter a request path.', 'ncdlabs-site-access-policies');
+    } else if (!path.startsWith('/')) {
+      next.path = __('Path scopes must start with /.', 'ncdlabs-site-access-policies');
+    }
+    const queryErr = jsonObjectError(form.query_json, __('Query parameters', 'ncdlabs-site-access-policies'));
+    if (queryErr) next.query_json = queryErr;
+    const headersErr = jsonObjectError(form.headers_json, __('Headers', 'ncdlabs-site-access-policies'));
+    if (headersErr) next.headers_json = headersErr;
+    const cookiesErr = jsonObjectError(form.cookies_json, __('Cookies', 'ncdlabs-site-access-policies'));
+    if (cookiesErr) next.cookies_json = cookiesErr;
+    return next;
+  };
 
   const buildPayload = () => {
     const caps = form.capabilities
@@ -146,6 +174,11 @@ export function SimulatorPage() {
   };
 
   const run = async () => {
+    const nextErrors = validateRequest();
+    setFieldErrors(nextErrors);
+    if (hasFieldErrors(nextErrors)) {
+      return;
+    }
     setBusy(true);
     setMsg('');
     setDiff(null);
@@ -201,6 +234,11 @@ export function SimulatorPage() {
   };
 
   const saveScenario = async () => {
+    const nextErrors = validateRequest();
+    setFieldErrors(nextErrors);
+    if (hasFieldErrors(nextErrors)) {
+      return;
+    }
     setBusy(true);
     try {
       const saved = await api<Scenario>('/simulator/scenarios', {
@@ -273,6 +311,11 @@ export function SimulatorPage() {
   };
 
   const duplicateScenario = async () => {
+    const nextErrors = validateRequest();
+    setFieldErrors(nextErrors);
+    if (hasFieldErrors(nextErrors)) {
+      return;
+    }
     setBusy(true);
     try {
       const saved = await api<Scenario>('/simulator/scenarios', {
@@ -351,13 +394,33 @@ export function SimulatorPage() {
           <p className="wpapm-section-lead">{__('Describe the visitor context. Nothing here mutates production state.', 'ncdlabs-site-access-policies')}</p>
 
           <div className="wpapm-field-row">
-            <label className="wpapm-field">
+            <label className={fieldClassName(fieldErrors.hostname)}>
               <span>{__('Domain name', 'ncdlabs-site-access-policies')}</span>
-              <input value={form.hostname} onChange={(e) => setForm({ ...form, hostname: e.target.value })} />
+              <input
+                id="wpapm-sim-hostname"
+                value={form.hostname}
+                onChange={(e) => {
+                  setForm({ ...form, hostname: e.target.value });
+                  setFieldErrors((prev) => ({ ...prev, hostname: '' }));
+                }}
+                aria-invalid={Boolean(fieldErrors.hostname)}
+                aria-describedby={fieldErrors.hostname ? 'wpapm-sim-hostname-error' : undefined}
+              />
+              <FieldError id="wpapm-sim-hostname-error">{fieldErrors.hostname}</FieldError>
             </label>
-            <label className="wpapm-field">
+            <label className={fieldClassName(fieldErrors.path)}>
               <span>{__('Path', 'ncdlabs-site-access-policies')}</span>
-              <input value={form.path} onChange={(e) => setForm({ ...form, path: e.target.value })} />
+              <input
+                id="wpapm-sim-path"
+                value={form.path}
+                onChange={(e) => {
+                  setForm({ ...form, path: e.target.value });
+                  setFieldErrors((prev) => ({ ...prev, path: '' }));
+                }}
+                aria-invalid={Boolean(fieldErrors.path)}
+                aria-describedby={fieldErrors.path ? 'wpapm-sim-path-error' : undefined}
+              />
+              <FieldError id="wpapm-sim-path-error">{fieldErrors.path}</FieldError>
             </label>
             <label className="wpapm-field wpapm-field--narrow">
               <span>{__('Method', 'ncdlabs-site-access-policies')}</span>
@@ -493,32 +556,53 @@ export function SimulatorPage() {
           <details className="wpapm-field">
             <summary>{__('Advanced request context', 'ncdlabs-site-access-policies')}</summary>
             <p className="wpapm-field-hint">{__('JSON objects only. Secrets are redacted in reports; simulation never writes cookies.', 'ncdlabs-site-access-policies')}</p>
-            <label className="wpapm-field">
+            <label className={fieldClassName(fieldErrors.query_json)}>
               <span>{__('Query parameters', 'ncdlabs-site-access-policies')}</span>
               <textarea
+                id="wpapm-sim-query"
                 rows={3}
                 value={form.query_json}
-                onChange={(e) => setForm({ ...form, query_json: e.target.value })}
+                onChange={(e) => {
+                  setForm({ ...form, query_json: e.target.value });
+                  setFieldErrors((prev) => ({ ...prev, query_json: '' }));
+                }}
                 placeholder='{"preview":"1"}'
+                aria-invalid={Boolean(fieldErrors.query_json)}
+                aria-describedby={fieldErrors.query_json ? 'wpapm-sim-query-error' : undefined}
               />
+              <FieldError id="wpapm-sim-query-error">{fieldErrors.query_json}</FieldError>
             </label>
-            <label className="wpapm-field">
+            <label className={fieldClassName(fieldErrors.headers_json)}>
               <span>{__('Headers', 'ncdlabs-site-access-policies')}</span>
               <textarea
+                id="wpapm-sim-headers"
                 rows={3}
                 value={form.headers_json}
-                onChange={(e) => setForm({ ...form, headers_json: e.target.value })}
+                onChange={(e) => {
+                  setForm({ ...form, headers_json: e.target.value });
+                  setFieldErrors((prev) => ({ ...prev, headers_json: '' }));
+                }}
                 placeholder='{"accept":"text/html"}'
+                aria-invalid={Boolean(fieldErrors.headers_json)}
+                aria-describedby={fieldErrors.headers_json ? 'wpapm-sim-headers-error' : undefined}
               />
+              <FieldError id="wpapm-sim-headers-error">{fieldErrors.headers_json}</FieldError>
             </label>
-            <label className="wpapm-field">
+            <label className={fieldClassName(fieldErrors.cookies_json)}>
               <span>{__('Cookies', 'ncdlabs-site-access-policies')} <span className="wpapm-field__optional">{__('(optional)', 'ncdlabs-site-access-policies')}</span></span>
               <textarea
+                id="wpapm-sim-cookies"
                 rows={3}
                 value={form.cookies_json}
-                onChange={(e) => setForm({ ...form, cookies_json: e.target.value })}
+                onChange={(e) => {
+                  setForm({ ...form, cookies_json: e.target.value });
+                  setFieldErrors((prev) => ({ ...prev, cookies_json: '' }));
+                }}
                 placeholder="{}"
+                aria-invalid={Boolean(fieldErrors.cookies_json)}
+                aria-describedby={fieldErrors.cookies_json ? 'wpapm-sim-cookies-error' : undefined}
               />
+              <FieldError id="wpapm-sim-cookies-error">{fieldErrors.cookies_json}</FieldError>
             </label>
           </details>
 

@@ -65,12 +65,27 @@ final class PoliciesController extends AbstractRestController
     }
     public function deletePolicy(WP_REST_Request $request): WP_REST_Response
     {
-        $ok = $this->container->get(PolicyRepository::class)->delete((int) $request['id']);
-        if ($ok) {
-            $this->container->get(AuditService::class)->log('policy_deleted', ['policy_id' => (int) $request['id'], 'result' => 'ok']);
+        $id = (int) $request['id'];
+        $repo = $this->container->get(PolicyRepository::class);
+        $policy = $repo->find($id);
+        if (! $policy) {
+            return $this->notFound();
+        }
+        if (! empty($policy['is_default'])) {
+            return $this->badRequest(__('The default policy cannot be deleted.', 'ncdlabs-site-access-policies'));
+        }
+        if (in_array((string) ($policy['status'] ?? ''), ['enabled', 'observe-only'], true)) {
+            return $this->badRequest(__('Disable this policy before deleting it.', 'ncdlabs-site-access-policies'));
         }
 
-        return new WP_REST_Response(['deleted' => $ok], $ok ? 200 : 400);
+        $ok = $repo->delete($id);
+        if ($ok) {
+            $this->container->get(AuditService::class)->log('policy_deleted', ['policy_id' => $id, 'result' => 'ok']);
+        }
+
+        return $ok
+            ? new WP_REST_Response(['deleted' => true])
+            : $this->badRequest(__('Could not delete the policy.', 'ncdlabs-site-access-policies'));
     }
     public function reorderPolicies(WP_REST_Request $request): WP_REST_Response
     {

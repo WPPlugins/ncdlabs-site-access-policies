@@ -13,9 +13,10 @@ type Props = {
   value: string[];
   onChange: (roles: string[]) => void;
   hint?: string;
+  validationError?: string;
 };
 
-export function RoleMultiSelect({ id, label, value, onChange, hint }: Props) {
+export function RoleMultiSelect({ id, label, value, onChange, hint, validationError }: Props) {
   const [roles, setRoles] = useState<SiteRole[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -55,7 +56,7 @@ export function RoleMultiSelect({ id, label, value, onChange, hint }: Props) {
       value={value}
       onChange={onChange}
       loading={loading}
-      error={error}
+      error={validationError || error}
       emptyMessage="No WordPress roles found."
       loadingMessage="Loading roles…"
       hint={hint}

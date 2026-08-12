@@ -34,7 +34,7 @@
 }
 
 .wpapm-card--interactive:hover:not(:disabled),
-.wpapm-setup-card:hover:not(:disabled) {
+.wpapm-setup-card:hover:not(:disabled):not(.disabled) {
   border-color: var(--wpapm-accent);
   box-shadow: 0 0 0 3px var(--wpapm-accent-subtle);
 }

@@ -8,6 +8,8 @@ import { UserSelect } from '../components/ui/UserMultiSelect';
 import { RoleSelect } from '../components/ui/RoleMultiSelect';
 import { hasFeature } from '../lib/features';
 import { NoticeAlert, type Notice } from './shared/notice';
+import { FieldError } from '../components/ui/FieldError';
+import { fieldClassName, hasFieldErrors, requiredText, type FieldErrors } from '../lib/formValidation';
 import { __ } from '../lib/i18n';
 
 export function AccessGroupsPage() {
@@ -17,6 +19,7 @@ export function AccessGroupsPage() {
   const [description, setDescription] = useState('');
   const [members, setMembers] = useState<Array<{ type: string; value: string }>>([{ type: 'user', value: '' }]);
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   const load = () => api<Array<Record<string, unknown>>>('/access-groups').then(setRows);
   useEffect(() => {
@@ -33,6 +36,12 @@ export function AccessGroupsPage() {
   }
 
   const create = async () => {
+    const nameErr = requiredText(name, __('Enter an Access Group name.', 'ncdlabs-site-access-policies'));
+    const next: FieldErrors = nameErr ? { name: nameErr } : {};
+    setFieldErrors(next);
+    if (hasFieldErrors(next)) {
+      return;
+    }
     try {
       await api('/access-groups', {
         method: 'POST',
@@ -41,6 +50,7 @@ export function AccessGroupsPage() {
       setName('');
       setDescription('');
       setMembers([{ type: 'user', value: '' }]);
+      setFieldErrors({});
       setNotice({ message: 'Access group created.', variant: 'success' });
       await load();
     } catch (e) {
@@ -52,7 +62,20 @@ export function AccessGroupsPage() {
     <>
       <PageHeader title={__('Access Groups', 'ncdlabs-site-access-policies')} description={__('Reusable authorization collections (Pro).', 'ncdlabs-site-access-policies')} />
       <div className="wpapm-panel">
-        <div className="wpapm-field"><label>{__('Name', 'ncdlabs-site-access-policies')}</label><input value={name} onChange={(e) => setName(e.target.value)} /></div>
+        <div className={fieldClassName(fieldErrors.name)}>
+          <label htmlFor="wpapm-group-name">{__('Name', 'ncdlabs-site-access-policies')}</label>
+          <input
+            id="wpapm-group-name"
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+              setFieldErrors((prev) => ({ ...prev, name: '' }));
+            }}
+            aria-invalid={Boolean(fieldErrors.name)}
+            aria-describedby={fieldErrors.name ? 'wpapm-group-name-error' : undefined}
+          />
+          <FieldError id="wpapm-group-name-error">{fieldErrors.name}</FieldError>
+        </div>
         <div className="wpapm-field"><label>{__('Description', 'ncdlabs-site-access-policies')}</label><textarea value={description} onChange={(e) => setDescription(e.target.value)} /></div>
         <h3 className="wpapm-section-title">{__('Members', 'ncdlabs-site-access-policies')}</h3>
         {members.map((member, index) => (
@@ -128,7 +151,7 @@ export function AccessGroupsPage() {
         ))}
         <div className="wpapm-actions">
           <Button variant="secondary" onClick={() => setMembers((current) => [...current, { type: 'user', value: '' }])}>{__('Add member', 'ncdlabs-site-access-policies')}</Button>
-          <Button disabled={!name.trim()} onClick={() => void create()}>{__('Create group', 'ncdlabs-site-access-policies')}</Button>
+          <Button onClick={() => void create()}>{__('Create group', 'ncdlabs-site-access-policies')}</Button>
         </div>
         <NoticeAlert notice={notice} onDismiss={() => setNotice(null)} />
       </div>

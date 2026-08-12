@@ -19,7 +19,6 @@ final class DashboardService
     /** Stable widget ids reserved for future reorder/hide preferences (`wpapm-dashboard-widgets`). */
     public const WIDGET_IDS = [
         'status_hero',
-        'quick_actions',
         'health_cards',
         'recommendations',
         'checklist',
@@ -104,7 +103,6 @@ final class DashboardService
         $recommendations = $this->buildRecommendations($criticalAlerts, $onboarding, $enabled);
         $primaryAction = $this->primaryAction($maturity, $recommendations);
         $heroPepper = $this->heroPepper($maturity);
-        $quickActions = $this->quickActions($maturity, $onboarding);
         $healthCards = $this->healthCards(
             $enabled,
             $all,
@@ -135,14 +133,11 @@ final class DashboardService
             'primary_action' => $primaryAction,
             'primary_recommendation' => $this->primaryRecommendationCopy($maturity, $recommendations, $protection),
             'hero_pepper' => $heroPepper,
-            'quick_actions' => $quickActions,
             'health_cards' => $healthCards,
             'recommendations' => $recommendations,
             'checklist' => $checklist,
             'activity' => $activity,
-            'tip' => [
-                'message_key' => self::TIPS[(int) gmdate('z') % count(self::TIPS)],
-            ],
+            'tip' => $this->buildTip($recovery),
             'upgrade' => $upgrade,
             'widget_ids' => self::WIDGET_IDS,
             'widget_prefs_key' => 'wpapm-dashboard-widgets',
@@ -153,7 +148,7 @@ final class DashboardService
      * @param list<array<string, mixed>> $enabled
      * @param list<array<string, mixed>> $all
      * @param array{recovery_codes?: int, break_glass_configured?: bool, break_glass_enabled?: bool, ready?: bool} $recovery
-     * @return list<array{id: string, label: string, status: string, tone: string, detail: string}>
+     * @return list<array{id: string, label: string, status: string, tone: string, detail: string, action?: array{label: string, href: string}}>
      */
     public function buildChecklist(
         bool $https,
@@ -164,9 +159,11 @@ final class DashboardService
         bool $webauthn,
     ): array {
         $hasEnabled = $enabled !== [];
+        $hasPolicies = $all !== [];
         $authOk = $this->hasAuthenticationConfigured($enabled !== [] ? $enabled : $all);
         $recoveryReady = ! empty($recovery['ready']);
         $sessionsOk = $https || $activeSessions === 0;
+        $howToFix = __('How to fix', 'ncdlabs-site-access-policies');
 
         return [
             [
@@ -177,6 +174,16 @@ final class DashboardService
                 'detail' => $https
                     ? __('Site is served over HTTPS.', 'ncdlabs-site-access-policies')
                     : __('Passkeys and secure cookies need HTTPS in production.', 'ncdlabs-site-access-policies'),
+                ...(
+                    $https
+                        ? []
+                        : [
+                            'action' => [
+                                'label' => $howToFix,
+                                'href' => '/alerts/https_missing',
+                            ],
+                        ]
+                ),
             ],
             [
                 'id' => 'active_policy',
@@ -190,6 +197,18 @@ final class DashboardService
                         count($enabled)
                     )
                     : __('Enable at least one policy to enforce access rules.', 'ncdlabs-site-access-policies'),
+                ...(
+                    $hasEnabled
+                        ? []
+                        : [
+                            'action' => [
+                                'label' => $hasPolicies
+                                    ? __('View policies', 'ncdlabs-site-access-policies')
+                                    : __('Create policy', 'ncdlabs-site-access-policies'),
+                                'href' => $hasPolicies ? '/policies' : '/policies/new',
+                            ],
+                        ]
+                ),
             ],
             [
                 'id' => 'authentication',
@@ -198,7 +217,19 @@ final class DashboardService
                 'tone' => $authOk ? 'ok' : 'warn',
                 'detail' => $authOk
                     ? __('Active policies declare an authentication method.', 'ncdlabs-site-access-policies')
-                    : __('Add password, passkey, or WordPress login to your policies.', 'ncdlabs-site-access-policies'),
+                    : __('Add password or WordPress login to your policies. Passkeys are available in Pro.', 'ncdlabs-site-access-policies'),
+                ...(
+                    $authOk
+                        ? []
+                        : [
+                            'action' => [
+                                'label' => $hasPolicies
+                                    ? __('Edit policies', 'ncdlabs-site-access-policies')
+                                    : __('Create policy', 'ncdlabs-site-access-policies'),
+                                'href' => $hasPolicies ? '/policies' : '/policies/new',
+                            ],
+                        ]
+                ),
             ],
             [
                 'id' => 'recovery',
@@ -208,6 +239,16 @@ final class DashboardService
                 'detail' => $recoveryReady
                     ? __('Recovery codes or break-glass access is configured.', 'ncdlabs-site-access-policies')
                     : __('Add recovery codes or break-glass before passkey-only policies.', 'ncdlabs-site-access-policies'),
+                ...(
+                    $recoveryReady
+                        ? []
+                        : [
+                            'action' => [
+                                'label' => __('Set up recovery', 'ncdlabs-site-access-policies'),
+                                'href' => '/settings#recovery',
+                            ],
+                        ]
+                ),
             ],
             [
                 'id' => 'secure_sessions',
@@ -221,6 +262,16 @@ final class DashboardService
                             ? __('Active sessions without HTTPS are not fully secure.', 'ncdlabs-site-access-policies')
                             : __('No active sessions; enable HTTPS before going live.', 'ncdlabs-site-access-policies')
                     ),
+                ...(
+                    $sessionsOk
+                        ? []
+                        : [
+                            'action' => [
+                                'label' => $howToFix,
+                                'href' => '/alerts/https_missing',
+                            ],
+                        ]
+                ),
             ],
             [
                 'id' => 'passkey_readiness',
@@ -230,6 +281,16 @@ final class DashboardService
                 'detail' => $webauthn
                     ? __('WebAuthn is available in this environment.', 'ncdlabs-site-access-policies')
                     : __('Passkeys need HTTPS (or a local environment).', 'ncdlabs-site-access-policies'),
+                ...(
+                    $webauthn
+                        ? []
+                        : [
+                            'action' => [
+                                'label' => $howToFix,
+                                'href' => '/alerts/webauthn_unavailable',
+                            ],
+                        ]
+                ),
             ],
         ];
     }
@@ -430,7 +491,7 @@ final class DashboardService
                 'id' => 'setup_incomplete',
                 'code' => 'setup_incomplete',
                 'kind' => 'setup',
-                'title' => __('Finish site setup', 'ncdlabs-site-access-policies'),
+                'title' => __('Finish Site Setup', 'ncdlabs-site-access-policies'),
                 'summary' => __('Complete the setup assistant to finish configuring enforcement.', 'ncdlabs-site-access-policies'),
                 'message' => __('Complete the setup assistant to finish configuring enforcement.', 'ncdlabs-site-access-policies'),
                 'why' => __('Without a finished setup, access rules may not cover the paths you expect.', 'ncdlabs-site-access-policies'),
@@ -446,7 +507,7 @@ final class DashboardService
                 'id' => 'no_active_policy',
                 'code' => 'no_active_policy',
                 'kind' => 'setup',
-                'title' => __('Enable an access policy', 'ncdlabs-site-access-policies'),
+                'title' => __('Enable an Access Policy', 'ncdlabs-site-access-policies'),
                 'summary' => __('No enabled policies are enforcing access right now.', 'ncdlabs-site-access-policies'),
                 'message' => __('No enabled policies are enforcing access right now.', 'ncdlabs-site-access-policies'),
                 'why' => __('Visitors may reach restricted paths until at least one policy is enabled.', 'ncdlabs-site-access-policies'),
@@ -518,38 +579,6 @@ final class DashboardService
             'observe_mode' => __('Observe Mode is recording how policies would apply without blocking visitors.', 'ncdlabs-site-access-policies'),
             default => (string) ($protection['label'] ?? ''),
         };
-    }
-
-    /**
-     * @return list<array{id: string, label: string, href: string}>
-     */
-    private function quickActions(string $maturity, bool $onboarding): array
-    {
-        $actions = [];
-        if ($onboarding || $maturity === 'new_install' || $maturity === 'setup_in_progress') {
-            $actions[] = [
-                'id' => 'continue_setup',
-                'label' => __('Continue Setup', 'ncdlabs-site-access-policies'),
-                'href' => '/setup',
-            ];
-        }
-        $actions[] = [
-            'id' => 'create_policy',
-            'label' => __('Create Policy', 'ncdlabs-site-access-policies'),
-            'href' => '/policies/new',
-        ];
-        $actions[] = [
-            'id' => 'test_access',
-            'label' => __('Test Access Rules', 'ncdlabs-site-access-policies'),
-            'href' => '/simulator',
-        ];
-        $actions[] = [
-            'id' => 'site_health',
-            'label' => __('Review Site Health', 'ncdlabs-site-access-policies'),
-            'href' => '/diagnostics',
-        ];
-
-        return array_slice($actions, 0, 4);
     }
 
     /**
@@ -649,8 +678,10 @@ final class DashboardService
                     ! empty($recovery['ready']) ? __('ready', 'ncdlabs-site-access-policies') : __('missing', 'ncdlabs-site-access-policies')
                 ),
                 'action' => [
-                    'label' => __('Open diagnostics', 'ncdlabs-site-access-policies'),
-                    'href' => '/diagnostics',
+                    'label' => ! empty($recovery['ready'])
+                        ? __('Open diagnostics', 'ncdlabs-site-access-policies')
+                        : __('Set up recovery', 'ncdlabs-site-access-policies'),
+                    'href' => ! empty($recovery['ready']) ? '/diagnostics' : '/settings#recovery',
                 ],
             ],
         ];
@@ -665,7 +696,7 @@ final class DashboardService
         $addons = AddonRegistry::instance();
         if ($setupMode === 'idp' && ! $addons->has('identity_providers')) {
             return [
-                'title' => __('Connect an identity provider', 'ncdlabs-site-access-policies'),
+                'title' => __('Connect an Identity Provider', 'ncdlabs-site-access-policies'),
                 'body' => __('OIDC and SAML sign-in need the Premium companion (Enterprise).', 'ncdlabs-site-access-policies'),
                 'href' => (string) ($license['upgrade_url'] ?? $addons->upgradeUrl('enterprise')),
                 'message_key' => 'upgrade.feature',
@@ -673,5 +704,24 @@ final class DashboardService
         }
 
         return null;
+    }
+
+    /**
+     * @param array{ready?: bool} $recovery
+     * @return array{message_key: string, action?: array{label: string, href: string}}
+     */
+    private function buildTip(array $recovery): array
+    {
+        $messageKey = self::TIPS[(int) gmdate('z') % count(self::TIPS)];
+        $tip = ['message_key' => $messageKey];
+
+        if ($messageKey === 'dashboard.tip.recovery' && empty($recovery['ready'])) {
+            $tip['action'] = [
+                'label' => __('Set up recovery', 'ncdlabs-site-access-policies'),
+                'href' => '/settings#recovery',
+            ];
+        }
+
+        return $tip;
     }
 }

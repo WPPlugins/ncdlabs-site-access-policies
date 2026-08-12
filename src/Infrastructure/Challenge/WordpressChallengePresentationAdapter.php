@@ -30,19 +30,8 @@ final class WordpressChallengePresentationAdapter implements ChallengePresentati
 
     public function presentWordpressLoginRedirect(ChallengeDecision $decision, array $presentationPolicy): void
     {
-        $redirects = $this->redirects ?? new SafeRedirect();
-        $return = $redirects->currentRequestUrl();
-        $confirmed = (string) (($presentationPolicy['behavior']['login_url'] ?? '') ?: '');
-        $login = \WPAccessPolicyManager\Support\LoginUrl::buildRedirectUrl($confirmed, $return);
-        if (! headers_sent()) {
-            // Login redirects are always temporary navigations (never 401).
-            status_header(302);
-            if ($decision->noCache && function_exists('nocache_headers')) {
-                nocache_headers();
-            }
-        }
-        wp_safe_redirect($login, 302);
-        exit;
+        // Legacy presentation type — always render the HTML challenge with method links.
+        $this->presentHtmlChallenge($decision, $presentationPolicy);
     }
 
     public function presentJsonUnauthorized(ChallengeDecision $decision): void

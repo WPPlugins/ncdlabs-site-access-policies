@@ -226,6 +226,11 @@
   cursor: not-allowed;
 }
 
+.wpapm-setup-card.disabled a.wpapm-badge--upgrade {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
 .wpapm-setup-card-top {
   display: flex;
   justify-content: space-between;

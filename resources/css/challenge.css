@@ -87,6 +87,53 @@
   background: var(--wpapm-accent-hover);
 }
 
+.wpapm-challenge-methods {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.wpapm-challenge-action {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: var(--wpapm-radius-md);
+  background: var(--wpapm-accent);
+  color: var(--wpapm-accent-text);
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 0;
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.wpapm-challenge-action:hover {
+  background: var(--wpapm-accent-hover);
+  color: var(--wpapm-accent-text);
+}
+
+.wpapm-challenge-action--secondary,
+.wpapm-challenge button.wpapm-challenge-action--secondary:not(.wpapm-password-input__toggle) {
+  background: transparent;
+  border: 1px solid var(--wpapm-border);
+  color: var(--wpapm-text);
+}
+
+.wpapm-challenge-action--secondary:hover,
+.wpapm-challenge button.wpapm-challenge-action--secondary:not(.wpapm-password-input__toggle):hover {
+  background: color-mix(in srgb, var(--wpapm-canvas) 70%, white);
+  color: var(--wpapm-text);
+}
+
+.wpapm-challenge-method--password form,
+.wpapm-challenge-method--email form {
+  margin: 0;
+}
+
 .wpapm-challenge button.secondary:not(.wpapm-password-input__toggle) {
   background: transparent;
   border: 1px solid var(--wpapm-border);
@@ -100,17 +147,6 @@
 .wpapm-challenge .wpapm-password-input__toggle:hover {
   color: var(--wpapm-text);
   background: color-mix(in srgb, var(--wpapm-canvas) 70%, white);
-}
-
-.wpapm-challenge .alt {
-  margin-top: 14px;
-  text-align: center;
-}
-
-.wpapm-challenge .alt a {
-  color: var(--wpapm-accent);
-  text-decoration: none;
-  font-size: 0.9rem;
 }
 
 .wpapm-challenge .err {

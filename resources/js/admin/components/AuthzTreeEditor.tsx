@@ -1,6 +1,7 @@
 import type { AuthzNode, AuthzPredType } from '../lib/authzTree';
 import { pred, summarizeAuthz } from '../lib/authzTree';
-import { companionRequirementLabel, hasFeature } from '../lib/features';
+import { companionRequirementLabel, featureTier, hasFeature } from '../lib/features';
+import { EditionBadge, LockedEditionPills } from './ui/EditionBadge';
 import { Button } from './ui/Button';
 import { UserMultiSelect } from './ui/UserMultiSelect';
 import { RoleMultiSelect } from './ui/RoleMultiSelect';
@@ -26,7 +27,7 @@ const LEAF_OPTIONS: LeafOption[] = [
   { type: 'roles', label: __('Roles', 'ncdlabs-site-access-policies') },
   { type: 'capabilities', label: __('Capabilities', 'ncdlabs-site-access-policies') },
   { type: 'password_holder', label: __('Password holder', 'ncdlabs-site-access-policies') },
-  { type: 'passkey_holder', label: __('Passkey holder', 'ncdlabs-site-access-policies') },
+  { type: 'passkey_holder', label: __('Passkey holder', 'ncdlabs-site-access-policies'), feature: 'passkeys' },
   { type: 'authorized_user_record', label: __('Authorized user record', 'ncdlabs-site-access-policies') },
   { type: 'email_domain', label: __('Email domain', 'ncdlabs-site-access-policies'), feature: 'email_domains' },
   { type: 'access_group_ids', label: __('Access groups', 'ncdlabs-site-access-policies'), feature: 'access_groups' },
@@ -113,9 +114,20 @@ function PredEditor({
           );
         })}
       </select>
+      {LEAF_OPTIONS.some((o) => o.feature && !leafAvailable(o)) ? (
+        <p className="wpapm-field-hint">
+          {__('Some condition types need Premium.', 'ncdlabs-site-access-policies')}{' '}
+          <LockedEditionPills
+            editions={LEAF_OPTIONS.filter((o) => o.feature && !leafAvailable(o)).map((o) => featureTier(o.feature as string))}
+          />
+        </p>
+      ) : null}
       {selectedLocked && selectedOption?.feature ? (
         <p className="wpapm-field-hint">
-          Not in Free — needs {companionRequirementLabel(selectedOption.feature)}, or pick another type.
+          {__('This type needs', 'ncdlabs-site-access-policies')}{' '}
+          <EditionBadge edition={featureTier(selectedOption.feature)} />
+          {' — '}
+          {__('pick another type.', 'ncdlabs-site-access-policies')}
         </p>
       ) : null}
       {node.type === 'user_ids' ? (

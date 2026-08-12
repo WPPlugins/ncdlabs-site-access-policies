@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { PageHeader } from '../components/layout/PageHeader';
 import { Alert } from '../components/feedback/Alert';
@@ -36,6 +37,19 @@ type PolicyAnalysis = {
   can_activate?: boolean;
 };
 
+type DiagnosticItem = {
+  id: string;
+  code?: string;
+  title?: string;
+  message?: string;
+  severity?: 'critical' | 'warning' | string;
+  policy_id?: number | null;
+  meta?: string | null;
+  autofix_available?: boolean;
+  href?: string;
+  remediate_label?: string;
+};
+
 type DiagnosticsData = {
   wordpress_version?: string;
   php_version?: string;
@@ -48,6 +62,7 @@ type DiagnosticsData = {
   plugin_version?: string;
   edition?: string;
   staging_recommendations?: StagingTip[];
+  diagnostic_items?: DiagnosticItem[];
   scim?: { enabled?: boolean; token_present?: boolean };
   ldap_extension?: boolean;
   licensing_note?: string;
@@ -60,6 +75,7 @@ type Check = {
   state: string;
   detail: string;
   tone: StatusTone;
+  action?: { label: string; href: string };
 };
 
 const TONE_RANK: Record<StatusTone, number> = {
@@ -94,7 +110,31 @@ function stagingTone(severity: string | undefined): StatusTone {
   return 'info';
 }
 
-function buildChecks(data: DiagnosticsData): Check[] {
+function diagnosticTone(severity: string | undefined): StatusTone {
+  if (severity === 'critical') return 'fail';
+  if (severity === 'warning') return 'warn';
+  return 'info';
+}
+
+function buildChecks(data: DiagnosticsData, diagnosticItems: DiagnosticItem[]): Check[] {
+  const itemByCode = new Map<string, DiagnosticItem>();
+  for (const item of diagnosticItems) {
+    if (item.code && !itemByCode.has(item.code)) {
+      itemByCode.set(item.code, item);
+    }
+  }
+  const firstPolicyItem = diagnosticItems.find((item) => item.policy_id);
+  const firstStagingItem = diagnosticItems.find((item) => item.id.startsWith('staging_'));
+
+  const linkFor = (code: string, fallback?: DiagnosticItem): Check['action'] => {
+    const item = itemByCode.get(code) ?? fallback;
+    if (!item?.href) return undefined;
+    return {
+      href: item.href,
+      label: item.remediate_label ?? __('How to fix', 'ncdlabs-site-access-policies'),
+    };
+  };
+
   const recovery = data.recovery ?? {};
   const analysis = data.policy_analysis ?? {};
   const errors = analysis.errors ?? [];
@@ -121,6 +161,7 @@ function buildChecks(data: DiagnosticsData): Check[] {
         ? 'Site is served over HTTPS.'
         : 'Passkeys and secure cookies need HTTPS in production.',
       tone: data.https ? 'ok' : 'warn',
+      action: data.https ? undefined : linkFor('https_missing'),
     },
     {
       id: 'webauthn',
@@ -130,6 +171,7 @@ function buildChecks(data: DiagnosticsData): Check[] {
         ? `Ceremony ${data.webauthn_ceremony ?? 'ready'}.`
         : 'WebAuthn is not available in this environment.',
       tone: data.webauthn_available ? 'ok' : 'fail',
+      action: data.webauthn_available ? undefined : linkFor('webauthn_unavailable'),
     },
     {
       id: 'recovery',
@@ -139,6 +181,7 @@ function buildChecks(data: DiagnosticsData): Check[] {
         ? `${recovery.recovery_codes ?? 0} recovery code(s); break-glass ${recovery.break_glass_enabled ? 'enabled' : recovery.break_glass_configured ? 'configured' : 'not set'}.`
         : 'Add recovery codes or break-glass before passkey-only policies.',
       tone: recovery.ready ? 'ok' : 'warn',
+      action: recovery.ready ? undefined : linkFor('recovery_missing'),
     },
     {
       id: 'policies',
@@ -156,10 +199,19 @@ function buildChecks(data: DiagnosticsData): Check[] {
             ? 'Review shadowed scopes, missing auth, or password assignments.'
             : 'No policy consistency errors or warnings.',
       tone: errors.length > 0 ? 'fail' : warnings.length > 0 ? 'warn' : 'ok',
+      action:
+        errors.length > 0 || warnings.length > 0
+          ? firstPolicyItem?.href
+            ? {
+                href: firstPolicyItem.href,
+                label: firstPolicyItem.remediate_label ?? __('How to fix', 'ncdlabs-site-access-policies'),
+              }
+            : undefined
+          : undefined,
     },
     {
       id: 'cache',
-      title: __('Object cache', 'ncdlabs-site-access-policies'),
+      title: __('Object Cache', 'ncdlabs-site-access-policies'),
       state: data.object_cache ? 'External' : 'Default',
       detail: data.object_cache
         ? 'Persistent object cache is active.'
@@ -172,6 +224,15 @@ function buildChecks(data: DiagnosticsData): Check[] {
       state: TONE_LABEL[stagingWorst],
       detail: stagingDetail,
       tone: stagingWorst,
+      action:
+        stagingWorst === 'warn' || stagingWorst === 'fail'
+          ? firstStagingItem?.href
+            ? {
+                href: firstStagingItem.href,
+                label: firstStagingItem.remediate_label ?? __('How to fix', 'ncdlabs-site-access-policies'),
+              }
+            : undefined
+          : undefined,
     },
     {
       id: 'runtime',
@@ -182,7 +243,7 @@ function buildChecks(data: DiagnosticsData): Check[] {
     },
     {
       id: 'enterprise',
-      title: __('Enterprise hooks', 'ncdlabs-site-access-policies'),
+      title: __('Enterprise Hooks', 'ncdlabs-site-access-policies'),
       state: data.scim?.enabled ? 'SCIM on' : 'SCIM off',
       detail: data.scim?.enabled
         ? data.scim.token_present
@@ -190,6 +251,7 @@ function buildChecks(data: DiagnosticsData): Check[] {
           : 'SCIM is enabled but no token hash is stored.'
         : 'Identity provider and SCIM summaries are in technical details.',
       tone: data.scim?.enabled && !data.scim.token_present ? 'warn' : 'info',
+      action: data.scim?.enabled && !data.scim.token_present ? linkFor('scim_token_missing') : undefined,
     },
   ];
 }
@@ -226,6 +288,7 @@ function pepperForTone(tone: StatusTone): { pose: PepperPose; caption: string } 
 }
 
 export function DiagnosticsPage() {
+  const navigate = useNavigate();
   const [data, setData] = useState<DiagnosticsData | null>(null);
   const [error, setError] = useState('');
   const [liveTracing, setLiveTracing] = useState(false);
@@ -251,7 +314,8 @@ export function DiagnosticsPage() {
       });
   }, []);
 
-  const checks = useMemo(() => (data ? buildChecks(data) : []), [data]);
+  const diagnosticItems = useMemo(() => data?.diagnostic_items ?? [], [data?.diagnostic_items]);
+  const checks = useMemo(() => (data ? buildChecks(data, diagnosticItems) : []), [data, diagnosticItems]);
   const overall = useMemo(
     () => worstTone(checks.filter((check) => check.tone !== 'info').map((check) => check.tone)),
     [checks],
@@ -262,30 +326,18 @@ export function DiagnosticsPage() {
     return next;
   }, [checks]);
 
-  const analysis = data?.policy_analysis ?? {};
-  const issues: Array<{ tone: StatusTone; message: string; meta?: string }> = [];
-  for (const item of analysis.errors ?? []) {
-    issues.push({
-      tone: 'fail',
-      message: item.message ?? 'Policy error',
-      meta: item.policy_id ? `Policy #${item.policy_id}` : item.code,
-    });
-  }
-  for (const item of analysis.warnings ?? []) {
-    issues.push({
-      tone: 'warn',
-      message: item.message ?? 'Policy warning',
-      meta: item.policy_id ? `Policy #${item.policy_id}` : item.code,
-    });
-  }
-  for (const tip of data?.staging_recommendations ?? []) {
-    if (tip.id === 'ok') continue;
-    issues.push({
-      tone: stagingTone(tip.severity),
-      message: tip.message ?? 'Staging recommendation',
-      meta: tip.id,
-    });
-  }
+  const issues = useMemo(
+    () =>
+      diagnosticItems.map((item) => ({
+        id: item.id,
+        tone: diagnosticTone(item.severity),
+        message: item.message ?? item.title ?? 'Diagnostic finding',
+        meta: item.meta ?? (item.policy_id ? `Policy #${item.policy_id}` : item.code),
+        href: item.href,
+        remediate_label: item.remediate_label ?? 'How to fix',
+      })),
+    [diagnosticItems],
+  );
 
   if (error) {
     return (
@@ -313,7 +365,7 @@ export function DiagnosticsPage() {
     <>
       <PageHeader
         title={__('Diagnostics', 'ncdlabs-site-access-policies')}
-        description={__('Live health lights for HTTPS, passkeys, recovery, and policy consistency.', 'ncdlabs-site-access-policies')}
+        description={__('Live health lights for HTTPS, Pro passkeys, recovery, and policy consistency.', 'ncdlabs-site-access-policies')}
         status={<Badge tone={TONE_BADGE[overall]}>{TONE_LABEL[overall]}</Badge>}
       />
 
@@ -321,7 +373,7 @@ export function DiagnosticsPage() {
         <StatusLight tone={overall} pulse={overall === 'fail' || overall === 'warn'} label={`Overall ${TONE_LABEL[overall]}`} />
         <div>
           <h2 className="wpapm-section-title" style={{ margin: 0 }}>
-            System status: {TONE_LABEL[overall]}
+            System Status: {TONE_LABEL[overall]}
           </h2>
           <p className="wpapm-section-lead" style={{ marginBottom: 0 }}>
             {__('Monitoring snapshot from this WordPress site.', 'ncdlabs-site-access-policies')}
@@ -344,21 +396,33 @@ export function DiagnosticsPage() {
             </div>
             <p className="wpapm-status-card__state">{check.state}</p>
             <p className="wpapm-status-card__detail">{check.detail}</p>
+            {check.action && (check.tone === 'warn' || check.tone === 'fail') ? (
+              <div className="wpapm-status-card__action">
+                <Button variant="link" size="compact" onClick={() => navigate(check.action!.href)}>
+                  {check.action.label}
+                </Button>
+              </div>
+            ) : null}
           </div>
         ))}
       </div>
 
       {issues.length > 0 ? (
         <div className="wpapm-panel">
-          <h2 className="wpapm-section-title">{__('Attention items', 'ncdlabs-site-access-policies')}</h2>
+          <h2 className="wpapm-section-title">{__('Attention Items', 'ncdlabs-site-access-policies')}</h2>
           <p className="wpapm-section-lead">{__('Policy and staging findings that need a closer look.', 'ncdlabs-site-access-policies')}</p>
           <ul className="wpapm-issue-list">
-            {issues.map((issue, index) => (
-              <li key={`${issue.meta ?? 'issue'}-${index}`} className="wpapm-issue-list__item">
+            {issues.map((issue) => (
+              <li key={issue.id} className="wpapm-issue-list__item">
                 <StatusLight tone={issue.tone} label={TONE_LABEL[issue.tone]} />
                 <div className="wpapm-status-row__body">
                   <p className="wpapm-status-row__label">{issue.message}</p>
                   {issue.meta ? <p className="wpapm-status-row__detail">{issue.meta}</p> : null}
+                  {issue.href ? (
+                    <Button variant="link" size="compact" onClick={() => navigate(issue.href!)}>
+                      {issue.remediate_label}
+                    </Button>
+                  ) : null}
                 </div>
               </li>
             ))}
@@ -366,7 +430,7 @@ export function DiagnosticsPage() {
         </div>
       ) : (
         <div className="wpapm-panel">
-          <h2 className="wpapm-section-title">{__('Attention items', 'ncdlabs-site-access-policies')}</h2>
+          <h2 className="wpapm-section-title">{__('Attention Items', 'ncdlabs-site-access-policies')}</h2>
           <p className="wpapm-section-lead">{__('No policy errors, warnings, or staging alerts.', 'ncdlabs-site-access-policies')}</p>
         </div>
       )}

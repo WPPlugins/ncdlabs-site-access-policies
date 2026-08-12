@@ -8,6 +8,23 @@ import { Button } from '../components/ui/Button';
 import { PasswordInput } from '../components/ui/PasswordInput';
 import { UserMultiSelect } from '../components/ui/UserMultiSelect';
 import { RoleMultiSelect } from '../components/ui/RoleMultiSelect';
+import { hasFeature } from '../lib/features';
+import { EditionBadge, GatedCheckbox, LockedEditionPills } from '../components/ui/EditionBadge';
+import { FieldError } from '../components/ui/FieldError';
+import {
+  emailDomainError,
+  fieldClassName,
+  focusFirstError,
+  hasFieldErrors,
+  IDLE_TIMEOUT_MIN_SECONDS,
+  loginUrlError,
+  minNumberError,
+  passwordError,
+  requiredText,
+  SESSION_DURATION_MIN_SECONDS,
+  setupScopeError,
+  type FieldErrors,
+} from '../lib/formValidation';
 import { __ } from '../lib/i18n';
 
 export type SetupAxisOption = {
@@ -81,20 +98,24 @@ export const defaultDraft = (): Draft => ({
 
 export function draftPayload(recipe: string, draft: Draft) {
   const userIds = [...new Set(draft.user_ids.filter((n) => Number.isFinite(n) && n > 0))];
+  const passkeysUnlocked = hasFeature('passkeys');
+  const auth_methods = passkeysUnlocked
+    ? draft.auth_methods
+    : draft.auth_methods.filter((method) => method !== 'passkey');
 
   return {
     recipe,
     mode: recipe,
     who: draft.who,
     posture: draft.posture,
-    auth_methods: draft.auth_methods,
+    auth_methods,
     auth_mode: draft.auth_mode,
     scope_type: draft.scope_type,
     scope_value: draft.scope_value,
     roles: draft.roles,
     user_ids: userIds,
     password: draft.password,
-    include_passkey: draft.include_passkey,
+    include_passkey: passkeysUnlocked && draft.include_passkey,
     deny_default: draft.posture === 'lockdown',
     global_observe: draft.posture === 'observe',
     session_duration: draft.session_duration,
@@ -160,6 +181,99 @@ export function draftNeedsWordPressLogin(draft: Draft): boolean {
   return draft.who === 'custom' && draft.auth_methods.includes('wordpress_login');
 }
 
+const SETUP_FIELD_IDS: Record<string, string> = {
+  scope_value: 'wpapm-scope-value',
+  password: 'wpapm-setup-password',
+  auth_methods: 'wpapm-setup-auth-methods',
+  user_ids: 'wpapm-user-ids',
+  roles: 'wpapm-roles',
+  email_domain: 'wpapm-email-domain',
+  group_name: 'wpapm-group-name',
+  login_url: 'wpapm-setup-login-url',
+  session_duration: 'wpapm-session',
+  idle_timeout: 'wpapm-idle',
+};
+
+export function validateSetupDraft(
+  draft: Draft,
+  options: { showLoginUrl?: boolean; showSession?: boolean } = {}
+): FieldErrors {
+  const errors: FieldErrors = {};
+  const scope = setupScopeError(draft.scope_type, draft.scope_value);
+  if (scope) {
+    errors.scope_value = scope;
+  }
+
+  if (draft.who === 'gate') {
+    const pw = passwordError(draft.password);
+    if (pw) {
+      errors.password = pw;
+    }
+  }
+
+  if (draft.who === 'custom' && draft.auth_methods.length === 0) {
+    errors.auth_methods = __('Select at least one sign-in method.', 'ncdlabs-site-access-policies');
+  }
+
+  if (draft.who === 'users' && draft.user_ids.length === 0) {
+    errors.user_ids = __('Authorize at least one WordPress user.', 'ncdlabs-site-access-policies');
+  }
+
+  if (draft.who === 'roles' && draft.roles.length === 0) {
+    errors.roles = __('Select at least one role.', 'ncdlabs-site-access-policies');
+  }
+
+  if (draft.who === 'custom' && draft.authz_mode === 'default_deny') {
+    if (draft.roles.length === 0 && draft.user_ids.length === 0) {
+      errors.roles = __('Select at least one role or user.', 'ncdlabs-site-access-policies');
+      errors.user_ids = __('Select at least one role or user.', 'ncdlabs-site-access-policies');
+    }
+  }
+
+  if (draft.who === 'email_domain') {
+    const domain = emailDomainError(draft.email_domain);
+    if (domain) {
+      errors.email_domain = domain;
+    }
+  }
+
+  if (draft.who === 'access_groups') {
+    const group = requiredText(draft.group_name, __('Enter an Access Group name.', 'ncdlabs-site-access-policies'));
+    if (group) {
+      errors.group_name = group;
+    }
+  }
+
+  const showLoginUrl = options.showLoginUrl ?? draftNeedsWordPressLogin(draft);
+  if (showLoginUrl) {
+    const login = loginUrlError(draft.login_url);
+    if (login) {
+      errors.login_url = login;
+    }
+  }
+
+  if (options.showSession !== false) {
+    const session = minNumberError(
+      draft.session_duration,
+      SESSION_DURATION_MIN_SECONDS,
+      __('Session duration must be at least 300 seconds.', 'ncdlabs-site-access-policies')
+    );
+    if (session) {
+      errors.session_duration = session;
+    }
+    const idle = minNumberError(
+      draft.idle_timeout,
+      IDLE_TIMEOUT_MIN_SECONDS,
+      __('Idle timeout must be at least 60 seconds.', 'ncdlabs-site-access-policies')
+    );
+    if (idle) {
+      errors.idle_timeout = idle;
+    }
+  }
+
+  return errors;
+}
+
 export function SetupWizardPage() {
   const navigate = useNavigate();
   const [recipes, setRecipes] = useState<SetupRecipe[]>([]);
@@ -172,12 +286,33 @@ export function SetupWizardPage() {
   const [note, setNote] = useState('');
   const [composedLabel, setComposedLabel] = useState('');
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [detectedLoginPath, setDetectedLoginPath] = useState('/wp-login.php');
 
   const selected = useMemo(() => recipes.find((m) => m.id === recipeId) || null, [recipes, recipeId]);
   const showLoginUrl = draftNeedsWordPressLogin(draft);
+  const passkeysUnlocked = hasFeature('passkeys');
+  const resolvedWhoOptions = useMemo<SetupAxisOption[]>(
+    () =>
+      whoOptions.length
+        ? whoOptions
+        : [
+            { id: 'gate', label: __('Shared password', 'ncdlabs-site-access-policies'), available: true },
+            { id: 'staff', label: __('Any logged-in user', 'ncdlabs-site-access-policies'), available: true },
+            { id: 'users', label: __('Specific users', 'ncdlabs-site-access-policies'), available: true },
+            { id: 'roles', label: __('Specific roles', 'ncdlabs-site-access-policies'), available: true },
+            { id: 'custom', label: __('Custom (methods + authorization)', 'ncdlabs-site-access-policies'), available: true },
+            { id: 'email_domain', label: __('Email domain', 'ncdlabs-site-access-policies'), available: false, edition: 'pro' },
+            { id: 'access_groups', label: __('Access groups', 'ncdlabs-site-access-policies'), available: false, edition: 'pro' },
+            { id: 'idp', label: __('Identity provider (SSO)', 'ncdlabs-site-access-policies'), available: false, edition: 'enterprise' },
+          ],
+    [whoOptions]
+  );
+  const lockedWhoEditions = resolvedWhoOptions
+    .filter((opt) => opt.available === false)
+    .map((opt) => opt.upgrade || opt.edition);
 
   useEffect(() => {
     api<{
@@ -209,11 +344,19 @@ export function SetupWizardPage() {
     setDraft((d) => (d.login_url.trim() === '' ? { ...d, login_url: detectedLoginPath } : d));
   }, [showLoginUrl, detectedLoginPath]);
 
+  const clearFieldError = (key: string) => {
+    setFieldErrors((prev) => (prev[key] ? { ...prev, [key]: '' } : prev));
+  };
+
   const setField = <K extends keyof Draft>(key: K, value: Draft[K]) => {
     setDraft((d) => ({ ...d, [key]: value }));
+    clearFieldError(String(key));
   };
 
   const toggleMethod = (method: string) => {
+    if (method === 'passkey' && !hasFeature('passkeys')) {
+      return;
+    }
     setDraft((d) => {
       const has = d.auth_methods.includes(method);
       const next = has ? d.auth_methods.filter((m) => m !== method) : [...d.auth_methods, method];
@@ -224,12 +367,18 @@ export function SetupWizardPage() {
           : d.login_url;
       return { ...d, auth_methods, login_url };
     });
+    clearFieldError('auth_methods');
   };
+
+  const showAxes = selected && selected.id !== 'idp';
+  const showSession = selected && selected.id !== 'idp' && !(draft.who === 'none' && draft.posture === 'observe');
+  const summary = composeSummary(draft);
 
   const chooseRecipe = (recipe: SetupRecipe) => {
     if (!recipe.available) return;
     setRecipeId(recipe.id);
     setError('');
+    setFieldErrors({});
     setDraft(draftFromRecipe(recipe));
     setPhase('configure');
   };
@@ -237,11 +386,22 @@ export function SetupWizardPage() {
   const resetForm = () => {
     if (!selected) return;
     setError('');
+    setFieldErrors({});
     setDraft(draftFromRecipe(selected));
   };
 
   const goConfirm = async () => {
     if (!recipeId) return;
+    const nextErrors = validateSetupDraft(draft, {
+      showLoginUrl,
+      showSession: Boolean(showSession),
+    });
+    setFieldErrors(nextErrors);
+    if (hasFieldErrors(nextErrors)) {
+      setError('');
+      focusFirstError(nextErrors, SETUP_FIELD_IDS);
+      return;
+    }
     setBusy(true);
     setError('');
     try {
@@ -266,6 +426,17 @@ export function SetupWizardPage() {
 
   const apply = async () => {
     if (!recipeId) return;
+    const nextErrors = validateSetupDraft(draft, {
+      showLoginUrl,
+      showSession: Boolean(showSession),
+    });
+    setFieldErrors(nextErrors);
+    if (hasFieldErrors(nextErrors)) {
+      setError('');
+      setPhase('configure');
+      focusFirstError(nextErrors, SETUP_FIELD_IDS);
+      return;
+    }
     setBusy(true);
     setError('');
     try {
@@ -293,10 +464,6 @@ export function SetupWizardPage() {
       setBusy(false);
     }
   };
-
-  const showAxes = selected && selected.id !== 'idp';
-  const showSession = selected && selected.id !== 'idp' && !(draft.who === 'none' && draft.posture === 'observe');
-  const summary = composeSummary(draft);
 
   return (
     <div className="wpapm-setup">
@@ -352,52 +519,81 @@ export function SetupWizardPage() {
           <div className="wpapm-setup-intro">
             <PepperGuide context={{ page: 'setup' }} size="medium" compact />
             <div>
-              <h2 className="wpapm-section-title">{__('How should access work?', 'ncdlabs-site-access-policies')}</h2>
+              <h2 className="wpapm-section-title">{__('How Should Access Work?', 'ncdlabs-site-access-policies')}</h2>
               <p className="wpapm-section-lead">
                 {__('Pick a starting recipe. You can combine scope and access next.', 'ncdlabs-site-access-policies')}
               </p>
             </div>
           </div>
           <div className="wpapm-setup-grid">
-            {recipes.map((recipe) => (
-              <button
-                key={recipe.id}
-                type="button"
-                className={`wpapm-setup-card${!recipe.available ? ' disabled' : ''}${
-                  lastSetupMode === recipe.id ? ' wpapm-setup-card--last' : ''
-                }`}
-                disabled={!recipe.available}
-                onClick={() => chooseRecipe(recipe)}
-                aria-disabled={!recipe.available}
-              >
-                <div className="wpapm-setup-card-top">
-                  <strong>{recipe.label}</strong>
-                  {recipe.edition !== 'free' ? <span className="wpapm-badge">{recipe.edition}</span> : null}
-                  {lastSetupMode === recipe.id ? <span className="wpapm-badge">{__('Last used', 'ncdlabs-site-access-policies')}</span> : null}
-                </div>
-                <p>{recipe.description}</p>
-                {!recipe.available ? (
-                  <span className="wpapm-setup-upgrade">
-                    Premium ({recipe.upgrade || recipe.edition}) — not in Free
-                  </span>
-                ) : (
-                  <span className="wpapm-setup-cta">{__('Select', 'ncdlabs-site-access-policies')}</span>
-                )}
-              </button>
-            ))}
+            {recipes.map((recipe) => {
+              const editionKey = recipe.upgrade || recipe.edition;
+              const locked = !recipe.available;
+              const last = lastSetupMode === recipe.id;
+              const inner = (
+                <>
+                  <div className="wpapm-setup-card-top">
+                    <strong>{recipe.label}</strong>
+                    {recipe.edition !== 'free' ? (
+                      locked ? (
+                        <EditionBadge edition={editionKey} />
+                      ) : (
+                        <span className="wpapm-badge">{recipe.edition}</span>
+                      )
+                    ) : null}
+                    {last ? <span className="wpapm-badge">{__('Last used', 'ncdlabs-site-access-policies')}</span> : null}
+                  </div>
+                  <p>{recipe.description}</p>
+                  {locked ? (
+                    <span className="wpapm-setup-upgrade">{__('Not in Free', 'ncdlabs-site-access-policies')}</span>
+                  ) : (
+                    <span className="wpapm-setup-cta">{__('Select', 'ncdlabs-site-access-policies')}</span>
+                  )}
+                </>
+              );
+              if (locked) {
+                return (
+                  <div
+                    key={recipe.id}
+                    className={`wpapm-setup-card disabled${last ? ' wpapm-setup-card--last' : ''}`}
+                    aria-disabled="true"
+                  >
+                    {inner}
+                  </div>
+                );
+              }
+              return (
+                <button
+                  key={recipe.id}
+                  type="button"
+                  className={`wpapm-setup-card${last ? ' wpapm-setup-card--last' : ''}`}
+                  onClick={() => chooseRecipe(recipe)}
+                >
+                  {inner}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
 
       {phase === 'configure' && selected && (
-        <div className="wpapm-panel">
+        <form
+          className="wpapm-panel"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void goConfirm();
+          }}
+          noValidate
+        >
           <h2 className="wpapm-section-title">{selected.label}</h2>
           <p className="wpapm-section-lead">{selected.description}</p>
           {showAxes ? <p className="wpapm-section-lead">{summary}</p> : null}
 
           {selected.id === 'idp' ? (
             <p className="wpapm-field-hint">
-              {__('SSO setup uses the Premium companion (Enterprise).', 'ncdlabs-site-access-policies')}
+              {__('SSO setup uses the Premium companion.', 'ncdlabs-site-access-policies')}{' '}
+              <EditionBadge edition="enterprise" />
             </p>
           ) : null}
 
@@ -417,14 +613,17 @@ export function SetupWizardPage() {
                 </select>
               </div>
               {draft.scope_type !== 'entire_site' ? (
-                <div className="wpapm-field">
+                <div className={fieldClassName(fieldErrors.scope_value)}>
                   <label htmlFor="wpapm-scope-value">{__('Scope value', 'ncdlabs-site-access-policies')}</label>
                   <input
                     id="wpapm-scope-value"
                     value={draft.scope_value}
                     onChange={(e) => setField('scope_value', e.target.value)}
                     placeholder={draft.scope_type === 'path' ? '/private/*' : 'staging.example.com'}
+                    aria-invalid={Boolean(fieldErrors.scope_value)}
+                    aria-describedby={fieldErrors.scope_value ? 'wpapm-scope-value-error' : undefined}
                   />
+                  <FieldError id="wpapm-scope-value-error">{fieldErrors.scope_value}</FieldError>
                 </div>
               ) : null}
 
@@ -435,6 +634,7 @@ export function SetupWizardPage() {
                   value={draft.who === 'none' ? 'none' : draft.who}
                   onChange={(e) => {
                     const who = e.target.value;
+                    setFieldErrors({});
                     setDraft((d) => ({
                       ...d,
                       who,
@@ -451,19 +651,7 @@ export function SetupWizardPage() {
                   {draft.who === 'none' || selected.id === 'observe' ? (
                     <option value="none">{__('Observe only (no gate)', 'ncdlabs-site-access-policies')}</option>
                   ) : null}
-                  {(whoOptions.length
-                    ? whoOptions
-                    : [
-                        { id: 'gate', label: __('Shared password', 'ncdlabs-site-access-policies'), available: true },
-                        { id: 'staff', label: __('Any logged-in user', 'ncdlabs-site-access-policies'), available: true },
-                        { id: 'users', label: __('Specific users', 'ncdlabs-site-access-policies'), available: true },
-                        { id: 'roles', label: __('Specific roles', 'ncdlabs-site-access-policies'), available: true },
-                        { id: 'custom', label: __('Custom (methods + authorization)', 'ncdlabs-site-access-policies'), available: true },
-                        { id: 'email_domain', label: __('Email domain', 'ncdlabs-site-access-policies'), available: false, edition: 'pro' },
-                        { id: 'access_groups', label: __('Access groups', 'ncdlabs-site-access-policies'), available: false, edition: 'pro' },
-                        { id: 'idp', label: __('Identity provider (SSO)', 'ncdlabs-site-access-policies'), available: false, edition: 'enterprise' },
-                      ]
-                  ).map((opt) => (
+                  {resolvedWhoOptions.map((opt) => (
                     <option key={opt.id} value={opt.id} disabled={opt.available === false}>
                       {opt.label}
                       {opt.available === false
@@ -472,6 +660,12 @@ export function SetupWizardPage() {
                     </option>
                   ))}
                 </select>
+                {lockedWhoEditions.length > 0 ? (
+                  <p className="wpapm-field-hint">
+                    {__('Some access styles need Premium.', 'ncdlabs-site-access-policies')}{' '}
+                    <LockedEditionPills editions={lockedWhoEditions} />
+                  </p>
+                ) : null}
               </div>
 
               <div className="wpapm-field">
@@ -498,16 +692,41 @@ export function SetupWizardPage() {
 
           {draft.who === 'custom' ? (
             <>
-              <fieldset className="wpapm-field">
+              <fieldset
+                id="wpapm-setup-auth-methods"
+                className={fieldClassName(fieldErrors.auth_methods)}
+                aria-invalid={Boolean(fieldErrors.auth_methods)}
+              >
                 <legend>{__('Sign-in methods', 'ncdlabs-site-access-policies')}</legend>
                 <div className="wpapm-checkbox-stack">
-                  {['password', 'passkey', 'wordpress_login'].map((m) => (
-                    <label key={m} className="wpapm-checkbox">
-                      <input type="checkbox" checked={draft.auth_methods.includes(m)} onChange={() => toggleMethod(m)} />
-                      {m.replace('_', ' ')}
-                    </label>
-                  ))}
+                  {(['password', 'passkey', 'wordpress_login'] as const).map((m) => {
+                    const available = m !== 'passkey' || passkeysUnlocked;
+                    if (m === 'passkey') {
+                      return (
+                        <GatedCheckbox
+                          key={m}
+                          available={available}
+                          feature="passkeys"
+                          checked={draft.auth_methods.includes(m)}
+                          onChange={() => toggleMethod(m)}
+                        >
+                          {__('Passkey', 'ncdlabs-site-access-policies')}
+                        </GatedCheckbox>
+                      );
+                    }
+                    return (
+                      <label key={m} className="wpapm-checkbox">
+                        <input
+                          type="checkbox"
+                          checked={draft.auth_methods.includes(m)}
+                          onChange={() => toggleMethod(m)}
+                        />
+                        {m.replace('_', ' ')}
+                      </label>
+                    );
+                  })}
                 </div>
+                <FieldError id="wpapm-setup-auth-methods-error">{fieldErrors.auth_methods}</FieldError>
               </fieldset>
               <div className="wpapm-field">
                 <label htmlFor="wpapm-auth-mode">{__('Combination', 'ncdlabs-site-access-policies')}</label>
@@ -538,7 +757,7 @@ export function SetupWizardPage() {
 
           {draft.who === 'gate' ? (
             <>
-              <div className="wpapm-field">
+              <div className={fieldClassName(fieldErrors.password)}>
                 <label htmlFor="wpapm-setup-password">
                   Vault password <span className="wpapm-field__optional">(optional)</span>
                 </label>
@@ -548,21 +767,24 @@ export function SetupWizardPage() {
                   value={draft.password}
                   onChange={(e) => setField('password', e.target.value)}
                   placeholder={__('At least 8 characters', 'ncdlabs-site-access-policies')}
+                  aria-invalid={Boolean(fieldErrors.password)}
+                  aria-describedby={fieldErrors.password ? 'wpapm-setup-password-error' : undefined}
                 />
+                <FieldError id="wpapm-setup-password-error">{fieldErrors.password}</FieldError>
                 <p className="wpapm-field-hint">
                   Saved to the Passwords vault and assigned to this setup policy. Leave blank to assign later
                   from Passwords or the policy editor.
                 </p>
               </div>
               <div className="wpapm-checkbox-stack">
-                <label className="wpapm-checkbox">
-                  <input
-                    type="checkbox"
-                    checked={draft.include_passkey}
-                    onChange={(e) => setField('include_passkey', e.target.checked)}
-                  />
+                <GatedCheckbox
+                  available={passkeysUnlocked}
+                  feature="passkeys"
+                  checked={draft.include_passkey}
+                  onChange={() => setField('include_passkey', !draft.include_passkey)}
+                >
                   {__('Also allow passkeys', 'ncdlabs-site-access-policies')}
-                </label>
+                </GatedCheckbox>
               </div>
             </>
           ) : null}
@@ -573,6 +795,7 @@ export function SetupWizardPage() {
               label={__('Roles to authorize', 'ncdlabs-site-access-policies')}
               value={draft.roles}
               onChange={(roles) => setField('roles', roles)}
+              validationError={fieldErrors.roles}
             />
           ) : null}
 
@@ -582,6 +805,7 @@ export function SetupWizardPage() {
               label={__('Users to authorize', 'ncdlabs-site-access-policies')}
               value={draft.user_ids}
               onChange={(ids) => setField('user_ids', ids)}
+              validationError={fieldErrors.user_ids}
               hint={
                 window.wpapmAdmin?.user?.id
                   ? `Defaults to your account (${window.wpapmAdmin.user.name || `user ${window.wpapmAdmin.user.id}`}).`
@@ -592,14 +816,17 @@ export function SetupWizardPage() {
 
           {draft.who === 'email_domain' ? (
             <>
-              <div className="wpapm-field">
+              <div className={fieldClassName(fieldErrors.email_domain)}>
                 <label htmlFor="wpapm-email-domain">{__('Company email domain', 'ncdlabs-site-access-policies')}</label>
                 <input
                   id="wpapm-email-domain"
                   value={draft.email_domain}
                   onChange={(e) => setField('email_domain', e.target.value)}
                   placeholder={__('example.com', 'ncdlabs-site-access-policies')}
+                  aria-invalid={Boolean(fieldErrors.email_domain)}
+                  aria-describedby={fieldErrors.email_domain ? 'wpapm-email-domain-error' : undefined}
                 />
+                <FieldError id="wpapm-email-domain-error">{fieldErrors.email_domain}</FieldError>
               </div>
               <div className="wpapm-field">
                 <label htmlFor="wpapm-email-mode">{__('Domain mode', 'ncdlabs-site-access-policies')}</label>
@@ -616,18 +843,21 @@ export function SetupWizardPage() {
           ) : null}
 
           {draft.who === 'access_groups' ? (
-            <div className="wpapm-field">
+            <div className={fieldClassName(fieldErrors.group_name)}>
               <label htmlFor="wpapm-group-name">{__('Access Group name', 'ncdlabs-site-access-policies')}</label>
               <input
                 id="wpapm-group-name"
                 value={draft.group_name}
                 onChange={(e) => setField('group_name', e.target.value)}
+                aria-invalid={Boolean(fieldErrors.group_name)}
+                aria-describedby={fieldErrors.group_name ? 'wpapm-group-name-error' : undefined}
               />
+              <FieldError id="wpapm-group-name-error">{fieldErrors.group_name}</FieldError>
             </div>
           ) : null}
 
           {showLoginUrl ? (
-            <div className="wpapm-field">
+            <div className={fieldClassName(fieldErrors.login_url)}>
               <label htmlFor="wpapm-setup-login-url">
                 {__('WordPress login page', 'ncdlabs-site-access-policies')}
               </label>
@@ -637,7 +867,10 @@ export function SetupWizardPage() {
                 onChange={(e) => setField('login_url', e.target.value)}
                 placeholder={detectedLoginPath}
                 autoComplete="off"
+                aria-invalid={Boolean(fieldErrors.login_url)}
+                aria-describedby={fieldErrors.login_url ? 'wpapm-setup-login-url-error' : undefined}
               />
+              <FieldError id="wpapm-setup-login-url-error">{fieldErrors.login_url}</FieldError>
               <p className="wpapm-field-hint">
                 {__(
                   'Detected from this site. Confirm or enter the login address to whitelist so visitors can sign in without a redirect loop.',
@@ -657,27 +890,33 @@ export function SetupWizardPage() {
 
           {showSession ? (
             <div className="wpapm-field-row">
-              <div className="wpapm-field wpapm-field--narrow">
+              <div className={fieldClassName(fieldErrors.session_duration, 'wpapm-field--narrow')}>
                 <label htmlFor="wpapm-session">{__('Session duration (seconds)', 'ncdlabs-site-access-policies')}</label>
                 <input
                   id="wpapm-session"
                   type="number"
-                  min={60}
+                  min={SESSION_DURATION_MIN_SECONDS}
                   step={60}
                   value={draft.session_duration}
                   onChange={(e) => setField('session_duration', Number(e.target.value))}
+                  aria-invalid={Boolean(fieldErrors.session_duration)}
+                  aria-describedby={fieldErrors.session_duration ? 'wpapm-session-error' : undefined}
                 />
+                <FieldError id="wpapm-session-error">{fieldErrors.session_duration}</FieldError>
               </div>
-              <div className="wpapm-field wpapm-field--narrow">
+              <div className={fieldClassName(fieldErrors.idle_timeout, 'wpapm-field--narrow')}>
                 <label htmlFor="wpapm-idle">{__('Idle timeout (seconds)', 'ncdlabs-site-access-policies')}</label>
                 <input
                   id="wpapm-idle"
                   type="number"
-                  min={60}
+                  min={IDLE_TIMEOUT_MIN_SECONDS}
                   step={60}
                   value={draft.idle_timeout}
                   onChange={(e) => setField('idle_timeout', Number(e.target.value))}
+                  aria-invalid={Boolean(fieldErrors.idle_timeout)}
+                  aria-describedby={fieldErrors.idle_timeout ? 'wpapm-idle-error' : undefined}
                 />
+                <FieldError id="wpapm-idle-error">{fieldErrors.idle_timeout}</FieldError>
               </div>
             </div>
           ) : null}
@@ -689,16 +928,16 @@ export function SetupWizardPage() {
             <Button variant="secondary" onClick={() => setPhase('pick')}>
               {__('Back', 'ncdlabs-site-access-policies')}
             </Button>
-            <Button loading={busy} onClick={() => void goConfirm()}>
+            <Button type="submit" loading={busy}>
               {__('Review changes', 'ncdlabs-site-access-policies')}
             </Button>
           </div>
-        </div>
+        </form>
       )}
 
       {phase === 'confirm' && selected && (
         <div className="wpapm-panel">
-          <h2 className="wpapm-section-title">Confirm setup — {composedLabel || selected.label}</h2>
+          <h2 className="wpapm-section-title">Confirm Setup — {composedLabel || selected.label}</h2>
           <p className="wpapm-section-lead">{note}</p>
           <ul className="wpapm-setup-actions">
             {actions.map((action, idx) => (

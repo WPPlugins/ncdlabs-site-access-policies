@@ -38,6 +38,48 @@
   color: var(--wpapm-info);
 }
 
+a.wpapm-badge--upgrade {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+a.wpapm-badge--upgrade:hover,
+a.wpapm-badge--upgrade:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+a.wpapm-badge--upgrade:focus-visible {
+  outline: 2px solid var(--wpapm-focus-ring);
+  outline-offset: 2px;
+}
+
+.wpapm-edition-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wpapm-space-6);
+  vertical-align: middle;
+}
+
+.wpapm-label-with-edition,
+.wpapm-checkbox-with-edition {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--wpapm-space-8);
+}
+
+.wpapm-label-with-edition > label {
+  margin-bottom: 0;
+}
+
+.wpapm-checkbox-with-edition .wpapm-checkbox {
+  width: auto;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .wpapm-chip {
   display: inline-flex;
   align-items: center;

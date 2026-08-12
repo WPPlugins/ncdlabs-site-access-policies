@@ -4,11 +4,35 @@ import { api } from '../lib/api';
 import { PageHeader } from '../components/layout/PageHeader';
 import { Button } from '../components/ui/Button';
 import { StatusBadge } from '../components/ui/StatusBadge';
+import { Dialog } from '../components/overlays/Dialog';
 import { useTheme, type ThemeMode } from '../components/providers/ThemeProvider';
 import { hasAnyFeature, hasFeature } from '../lib/features';
+import { EditionBadge } from '../components/ui/EditionBadge';
 import { setPepperGuidanceEnabled } from '../lib/pepper/preferences';
 import { NoticeAlert, type Notice } from './shared/notice';
+import { FieldError } from '../components/ui/FieldError';
+import {
+  AUDIT_RETENTION_MIN_DAYS,
+  fieldClassName,
+  hasFieldErrors,
+  minNumberError,
+  type FieldErrors,
+} from '../lib/formValidation';
 import { __ } from '../lib/i18n';
+
+type RecoveryRecord = {
+  id: number;
+  recovery_type?: string;
+  status?: string;
+  created_at?: string;
+  used_at?: string | null;
+};
+
+type RecoverySecretDialog = {
+  title: string;
+  body: string;
+  secrets: string[];
+};
 
 type RecoveryReadiness = {
   recovery_codes?: number;
@@ -49,10 +73,12 @@ export function SettingsPage() {
   const [license, setLicense] = useState<Record<string, unknown> | null>(null);
   const [enterprise, setEnterprise] = useState<unknown>(null);
   const [cloud, setCloud] = useState<unknown>(null);
-  const [recovery, setRecovery] = useState<Array<Record<string, unknown>>>([]);
+  const [recovery, setRecovery] = useState<RecoveryRecord[]>([]);
   const [recoveryReadiness, setRecoveryReadiness] = useState<RecoveryReadiness | null>(null);
-  const [codes, setCodes] = useState<string[]>([]);
+  const [secretDialog, setSecretDialog] = useState<RecoverySecretDialog | null>(null);
+  const [recoveryBusy, setRecoveryBusy] = useState<'codes' | 'break_glass' | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -67,7 +93,7 @@ export function SettingsPage() {
       setPepperGuidance(enabled);
       setPepperGuidanceEnabled(enabled);
     });
-    api<{ items: Array<Record<string, unknown>>; readiness: RecoveryReadiness }>('/recovery').then((result) => {
+    api<{ items: RecoveryRecord[]; readiness: RecoveryReadiness }>('/recovery').then((result) => {
       setRecovery(result.items);
       setRecoveryReadiness(result.readiness);
     });
@@ -89,12 +115,75 @@ export function SettingsPage() {
   }, [enterpriseUnlocked, cloudUnlocked]);
 
   const loadRecovery = async () => {
-    const result = await api<{ items: Array<Record<string, unknown>>; readiness: RecoveryReadiness }>('/recovery');
+    const result = await api<{ items: RecoveryRecord[]; readiness: RecoveryReadiness }>('/recovery');
     setRecovery(result.items);
     setRecoveryReadiness(result.readiness);
   };
 
+  useEffect(() => {
+    if (window.location.hash !== '#recovery') {
+      return;
+    }
+    document.getElementById('wpapm-recovery')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [recoveryReadiness]);
+
+  const generateRecoveryCodes = async () => {
+    setRecoveryBusy('codes');
+    setNotice(null);
+    try {
+      const result = await api<{ codes: string[] }>('/recovery/codes', { method: 'POST', body: '{}' });
+      await loadRecovery();
+      setSecretDialog({
+        title: __('Save your recovery codes', 'ncdlabs-site-access-policies'),
+        body: __('Copy these codes now. They are shown once and cannot be retrieved later.', 'ncdlabs-site-access-policies'),
+        secrets: result.codes,
+      });
+    } catch (e) {
+      setNotice({ message: (e as Error).message, variant: 'danger' });
+    } finally {
+      setRecoveryBusy(null);
+    }
+  };
+
+  const createBreakGlass = async () => {
+    setRecoveryBusy('break_glass');
+    setNotice(null);
+    try {
+      const result = await api<{ token: string; guidance?: string }>('/recovery/break-glass', { method: 'POST', body: '{}' });
+      await loadRecovery();
+      setSecretDialog({
+        title: __('Save your break-glass token', 'ncdlabs-site-access-policies'),
+        body: result.guidance ?? __('Store this token offline. Enable it only for emergency recovery.', 'ncdlabs-site-access-policies'),
+        secrets: [result.token],
+      });
+    } catch (e) {
+      setNotice({ message: (e as Error).message, variant: 'danger' });
+    } finally {
+      setRecoveryBusy(null);
+    }
+  };
+
+  const recoveryTypeLabel = (type: string): string => {
+    if (type === 'recovery_code') {
+      return __('Recovery code', 'ncdlabs-site-access-policies');
+    }
+    if (type === 'break_glass') {
+      return __('Break-glass', 'ncdlabs-site-access-policies');
+    }
+    return type;
+  };
+
   const saveSettings = async () => {
+    const retentionErr = minNumberError(
+      auditRetentionDays,
+      AUDIT_RETENTION_MIN_DAYS,
+      __('Audit retention must be at least 1 day.', 'ncdlabs-site-access-policies')
+    );
+    const next: FieldErrors = retentionErr ? { audit_retention_days: retentionErr } : {};
+    setFieldErrors(next);
+    if (hasFieldErrors(next)) {
+      return;
+    }
     try {
       await api('/settings', {
         method: 'POST',
@@ -159,7 +248,22 @@ export function SettingsPage() {
           <input type="checkbox" checked={anonymizeIp} onChange={(e) => setAnonymizeIp(e.target.checked)} />
           {__('Anonymize IP addresses in audit records', 'ncdlabs-site-access-policies')}
         </label>
-        <div className="wpapm-field"><label>{__('Audit retention (days)', 'ncdlabs-site-access-policies')}</label><input type="number" min="1" value={auditRetentionDays} onChange={(e) => setAuditRetentionDays(Number(e.target.value))} /></div>
+        <div className={fieldClassName(fieldErrors.audit_retention_days)}>
+          <label htmlFor="wpapm-audit-retention">{__('Audit retention (days)', 'ncdlabs-site-access-policies')}</label>
+          <input
+            id="wpapm-audit-retention"
+            type="number"
+            min={AUDIT_RETENTION_MIN_DAYS}
+            value={auditRetentionDays}
+            onChange={(e) => {
+              setAuditRetentionDays(Number(e.target.value));
+              setFieldErrors((prev) => ({ ...prev, audit_retention_days: '' }));
+            }}
+            aria-invalid={Boolean(fieldErrors.audit_retention_days)}
+            aria-describedby={fieldErrors.audit_retention_days ? 'wpapm-audit-retention-error' : undefined}
+          />
+          <FieldError id="wpapm-audit-retention-error">{fieldErrors.audit_retention_days}</FieldError>
+        </div>
         <div className="wpapm-field">
           <label>{__('Uninstall mode', 'ncdlabs-site-access-policies')}</label>
           <select value={uninstallMode} onChange={(e) => setUninstallMode(e.target.value)}>
@@ -179,7 +283,7 @@ export function SettingsPage() {
         <Button onClick={() => void saveSettings()}>{__('Save settings', 'ncdlabs-site-access-policies')}</Button>
       </div>
       <div className="wpapm-panel">
-        <h3 className="wpapm-section-title">{__('Setup wizard', 'ncdlabs-site-access-policies')}</h3>
+        <h3 className="wpapm-section-title">{__('Setup Wizard', 'ncdlabs-site-access-policies')}</h3>
         <p className="wpapm-field-hint">
           {setupMode
             ? <>Last setup recipe: <strong>{setupMode}</strong>.</>
@@ -195,41 +299,59 @@ export function SettingsPage() {
           {__('Re-run setup wizard', 'ncdlabs-site-access-policies')}
         </Button>
       </div>
-      <div className="wpapm-panel">
+      <div className="wpapm-panel" id="wpapm-recovery">
         <h3 className="wpapm-section-title">{__('Recovery', 'ncdlabs-site-access-policies')}</h3>
-        <p className="wpapm-field-hint">{recoveryReadinessSummary(recoveryReadiness)}</p>
+        <p className="wpapm-section-lead">{recoveryReadinessSummary(recoveryReadiness)}</p>
         <div className="wpapm-actions">
-          <Button variant="secondary" onClick={() => api<{ codes: string[] }>('/recovery/codes', { method: 'POST', body: '{}' }).then((r) => setCodes(r.codes)).catch((e: Error) => setNotice({ message: e.message, variant: 'danger' }))}>{__('Generate recovery codes', 'ncdlabs-site-access-policies')}</Button>
-          <Button variant="secondary" onClick={() => api('/recovery/break-glass', { method: 'POST', body: '{}' }).then(() => { setNotice({ message: 'Break-glass token created. Keep a copy somewhere safe offline.', variant: 'success' }); return loadRecovery(); }).catch((e: Error) => setNotice({ message: e.message, variant: 'danger' }))}>{__('Create break-glass', 'ncdlabs-site-access-policies')}</Button>
+          <Button
+            variant="secondary"
+            loading={recoveryBusy === 'codes'}
+            onClick={() => void generateRecoveryCodes()}
+          >
+            {__('Generate recovery codes', 'ncdlabs-site-access-policies')}
+          </Button>
+          <Button
+            variant="secondary"
+            loading={recoveryBusy === 'break_glass'}
+            onClick={() => void createBreakGlass()}
+          >
+            {__('Create break-glass token', 'ncdlabs-site-access-policies')}
+          </Button>
         </div>
-        {codes.length > 0 && <pre className="wpapm-code-block">{codes.join('\n')}</pre>}
         <table className="wpapm-table wpapm-table--responsive">
-          <thead><tr><th>{__('ID', 'ncdlabs-site-access-policies')}</th><th>{__('Type', 'ncdlabs-site-access-policies')}</th><th>{__('Status', 'ncdlabs-site-access-policies')}</th><th>{__('Expires', 'ncdlabs-site-access-policies')}</th><th></th></tr></thead>
+          <thead><tr><th>{__('ID', 'ncdlabs-site-access-policies')}</th><th>{__('Type', 'ncdlabs-site-access-policies')}</th><th>{__('Status', 'ncdlabs-site-access-policies')}</th><th>{__('Created', 'ncdlabs-site-access-policies')}</th><th></th></tr></thead>
           <tbody>
             {recovery.length === 0 ? <tr><td colSpan={5}>{__('No recovery records.', 'ncdlabs-site-access-policies')}</td></tr> : recovery.map((item) => {
               const status = String(item.status ?? 'enabled');
+              const recoveryType = String(item.recovery_type ?? '');
+              const isBreakGlass = recoveryType === 'break_glass';
+              const canToggle = isBreakGlass && (status === 'enabled' || status === 'disabled');
               const nextStatus = status === 'enabled' ? 'disabled' : 'enabled';
               return (
                 <tr key={String(item.id)}>
                   <td data-label={__('ID', 'ncdlabs-site-access-policies')}>{String(item.id)}</td>
-                  <td data-label={__('Type', 'ncdlabs-site-access-policies')}>{String(item.type ?? item.kind ?? 'break-glass')}</td>
+                  <td data-label={__('Type', 'ncdlabs-site-access-policies')}>{recoveryTypeLabel(recoveryType)}</td>
                   <td data-label={__('Status', 'ncdlabs-site-access-policies')}><StatusBadge status={status} /></td>
-                  <td data-label={__('Expires', 'ncdlabs-site-access-policies')}>{String(item.expires_at ?? '—')}</td>
+                  <td data-label={__('Created', 'ncdlabs-site-access-policies')}>{String(item.created_at ?? '—')}</td>
                   <td data-label={__('Actions', 'ncdlabs-site-access-policies')}>
-                    <Button
-                      variant="secondary"
-                      size="compact"
-                      onClick={() =>
-                        api(`/recovery/break-glass/${item.id}`, {
-                          method: 'POST',
-                          body: JSON.stringify({ status: nextStatus }),
-                        })
-                          .then(loadRecovery)
-                          .catch((e: Error) => setNotice({ message: e.message, variant: 'danger' }))
-                      }
-                    >
-                      {nextStatus === 'enabled' ? 'Enable' : 'Disable'}
-                    </Button>
+                    {canToggle ? (
+                      <Button
+                        variant="secondary"
+                        size="compact"
+                        onClick={() =>
+                          api(`/recovery/break-glass/${item.id}`, {
+                            method: 'POST',
+                            body: JSON.stringify({ status: nextStatus }),
+                          })
+                            .then(loadRecovery)
+                            .catch((e: Error) => setNotice({ message: e.message, variant: 'danger' }))
+                        }
+                      >
+                        {nextStatus === 'enabled'
+                          ? __('Enable', 'ncdlabs-site-access-policies')
+                          : __('Disable', 'ncdlabs-site-access-policies')}
+                      </Button>
+                    ) : null}
                   </td>
                 </tr>
               );
@@ -239,7 +361,48 @@ export function SettingsPage() {
       </div>
       <div className="wpapm-panel">
         <h3 className="wpapm-section-title">{__('License', 'ncdlabs-site-access-policies')}</h3>
-        <pre className="wpapm-code-block">{JSON.stringify(license, null, 2)}</pre>
+        {license ? (
+          <>
+            <table className="wpapm-table">
+              <tbody>
+                <tr>
+                  <th scope="row">{__('Edition', 'ncdlabs-site-access-policies')}</th>
+                  <td>{String(license.edition ?? 'free')}</td>
+                </tr>
+                <tr>
+                  <th scope="row">{__('SKU', 'ncdlabs-site-access-policies')}</th>
+                  <td>{license.sku ? String(license.sku) : __('Not configured', 'ncdlabs-site-access-policies')}</td>
+                </tr>
+                <tr>
+                  <th scope="row">{__('Entitlement', 'ncdlabs-site-access-policies')}</th>
+                  <td>
+                    {license.verification_state === 'explicit_config'
+                      ? __('Configured in wp-config.php', 'ncdlabs-site-access-policies')
+                      : license.verification_state === 'development_override'
+                        ? __('Local development override', 'ncdlabs-site-access-policies')
+                        : __('Not configured — paid features disabled', 'ncdlabs-site-access-policies')}
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">{__('Remote license checks', 'ncdlabs-site-access-policies')}</th>
+                  <td>{__('None — entitlement is explicit wp-config only', 'ncdlabs-site-access-policies')}</td>
+                </tr>
+              </tbody>
+            </table>
+            {typeof license.setup_hint === 'string' && license.setup_hint !== '' ? (
+              <p className="wpapm-field-hint">{license.setup_hint}</p>
+            ) : null}
+            {typeof license.entitlement_method === 'string' && license.entitlement_method !== '' ? (
+              <p className="wpapm-field-hint">{license.entitlement_method}</p>
+            ) : null}
+            <details className="wpapm-monitor-footer__details">
+              <summary>{__('Raw license status', 'ncdlabs-site-access-policies')}</summary>
+              <pre className="wpapm-code-block">{JSON.stringify(license, null, 2)}</pre>
+            </details>
+          </>
+        ) : (
+          <p className="wpapm-field-hint">{__('Loading license status…', 'ncdlabs-site-access-policies')}</p>
+        )}
         <p className="wpapm-field-hint">
           Paid features need the Premium companion from{' '}
           <a
@@ -249,9 +412,22 @@ export function SettingsPage() {
           >
             ncdLabs
           </a>
-          . Free does not use license keys.{' '}
+          . Free does not use license keys or phone-home checks.{' '}
           <a href={window.wpapmAdmin.wiki} target="_blank" rel="noopener noreferrer">
             {__('Documentation', 'ncdlabs-site-access-policies')}
+          </a>
+        </p>
+        <p className="wpapm-field-hint">
+          {__(
+            'Optional outbound integrations (identity providers, SIEM webhooks, cloud backups) send data only to endpoints you configure.',
+            'ncdlabs-site-access-policies'
+          )}{' '}
+          <a
+            href="https://ncdlabs.com/products/ncdlabs-site-access-policies/privacy/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {__('Privacy notice', 'ncdlabs-site-access-policies')}
           </a>
         </p>
       </div>
@@ -264,8 +440,9 @@ export function SettingsPage() {
         <div className="wpapm-panel">
           <h3 className="wpapm-section-title">{__('Enterprise', 'ncdlabs-site-access-policies')}</h3>
           <p className="wpapm-field-hint">
-            Identity providers, SCIM, SIEM, and compliance evidence ship in Premium (Enterprise). See the Enterprise
-            screen.
+            {__('Identity providers, SCIM, SIEM, and compliance evidence ship in Premium.', 'ncdlabs-site-access-policies')}{' '}
+            <EditionBadge edition="enterprise" />{' '}
+            {__('See the Enterprise screen.', 'ncdlabs-site-access-policies')}
           </p>
         </div>
       )}
@@ -277,9 +454,32 @@ export function SettingsPage() {
       ) : (
         <div className="wpapm-panel">
           <h3 className="wpapm-section-title">{__('Cloud', 'ncdlabs-site-access-policies')}</h3>
-          <p className="wpapm-field-hint">{__('Cloud client features ship in Premium (Agency).', 'ncdlabs-site-access-policies')}</p>
+          <p className="wpapm-field-hint">
+            {__('Cloud client features ship in Premium.', 'ncdlabs-site-access-policies')}{' '}
+            <EditionBadge edition="agency" />
+          </p>
         </div>
       )}
+      <Dialog
+        open={secretDialog !== null}
+        title={secretDialog?.title ?? ''}
+        size="sm"
+        onClose={() => setSecretDialog(null)}
+        footer={
+          <div className="wpapm-actions wpapm-actions--dialog">
+            <Button onClick={() => setSecretDialog(null)}>
+              {__('I saved these', 'ncdlabs-site-access-policies')}
+            </Button>
+          </div>
+        }
+      >
+        {secretDialog ? (
+          <>
+            <p className="wpapm-section-lead">{secretDialog.body}</p>
+            <pre className="wpapm-code-block">{secretDialog.secrets.join('\n')}</pre>
+          </>
+        ) : null}
+      </Dialog>
       <NoticeAlert notice={notice} onDismiss={() => setNotice(null)} />
     </>
   );

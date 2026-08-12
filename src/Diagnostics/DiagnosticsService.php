@@ -56,6 +56,7 @@ final class DiagnosticsService
             'feature_matrix' => $this->featureMatrix($edition),
             'staging_recommendations' => ($this->staging ?? new StagingHostDetector())->recommendations(),
             'critical_alerts' => $this->criticalAlerts(),
+            'diagnostic_items' => $this->diagnosticItems(),
             'idp' => $idpSummary,
             'scim' => [
                 'enabled' => (bool) get_option('wpapm_scim_enabled', false),
@@ -81,6 +82,20 @@ final class DiagnosticsService
         return [];
     }
 
+    /**
+     * Warning and critical findings with remediation metadata for the Diagnostics UI.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function diagnosticItems(): array
+    {
+        if ($this->criticalAlerts !== null) {
+            return $this->criticalAlerts->listDiagnosticItems();
+        }
+
+        return [];
+    }
+
     /** @return array<string, bool> */
     private function featureMatrix(Edition $edition): array
     {
@@ -90,7 +105,7 @@ final class DiagnosticsService
         return [
             'policies' => true,
             'passwords' => true,
-            'passkeys' => true,
+            'passkeys' => $addons->has('passkeys'),
             'sessions_audit_recovery' => true,
             'access_groups' => $addons->has('access_groups'),
             'email_domains' => $addons->has('email_domains'),

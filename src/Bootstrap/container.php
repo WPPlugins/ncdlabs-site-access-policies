@@ -330,6 +330,7 @@ final class Container implements ServiceLocator
             $c->get(PolicyRepositoryMutationAdapter::class),
             $c->get(StagingHostDetector::class),
             $c->get(AuditService::class),
+            $c->get(RecoveryService::class),
         ));
         $this->set(DiagnosticsService::class, static fn (self $c) => new DiagnosticsService(
             $c->get(PolicyAnalyzer::class),

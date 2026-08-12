@@ -6,7 +6,8 @@ import { Alert } from '../components/feedback/Alert';
 import { TableSkeleton } from '../components/feedback/Skeleton';
 import { Button } from '../components/ui/Button';
 import { StatusBadge } from '../components/ui/StatusBadge';
-import { __ } from '../lib/i18n';
+import { ConfirmDialog } from '../components/overlays/ConfirmDialog';
+import { __, sprintf } from '../lib/i18n';
 
 type Policy = {
   id: number;
@@ -22,12 +23,17 @@ function policyIsActive(status: string): boolean {
   return status === 'enabled' || status === 'observe-only';
 }
 
+function policyCanBeDeleted(policy: Policy): boolean {
+  return !policy.is_default && !policyIsActive(policy.status);
+}
+
 export function PoliciesPage() {
   const navigate = useNavigate();
   const [policies, setPolicies] = useState<Policy[] | null>(null);
   const [loadError, setLoadError] = useState('');
   const [actionError, setActionError] = useState('');
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<Policy | null>(null);
   const [analysis, setAnalysis] = useState<{ errors: unknown[]; warnings: unknown[] } | null>(null);
   const [draggedId, setDraggedId] = useState<number | null>(null);
 
@@ -108,6 +114,29 @@ export function PoliciesPage() {
     }
   };
 
+  const confirmDelete = async () => {
+    if (!pendingDelete || !policyCanBeDeleted(pendingDelete)) {
+      setPendingDelete(null);
+      setActionError(__('Disable this policy before deleting it.', 'ncdlabs-site-access-policies'));
+      return;
+    }
+    setActionError('');
+    setBusyId(pendingDelete.id);
+    try {
+      await api(`/policies/${pendingDelete.id}`, { method: 'DELETE' });
+      const deletedId = pendingDelete.id;
+      setPendingDelete(null);
+      setPolicies((current) => (current ? current.filter((row) => row.id !== deletedId) : current));
+      api<{ errors: unknown[]; warnings: unknown[] }>('/analyze')
+        .then(setAnalysis)
+        .catch(() => setAnalysis(null));
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : __('Unable to delete policy.', 'ncdlabs-site-access-policies'));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   return (
     <>
       <PageHeader
@@ -124,7 +153,7 @@ export function PoliciesPage() {
       ) : null}
 
       {actionError ? (
-        <Alert variant="danger" title={__('Unable to update policy', 'ncdlabs-site-access-policies')}>
+        <Alert variant="danger" title={__('Unable to complete action', 'ncdlabs-site-access-policies')}>
           {actionError}
         </Alert>
       ) : null}
@@ -190,6 +219,19 @@ export function PoliciesPage() {
                         <Button variant="secondary" size="compact" disabled={busyId !== null} onClick={() => void move(p.id, 1)}>
                           {__('Down', 'ncdlabs-site-access-policies')}
                         </Button>
+                        <Button
+                          variant="link"
+                          size="compact"
+                          disabled={busyId !== null || !policyCanBeDeleted(p)}
+                          title={
+                            policyCanBeDeleted(p)
+                              ? undefined
+                              : __('Disable this policy before deleting it.', 'ncdlabs-site-access-policies')
+                          }
+                          onClick={() => setPendingDelete(p)}
+                        >
+                          {__('Delete', 'ncdlabs-site-access-policies')}
+                        </Button>
                       </div>
                     ) : (
                       <span className="wpapm-field-hint">{__('Fixed last', 'ncdlabs-site-access-policies')}</span>
@@ -201,6 +243,26 @@ export function PoliciesPage() {
           </table>
         )}
       </div>
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        title={__('Delete policy?', 'ncdlabs-site-access-policies')}
+        confirmLabel={__('Delete policy', 'ncdlabs-site-access-policies')}
+        busy={busyId !== null}
+        onConfirm={() => void confirmDelete()}
+        onClose={() => {
+          if (busyId === null) {
+            setPendingDelete(null);
+          }
+        }}
+      >
+        <p>
+          {sprintf(
+            /* translators: %s: policy name */
+            __('“%s” will be permanently deleted. This cannot be undone.', 'ncdlabs-site-access-policies'),
+            pendingDelete?.name ?? ''
+          )}
+        </p>
+      </ConfirmDialog>
     </>
   );
 }

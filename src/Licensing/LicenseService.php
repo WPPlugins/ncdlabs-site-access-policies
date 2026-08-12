@@ -60,7 +60,36 @@ final class LicenseService
             'features' => $addons->enabledFeatures(),
             'upgrade_url' => $addons->upgradeUrl($edition === Edition::Free ? 'pro' : $edition->value),
             'distribution' => 'wordpress.org-free',
+            'premium_companion_installed' => defined('WPAPM_PREMIUM_VERSION'),
+            'remote_verification' => false,
+            'entitlement_method' => __(
+                'Premium unlocks when WPAPM_PREMIUM_SKU is set in wp-config.php (pro, agency, or enterprise). The plugin does not contact ncdLabs for license checks.',
+                'ncdlabs-site-access-policies'
+            ),
+            'setup_hint' => $this->setupHint($entitlement),
         ];
+    }
+
+    /**
+     * @param array{sku: ?string, verification_state: string} $entitlement
+     */
+    private function setupHint(array $entitlement): string
+    {
+        if ($entitlement['verification_state'] !== 'unconfigured') {
+            return '';
+        }
+
+        if (! defined('WPAPM_PREMIUM_VERSION')) {
+            return __(
+                'Install the Premium companion from your purchase email, then add define(\'WPAPM_PREMIUM_SKU\', \'pro\'); (or agency / enterprise) to wp-config.php above "That\'s all, stop editing!".',
+                'ncdlabs-site-access-policies'
+            );
+        }
+
+        return __(
+            'Premium companion is installed but no edition is configured. Add define(\'WPAPM_PREMIUM_SKU\', \'pro\'); (or agency / enterprise) to wp-config.php above "That\'s all, stop editing!".',
+            'ncdlabs-site-access-policies'
+        );
     }
 
     /**

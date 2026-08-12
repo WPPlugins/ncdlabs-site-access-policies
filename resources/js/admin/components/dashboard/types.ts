@@ -39,6 +39,7 @@ export type ChecklistItem = {
   status: 'ok' | 'missing' | string;
   tone: StatusTone;
   detail: string;
+  action?: DashboardAction;
 };
 
 export type ActivityItem = {
@@ -73,12 +74,11 @@ export type DashboardData = {
   primary_action: DashboardAction;
   primary_recommendation: string;
   hero_pepper: { pose: PepperPose | string; message_key: PepperMessageKey | string };
-  quick_actions: DashboardAction[];
   health_cards: HealthCard[];
   recommendations: DashboardRecommendation[];
   checklist: ChecklistItem[];
   activity: ActivityItem[];
-  tip: { message_key: PepperMessageKey | string };
+  tip: { message_key: PepperMessageKey | string; action?: DashboardAction | null };
   upgrade: {
     title: string;
     body: string;
@@ -94,7 +94,6 @@ export const DASHBOARD_WIDGET_PREFS_KEY = 'wpapm-dashboard-widgets';
 
 export const DASHBOARD_WIDGET_ORDER = [
   'status_hero',
-  'quick_actions',
   'health_cards',
   'recommendations',
   'checklist',

@@ -13,5 +13,6 @@ enum ChallengePresentationType: string
     case HtmlChallenge = 'html_challenge';
     case JsonUnauthorized = 'json_unauthorized';
     case HtmlDenied = 'html_denied';
+    /** @deprecated Redirect login removed — use HtmlChallenge with method links. */
     case RedirectLogin = 'redirect_login';
 }

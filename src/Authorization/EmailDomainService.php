@@ -11,7 +11,7 @@ use WPAccessPolicyManager\Support\FeatureUnavailableException;
  */
 class EmailDomainService
 {
-    public function assertPro(): never
+    public function assertPro(): void
     {
         throw new FeatureUnavailableException('pro', 'email_domains');
     }
@@ -25,6 +25,8 @@ class EmailDomainService
     {
         unset($data);
         $this->assertPro();
+
+        return [];
     }
 
     public function domainAllowed(string $email): bool
@@ -38,5 +40,7 @@ class EmailDomainService
     {
         unset($email, $verifiedClaims);
         $this->assertPro();
+
+        return null;
     }
 }

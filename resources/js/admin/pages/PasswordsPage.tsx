@@ -9,6 +9,8 @@ import { PasswordInput } from '../components/ui/PasswordInput';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { ConfirmDialog } from '../components/overlays/ConfirmDialog';
 import { CheckboxMultiSelect } from '../components/ui/CheckboxMultiSelect';
+import { FieldError } from '../components/ui/FieldError';
+import { fieldClassName, hasFieldErrors, passwordError, requiredText, type FieldErrors } from '../lib/formValidation';
 import { __ } from '../lib/i18n';
 
 type VaultPassword = {
@@ -39,6 +41,8 @@ export function PasswordsPage() {
   const [expirations, setExpirations] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState('');
   const [msgVariant, setMsgVariant] = useState<'success' | 'danger'>('success');
+  const [createErrors, setCreateErrors] = useState<FieldErrors>({});
+  const [rotateErrors, setRotateErrors] = useState<Record<string, string>>({});
   const [revokeId, setRevokeId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -80,6 +84,15 @@ export function PasswordsPage() {
   }, []);
 
   const create = async () => {
+    const next: FieldErrors = {};
+    const nameErr = requiredText(name, __('Enter a password name.', 'ncdlabs-site-access-policies'));
+    const pwErr = passwordError(password, true);
+    if (nameErr) next.name = nameErr;
+    if (pwErr) next.password = pwErr;
+    setCreateErrors(next);
+    if (hasFieldErrors(next)) {
+      return;
+    }
     try {
       await api('/passwords', {
         method: 'POST',
@@ -91,6 +104,7 @@ export function PasswordsPage() {
       });
       setPassword('');
       setCreatePolicyIds([]);
+      setCreateErrors({});
       setMsgVariant('success');
       setMsg('Password saved to the vault.');
       await load();
@@ -118,12 +132,18 @@ export function PasswordsPage() {
   };
 
   const rotate = async (id: string) => {
+    const pwErr = passwordError(rotationPasswords[id] || '', true);
+    setRotateErrors((current) => ({ ...current, [id]: pwErr }));
+    if (pwErr) {
+      return;
+    }
     try {
       await api(`/passwords/${id}/rotate`, {
         method: 'POST',
         body: JSON.stringify({ password: rotationPasswords[id] || '' }),
       });
       setRotationPasswords((current) => ({ ...current, [id]: '' }));
+      setRotateErrors((current) => ({ ...current, [id]: '' }));
       setMsgVariant('success');
       setMsg('Password rotated.');
       await load();
@@ -183,18 +203,34 @@ export function PasswordsPage() {
         </Alert>
       ) : null}
       <div className="wpapm-panel">
-        <div className="wpapm-field">
+        <div className={fieldClassName(createErrors.name)}>
           <label htmlFor="wpapm-password-name">{__('Name', 'ncdlabs-site-access-policies')}</label>
-          <input id="wpapm-password-name" value={name} onChange={(e) => setName(e.target.value)} />
+          <input
+            id="wpapm-password-name"
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+              setCreateErrors((prev) => ({ ...prev, name: '' }));
+            }}
+            aria-invalid={Boolean(createErrors.name)}
+            aria-describedby={createErrors.name ? 'wpapm-password-name-error' : undefined}
+          />
+          <FieldError id="wpapm-password-name-error">{createErrors.name}</FieldError>
         </div>
-        <div className="wpapm-field">
+        <div className={fieldClassName(createErrors.password)}>
           <label htmlFor="wpapm-password-create">{__('New password', 'ncdlabs-site-access-policies')}</label>
           <PasswordInput
             id="wpapm-password-create"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              setCreateErrors((prev) => ({ ...prev, password: '' }));
+            }}
             autoComplete="new-password"
+            aria-invalid={Boolean(createErrors.password)}
+            aria-describedby={createErrors.password ? 'wpapm-password-create-error' : undefined}
           />
+          <FieldError id="wpapm-password-create-error">{createErrors.password}</FieldError>
           <p className="wpapm-field-hint">
             {__('After save, only “Password configured” is shown — never the value or hash.', 'ncdlabs-site-access-policies')}
           </p>
@@ -256,11 +292,15 @@ export function PasswordsPage() {
                   <PasswordInput
                     aria-label={`New password for ${r.name}`}
                     value={rotationPasswords[id] || ''}
-                    onChange={(e) =>
-                      setRotationPasswords((current) => ({ ...current, [id]: e.target.value }))
-                    }
+                    onChange={(e) => {
+                      setRotationPasswords((current) => ({ ...current, [id]: e.target.value }));
+                      setRotateErrors((current) => ({ ...current, [id]: '' }));
+                    }}
                     autoComplete="new-password"
+                    aria-invalid={Boolean(rotateErrors[id])}
+                    aria-describedby={rotateErrors[id] ? `wpapm-password-rotate-${id}-error` : undefined}
                   />
+                  <FieldError id={`wpapm-password-rotate-${id}-error`}>{rotateErrors[id]}</FieldError>
                   <Button variant="secondary" size="compact" onClick={() => void rotate(id)}>
                     {__('Rotate', 'ncdlabs-site-access-policies')}
                   </Button>

@@ -5,6 +5,8 @@ import { Upgrade } from '../components/feedback/Upgrade';
 import { Button } from '../components/ui/Button';
 import { hasAnyFeature, hasFeature } from '../lib/features';
 import { NoticeAlert, type Notice } from './shared/notice';
+import { FieldError } from '../components/ui/FieldError';
+import { fieldClassName, hasFieldErrors, optionalHttpUrlError, type FieldErrors } from '../lib/formValidation';
 import { __ } from '../lib/i18n';
 
 export function EnterprisePage() {
@@ -13,6 +15,7 @@ export function EnterprisePage() {
   const [scim, setScim] = useState<Record<string, unknown> | null>(null);
   const [siemEndpoints, setSiemEndpoints] = useState('');
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   useEffect(() => {
     if (!unlocked) return;
@@ -54,6 +57,12 @@ export function EnterprisePage() {
       .split('\n')
       .map((line) => line.trim())
       .filter(Boolean);
+    const invalid = endpoints.map((url) => optionalHttpUrlError(url)).find(Boolean) || '';
+    const next: FieldErrors = invalid ? { siem: invalid } : {};
+    setFieldErrors(next);
+    if (hasFieldErrors(next)) {
+      return;
+    }
     try {
       const result = await api<{ endpoints: string[] }>('/enterprise/siem', {
         method: 'POST',
@@ -92,7 +101,7 @@ export function EnterprisePage() {
       <NoticeAlert notice={notice} onDismiss={() => setNotice(null)} />
       {hasFeature('identity_providers') ? (
         <div className="wpapm-panel">
-          <h3 className="wpapm-section-title">{__('Identity providers', 'ncdlabs-site-access-policies')}</h3>
+          <h3 className="wpapm-section-title">{__('Identity Providers', 'ncdlabs-site-access-policies')}</h3>
           <table className="wpapm-table wpapm-table--responsive">
             <thead>
               <tr>
@@ -127,16 +136,22 @@ export function EnterprisePage() {
       ) : null}
       {hasFeature('siem') ? (
         <div className="wpapm-panel">
-          <h3 className="wpapm-section-title">{__('SIEM endpoints', 'ncdlabs-site-access-policies')}</h3>
-          <div className="wpapm-field">
+          <h3 className="wpapm-section-title">{__('SIEM Endpoints', 'ncdlabs-site-access-policies')}</h3>
+          <div className={fieldClassName(fieldErrors.siem)}>
             <label htmlFor="wpapm-siem-endpoints">{__('Webhook URLs (one per line)', 'ncdlabs-site-access-policies')}</label>
             <textarea
               id="wpapm-siem-endpoints"
               className="wpapm-code-block"
               rows={6}
               value={siemEndpoints}
-              onChange={(e) => setSiemEndpoints(e.target.value)}
+              onChange={(e) => {
+                setSiemEndpoints(e.target.value);
+                setFieldErrors((prev) => ({ ...prev, siem: '' }));
+              }}
+              aria-invalid={Boolean(fieldErrors.siem)}
+              aria-describedby={fieldErrors.siem ? 'wpapm-siem-endpoints-error' : undefined}
             />
+            <FieldError id="wpapm-siem-endpoints-error">{fieldErrors.siem}</FieldError>
           </div>
           <Button onClick={() => void saveSiem()}>{__('Save SIEM endpoints', 'ncdlabs-site-access-policies')}</Button>
         </div>

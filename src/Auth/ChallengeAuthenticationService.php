@@ -12,6 +12,7 @@ use WPAccessPolicyManager\Notifications\NotificationService;
 use WPAccessPolicyManager\Policy\PolicyRepository;
 use WPAccessPolicyManager\Recovery\RecoveryService;
 use WPAccessPolicyManager\Session\SessionService;
+use WPAccessPolicyManager\Support\FeatureUnavailableException;
 use WPAccessPolicyManager\Support\RequestVars;
 use WPAccessPolicyManager\Support\SafeRedirect;
 use WPAccessPolicyManager\Support\TransientRateLimiter;
@@ -224,6 +225,10 @@ final class ChallengeAuthenticationService
                 'body' => $this->passkeys->createAuthenticationOptions($policyId),
             ];
         } catch (\Throwable $e) {
+            if ($e instanceof FeatureUnavailableException) {
+                throw $e;
+            }
+
             return ['status' => 400, 'body' => ['message' => $e->getMessage()]];
         }
     }

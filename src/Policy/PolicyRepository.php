@@ -104,6 +104,9 @@ final class PolicyRepository implements PolicyListSource
         if (! $policy || ! empty($policy['is_default'])) {
             return false;
         }
+        if (in_array((string) ($policy['status'] ?? ''), ['enabled', 'observe-only'], true)) {
+            return false;
+        }
 
         global $wpdb;
         $wpdb->delete(TableNames::policies(), ['id' => $id], ['%d']);

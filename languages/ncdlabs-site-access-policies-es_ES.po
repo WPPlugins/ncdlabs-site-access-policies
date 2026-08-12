@@ -2876,7 +2876,7 @@ msgstr "Información"
 
 #: resources/js/admin/components/dashboard/SecurityTipWidget.tsx:15
 #: build/admin.js:1
-msgid "Insights &amp; tips"
+msgid "Insights & tips"
 msgstr "Perspectivas y conocimientos consejos"
 
 #: resources/js/admin/pages/DashboardPage.tsx:61
@@ -3495,7 +3495,7 @@ msgstr "Colecciones de autorización reutilizables (Pro)."
 
 #: resources/js/admin/components/dashboard/RecommendationsWidget.tsx:77
 #: build/admin.js:1
-msgid "Review &amp; fix"
+msgid "Review & fix"
 msgstr "Revisar y actualizar arreglar"
 
 #: resources/js/admin/pages/SetupWizardPage.tsx:632
@@ -4064,7 +4064,7 @@ msgstr "¿Qué está protegido? ¿Cómo deben iniciar sesión las personas? ¿Qu
 
 #: resources/js/admin/pages/AlertDetailPage.tsx:187
 #: build/admin.js:1
-msgid "What&apos;s going on"
+msgid "What's going on"
 msgstr "¿Qué está pasando?"
 
 #: resources/js/admin/lib/auditColumns.ts:27

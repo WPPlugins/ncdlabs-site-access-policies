@@ -1,3 +1,4 @@
+import { Button } from '../ui/Button';
 import { PepperMascot } from '../Pepper';
 import { pepperMessage, type PepperMessageKey } from '../../lib/pepper/messages';
 import { __ } from '../../lib/i18n';
@@ -5,14 +6,16 @@ import { __ } from '../../lib/i18n';
 type Props = {
   messageKey: string;
   upgrade?: { title: string; body: string; href: string } | null;
+  action?: { label: string; href: string } | null;
+  onAction?: (href: string) => void;
 };
 
-export function SecurityTipWidget({ messageKey, upgrade }: Props) {
+export function SecurityTipWidget({ messageKey, upgrade, action, onAction }: Props) {
   const tip = pepperMessage(messageKey as PepperMessageKey);
 
   return (
     <section className="wpapm-panel" aria-label={__('Security tip', 'ncdlabs-site-access-policies')} data-widget-id="security_tip">
-      <h2 className="wpapm-section-title">{__('Insights &amp; tips', 'ncdlabs-site-access-policies')}</h2>
+      <h2 className="wpapm-section-title">{__('Insights & Tips', 'ncdlabs-site-access-policies')}</h2>
       <p className="wpapm-section-lead">{__('One short tip from PePper.', 'ncdlabs-site-access-policies')}</p>
       <div className="wpapm-dash-tip">
         <PepperMascot pose="explain" size="medium" decorative />
@@ -21,6 +24,13 @@ export function SecurityTipWidget({ messageKey, upgrade }: Props) {
           <p className="wpapm-dash-tip__body">{tip.body}</p>
         </div>
       </div>
+      {action && onAction ? (
+        <div className="wpapm-actions">
+          <Button variant="secondary" onClick={() => onAction(action.href)}>
+            {action.label}
+          </Button>
+        </div>
+      ) : null}
       {upgrade ? (
         <div className="wpapm-upgrade wpapm-dash-upgrade">
           <p className="wpapm-dash-tip__title">{upgrade.title}</p>

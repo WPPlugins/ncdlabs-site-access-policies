@@ -18,12 +18,12 @@ export function RecommendationsWidget({ recommendations, elevate }: Props) {
   return (
     <section
       className={`wpapm-dash-recs${elevate ? ' wpapm-overview-hero' : ''}`}
-      aria-label={__('Security recommendations', 'ncdlabs-site-access-policies')}
+      aria-label={__('Security Recommendations', 'ncdlabs-site-access-policies')}
       data-widget-id="recommendations"
     >
       <div className="wpapm-dash-recs__header">
         <div>
-          <h2 className="wpapm-section-title">{__('Security recommendations', 'ncdlabs-site-access-policies')}</h2>
+          <h2 className="wpapm-section-title">{__('Security Recommendations', 'ncdlabs-site-access-policies')}</h2>
           <p className="wpapm-section-lead">
             {recommendations.length === 0
               ? 'Nothing urgent right now.'
@@ -74,7 +74,7 @@ export function RecommendationsWidget({ recommendations, elevate }: Props) {
                 {rec.policy_id ? (
                   <p className="wpapm-alert-card__meta-line">Policy #{rec.policy_id}</p>
                 ) : null}
-                <span className="wpapm-alert-card__cta">{__('Review &amp; fix', 'ncdlabs-site-access-policies')}</span>
+                <span className="wpapm-alert-card__cta">{__('Review & fix', 'ncdlabs-site-access-policies')}</span>
               </button>
             );
           })}

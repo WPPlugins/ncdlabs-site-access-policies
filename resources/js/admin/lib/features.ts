@@ -8,6 +8,7 @@ export type PremiumFeature =
   | 'appearance_profiles'
   | 'advanced_notifications'
   | 'full_import_export'
+  | 'passkeys'
   | 'policy_templates'
   | 'white_label'
   | 'cloud_client'
@@ -16,21 +17,50 @@ export type PremiumFeature =
   | 'siem'
   | 'compliance';
 
-const TIER_LABEL: Record<string, string> = {
-  access_groups: __('Pro', 'ncdlabs-site-access-policies'),
-  email_domains: __('Pro', 'ncdlabs-site-access-policies'),
-  verified_email: __('Pro', 'ncdlabs-site-access-policies'),
-  appearance_profiles: __('Pro', 'ncdlabs-site-access-policies'),
-  advanced_notifications: __('Pro', 'ncdlabs-site-access-policies'),
-  full_import_export: __('Pro', 'ncdlabs-site-access-policies'),
-  policy_templates: __('Agency', 'ncdlabs-site-access-policies'),
-  white_label: __('Agency', 'ncdlabs-site-access-policies'),
-  cloud_client: __('Agency', 'ncdlabs-site-access-policies'),
-  identity_providers: __('Enterprise', 'ncdlabs-site-access-policies'),
-  scim: __('Enterprise', 'ncdlabs-site-access-policies'),
-  siem: __('Enterprise', 'ncdlabs-site-access-policies'),
-  compliance: __('Enterprise', 'ncdlabs-site-access-policies'),
+export type PremiumTier = 'pro' | 'agency' | 'enterprise';
+
+const FEATURE_TIER: Record<string, PremiumTier> = {
+  access_groups: 'pro',
+  email_domains: 'pro',
+  verified_email: 'pro',
+  appearance_profiles: 'pro',
+  advanced_notifications: 'pro',
+  full_import_export: 'pro',
+  passkeys: 'pro',
+  policy_templates: 'agency',
+  white_label: 'agency',
+  cloud_client: 'agency',
+  identity_providers: 'enterprise',
+  scim: 'enterprise',
+  siem: 'enterprise',
+  compliance: 'enterprise',
 };
+
+/** Map feature keys, nav badges (Pro/Ent/Agency), or SKU strings to a purchase-page tier. */
+export function normalizePremiumTier(value: string): PremiumTier {
+  const v = value.trim().toLowerCase();
+  if (v === 'agency') {
+    return 'agency';
+  }
+  if (v === 'enterprise' || v === 'ent') {
+    return 'enterprise';
+  }
+  return 'pro';
+}
+
+export function featureTier(feature: PremiumFeature | string): PremiumTier {
+  return FEATURE_TIER[feature] ?? 'pro';
+}
+
+export function premiumTierLabel(tier: PremiumTier): string {
+  if (tier === 'agency') {
+    return __('Agency', 'ncdlabs-site-access-policies');
+  }
+  if (tier === 'enterprise') {
+    return __('Enterprise', 'ncdlabs-site-access-policies');
+  }
+  return __('Pro', 'ncdlabs-site-access-policies');
+}
 
 export function enabledFeatures(): string[] {
   const features = typeof window !== 'undefined' ? window.wpapmAdmin?.features : undefined;
@@ -46,7 +76,7 @@ export function hasAnyFeature(...features: Array<PremiumFeature | string>): bool
 }
 
 export function featureTierLabel(feature: PremiumFeature | string): string {
-  return TIER_LABEL[feature] ?? __('Premium', 'ncdlabs-site-access-policies');
+  return FEATURE_TIER[feature] ? premiumTierLabel(featureTier(feature)) : __('Premium', 'ncdlabs-site-access-policies');
 }
 
 /** Label for Premium-only options (tier name from AddonRegistry SKU). */

@@ -6,6 +6,7 @@ namespace WPAccessPolicyManager\Policy;
 
 use WPAccessPolicyManager\Authorization\AuthzTree;
 use WPAccessPolicyManager\Recovery\RecoveryService;
+use WPAccessPolicyManager\Support\AddonRegistry;
 
 /**
  * Shared policy payload validation for create, update, and import.
@@ -58,6 +59,7 @@ final class PolicyValidator
         $methods = AuthzTree::ensureAuthMethodsForIdentity($methods, $normalized);
         $errors = array_merge($errors, AuthzTree::validate($normalized['tree'], $methods));
         $errors = array_merge($errors, $this->validateAuthMode($data, $methods));
+        $errors = array_merge($errors, $this->validatePremiumFeatures($methods, $normalized['tree']));
         $errors = array_merge($errors, $this->validateSchedule($data));
 
         return array_values(array_unique($errors));
@@ -113,6 +115,30 @@ final class PolicyValidator
                 $errors[] = __('Use a single Identity Provider method (idp), not both oidc and saml under auth_mode=all.', 'ncdlabs-site-access-policies');
             }
             unset($hasIdpFamily);
+        }
+
+        return $errors;
+    }
+
+    /**
+     * @param list<string> $methods
+     * @param array<string, mixed> $tree
+     * @return list<string>
+     */
+    private function validatePremiumFeatures(array $methods, array $tree): array
+    {
+        $errors = [];
+        $addons = AddonRegistry::instance();
+
+        if (in_array('passkey', $methods, true) && ! $addons->has('passkeys')) {
+            $errors[] = __('Passkeys need the Premium companion (Pro).', 'ncdlabs-site-access-policies');
+        }
+
+        if (
+            in_array(AuthzTree::PRED_PASSKEY_HOLDER, AuthzTree::collectPredTypes($tree), true)
+            && ! $addons->has('passkeys')
+        ) {
+            $errors[] = __('Passkey holder authorization needs the Premium companion (Pro).', 'ncdlabs-site-access-policies');
         }
 
         return $errors;

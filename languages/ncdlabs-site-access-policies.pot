@@ -2665,7 +2665,7 @@ msgid "Info"
 msgstr ""
 
 #: resources/js/admin/components/dashboard/SecurityTipWidget.tsx:15
-msgid "Insights &amp; tips"
+msgid "Insights & tips"
 msgstr ""
 
 #: resources/js/admin/pages/DashboardPage.tsx:61
@@ -3169,7 +3169,7 @@ msgid "Reusable authorization collections (Pro)."
 msgstr ""
 
 #: resources/js/admin/components/dashboard/RecommendationsWidget.tsx:77
-msgid "Review &amp; fix"
+msgid "Review & fix"
 msgstr ""
 
 #: resources/js/admin/pages/SetupWizardPage.tsx:632
@@ -3635,7 +3635,7 @@ msgid ""
 msgstr ""
 
 #: resources/js/admin/pages/AlertDetailPage.tsx:187
-msgid "What&apos;s going on"
+msgid "What's going on"
 msgstr ""
 
 #: resources/js/admin/lib/auditColumns.ts:27

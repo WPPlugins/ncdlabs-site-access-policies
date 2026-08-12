@@ -15,11 +15,12 @@ type Props = {
   value: number[];
   onChange: (ids: number[]) => void;
   hint?: string;
+  validationError?: string;
   /** Exclude these user IDs from the list (e.g. already authorized). */
   excludeIds?: number[];
 };
 
-export function UserMultiSelect({ id, label, value, onChange, hint, excludeIds = [] }: Props) {
+export function UserMultiSelect({ id, label, value, onChange, hint, validationError, excludeIds = [] }: Props) {
   const [users, setUsers] = useState<SiteUser[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -62,7 +63,7 @@ export function UserMultiSelect({ id, label, value, onChange, hint, excludeIds =
       value={value.map(String)}
       onChange={(values) => onChange(values.map((v) => Number(v)).filter((n) => Number.isInteger(n) && n > 0))}
       loading={loading}
-      error={error}
+      error={validationError || error}
       emptyMessage="No WordPress users found on this site."
       loadingMessage="Loading users…"
       hint={hint}

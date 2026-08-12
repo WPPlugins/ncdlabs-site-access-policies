@@ -19,16 +19,24 @@ final class AuthChallengeController extends AbstractRestController
 
     public function authPasskeyOptions(WP_REST_Request $request): WP_REST_Response
     {
-        return $this->fromResult(
-            $this->auth()->passkeyOptions($request->get_json_params() ?: [])
-        );
+        try {
+            return $this->fromResult(
+                $this->auth()->passkeyOptions($request->get_json_params() ?: [])
+            );
+        } catch (\Throwable $e) {
+            return $this->upgradeResponse($e, 'pro');
+        }
     }
 
     public function authPasskey(WP_REST_Request $request): WP_REST_Response
     {
-        return $this->fromResult(
-            $this->auth()->authenticatePasskey($request->get_json_params() ?: [])
-        );
+        try {
+            return $this->fromResult(
+                $this->auth()->authenticatePasskey($request->get_json_params() ?: [])
+            );
+        } catch (\Throwable $e) {
+            return $this->upgradeResponse($e, 'pro');
+        }
     }
 
     public function authRecovery(WP_REST_Request $request): WP_REST_Response

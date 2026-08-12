@@ -463,7 +463,7 @@ final class AuthzTree
      * @param array<string, mixed> $node
      * @return list<string>
      */
-    private static function collectPredTypes(array $node): array
+    public static function collectPredTypes(array $node): array
     {
         $op = (string) ($node['op'] ?? '');
         if ($op === 'pred') {

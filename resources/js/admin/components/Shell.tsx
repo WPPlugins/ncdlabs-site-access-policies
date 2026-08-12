@@ -3,9 +3,10 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { __, sprintf } from '../lib/i18n';
 import { CommandPalette, type CommandItem } from './overlays/CommandPalette';
 import { WelcomeFlow } from './overlays/WelcomeFlow';
-import { hasAnyFeature, hasFeature } from '../lib/features';
+import { featureTier, hasAnyFeature, hasFeature } from '../lib/features';
 import { useTheme } from './providers/ThemeProvider';
 import { Button } from './ui/Button';
+import { EditionBadge } from './ui/EditionBadge';
 import { Icons } from './ui/icons';
 
 type NavItem = {
@@ -52,7 +53,7 @@ function getNav(): NavGroup[] {
       items: [
         { to: '/users', label: __('Users', 'ncdlabs-site-access-policies'), icon: 'users' },
         { to: '/passwords', label: __('Passwords', 'ncdlabs-site-access-policies'), icon: 'lock' },
-        { to: '/passkeys', label: __('Passkeys', 'ncdlabs-site-access-policies'), icon: 'key' },
+        { to: '/passkeys', label: __('Passkeys', 'ncdlabs-site-access-policies'), icon: 'key', requiresFeature: 'passkeys', badge: __('Pro', 'ncdlabs-site-access-policies') },
         {
           to: '/email-domains',
           label: __('Email Domains', 'ncdlabs-site-access-policies'),
@@ -276,30 +277,34 @@ export function Shell({ children }: { children: ReactNode }) {
                   );
                   const tourAttr =
                     item.to === '/settings' ? ({ 'data-wpapm-tour': 'nav-settings' } as const) : {};
+                  const requiredKey = Array.isArray(required) ? required[0] : required;
                   return (
-                    <NavLink
-                      key={item.to}
-                      to={item.to}
-                      end={item.end}
-                      title={
-                        locked && item.badge
-                          ? sprintf(
-                              /* translators: 1: nav item label, 2: edition badge */
-                              __('%1$s (%2$s)', 'ncdlabs-site-access-policies'),
-                              item.label,
-                              item.badge
-                            )
-                          : item.label
-                      }
-                      className={({ isActive }) => (isActive ? 'active' : undefined)}
-                      {...tourAttr}
-                    >
-                      <Icon className="wpapm-nav__icon" />
-                      <span className="wpapm-nav__label">{item.label}</span>
-                      {locked && item.badge ? (
-                        <span className="wpapm-nav__badge">{item.badge}</span>
+                    <div key={item.to} className="wpapm-nav__row">
+                      <NavLink
+                        to={item.to}
+                        end={item.end}
+                        title={
+                          locked && item.badge
+                            ? sprintf(
+                                /* translators: 1: nav item label, 2: edition badge */
+                                __('%1$s (%2$s)', 'ncdlabs-site-access-policies'),
+                                item.label,
+                                item.badge
+                              )
+                            : item.label
+                        }
+                        className={({ isActive }) =>
+                          ['wpapm-nav__link', isActive ? 'active' : ''].filter(Boolean).join(' ')
+                        }
+                        {...tourAttr}
+                      >
+                        <Icon className="wpapm-nav__icon" />
+                        <span className="wpapm-nav__label">{item.label}</span>
+                      </NavLink>
+                      {locked && item.badge && requiredKey ? (
+                        <EditionBadge edition={featureTier(requiredKey)} label={item.badge} compact />
                       ) : null}
-                    </NavLink>
+                    </div>
                   );
                 })}
               </div>

@@ -2,14 +2,17 @@ import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { credentialToJson, preparePublicKeyCreationOptions } from '../lib/webauthn';
 import { PageHeader } from '../components/layout/PageHeader';
+import { Upgrade } from '../components/feedback/Upgrade';
 import { Button } from '../components/ui/Button';
 import { EditableRowActions } from '../components/ui/EditableRowActions';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { ConfirmDialog } from '../components/overlays/ConfirmDialog';
 import { NoticeAlert, type Notice } from './shared/notice';
 import { __ } from '../lib/i18n';
+import { hasFeature } from '../lib/features';
 
 export function PasskeysPage() {
+  const unlocked = hasFeature('passkeys');
   const defaultLabel = window.wpapmAdmin?.user?.name?.trim() || 'Passkey';
   const [rows, setRows] = useState<Array<Record<string, unknown>>>([]);
   const [labelDrafts, setLabelDrafts] = useState<Record<string, string>>({});
@@ -34,7 +37,21 @@ export function PasskeysPage() {
     );
   };
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    if (unlocked) void load();
+  }, [unlocked]);
+
+  if (!unlocked) {
+    return (
+      <>
+        <PageHeader
+          title={__('Passkeys', 'ncdlabs-site-access-policies')}
+          description={__('WebAuthn credentials with cryptographic attestation verification (Pro).', 'ncdlabs-site-access-policies')}
+        />
+        <Upgrade edition="Pro" />
+      </>
+    );
+  }
 
   const enroll = async () => {
     setNotice(null);

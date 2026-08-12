@@ -11,7 +11,7 @@ use WPAccessPolicyManager\Support\FeatureUnavailableException;
  */
 class AccessGroupService
 {
-    public function assertPro(): never
+    public function assertPro(): void
     {
         throw new FeatureUnavailableException('pro', 'access_groups');
     }
@@ -25,6 +25,8 @@ class AccessGroupService
     {
         unset($data);
         $this->assertPro();
+
+        return [];
     }
 
     public function find(int $id): ?array
@@ -38,6 +40,8 @@ class AccessGroupService
     {
         unset($id, $data);
         $this->assertPro();
+
+        return null;
     }
 
     public function delete(int $id): void

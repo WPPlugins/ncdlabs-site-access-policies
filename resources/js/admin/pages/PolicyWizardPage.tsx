@@ -10,7 +10,22 @@ import { UserMultiSelect } from '../components/ui/UserMultiSelect';
 import { RoleMultiSelect } from '../components/ui/RoleMultiSelect';
 import { PasswordInput } from '../components/ui/PasswordInput';
 import { AuthzTreeEditor } from '../components/AuthzTreeEditor';
-import { companionRequirementLabel, hasFeature } from '../lib/features';
+import { hasFeature } from '../lib/features';
+import { GatedCheckbox } from '../components/ui/EditionBadge';
+import { FieldError } from '../components/ui/FieldError';
+import {
+  fieldClassName,
+  focusFirstError,
+  hasFieldErrors,
+  IDLE_TIMEOUT_MIN_SECONDS,
+  loginUrlError,
+  minNumberError,
+  passwordError,
+  POLICY_SESSION_MIN_SECONDS,
+  policyScopeError,
+  requiredText,
+  type FieldErrors,
+} from '../lib/formValidation';
 import {
   type AuthzNode,
   authzPayload,
@@ -134,6 +149,7 @@ export function PolicyWizardPage() {
   const [endsAt, setEndsAt] = useState('');
   const [examples, setExamples] = useState<string[]>([]);
   const [errors, setErrors] = useState<string[]>([]);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [sim, setSim] = useState<Record<string, unknown> | null>(null);
   const [message, setMessage] = useState('');
   const [messageOk, setMessageOk] = useState(false);
@@ -203,6 +219,7 @@ export function PolicyWizardPage() {
     setEndsAt(policy.ends_at || '');
     setExamples([]);
     setErrors([]);
+    setFieldErrors({});
     setSim(null);
     setMessage('');
     setMessageOk(false);
@@ -252,7 +269,11 @@ export function PolicyWizardPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional edit-id load
   }, [editing, id]);
 
-  const methodAvailable = (m: string) => m !== 'idp' || hasFeature('identity_providers');
+  const methodAvailable = (m: string) => {
+    if (m === 'idp') return hasFeature('identity_providers');
+    if (m === 'passkey') return hasFeature('passkeys');
+    return true;
+  };
 
   const payload = useMemo(() => {
     const tree = authzAdvanced
@@ -325,9 +346,20 @@ export function PolicyWizardPage() {
       }
       return next;
     });
+    clearFieldError('methods');
   };
 
   const createVaultPassword = async () => {
+    const pw = passwordError(newPasswordValue, true);
+    const nameErr = requiredText(newPasswordName, __('Enter a password name.', 'ncdlabs-site-access-policies'));
+    const next: FieldErrors = {};
+    if (nameErr) next.new_password_name = nameErr;
+    if (pw) next.new_password = pw;
+    setFieldErrors((prev) => ({ ...prev, ...next, new_password: next.new_password || '', new_password_name: next.new_password_name || '' }));
+    if (hasFieldErrors(next)) {
+      focusFirstError(next, { new_password: 'wpapm-policy-password-new-value', new_password_name: 'wpapm-policy-password-new-name' });
+      return;
+    }
     setCreatingPassword(true);
     try {
       const body: Record<string, unknown> = {
@@ -358,6 +390,16 @@ export function PolicyWizardPage() {
   };
 
   const save = async (statusOverride?: string) => {
+    const nextErrors = validatePolicyStep(1);
+    Object.assign(nextErrors, validatePolicyStep(2), validatePolicyStep(3), validatePolicyStep(4), validatePolicyStep(5));
+    setFieldErrors(nextErrors);
+    if (hasFieldErrors(nextErrors)) {
+      setMessageOk(false);
+      setMessage(__('Fix the highlighted fields before saving.', 'ncdlabs-site-access-policies'));
+      const firstStep = [1, 2, 3, 4, 5].find((s) => hasFieldErrors(validatePolicyStep(s)));
+      if (firstStep !== undefined) setStep(firstStep);
+      return;
+    }
     try {
       const body = { ...payload, status: statusOverride ?? status };
       if (editing) {
@@ -410,9 +452,108 @@ export function PolicyWizardPage() {
     setStatus('enabled');
     setExamples([]);
     setErrors([]);
+    setFieldErrors({});
     setSim(null);
     setMessage('');
     setMessageOk(false);
+  };
+
+  const POLICY_FIELD_IDS: Record<string, string> = {
+    name: 'wpapm-policy-name',
+    scope_value: 'wpapm-policy-scope-value',
+    methods: 'wpapm-policy-methods',
+    new_password: 'wpapm-policy-password-new-value',
+    login_url: 'wpapm-policy-login-url',
+    roles: 'wpapm-policy-roles',
+    users: 'wpapm-policy-users',
+    session_duration: 'wpapm-policy-session',
+    idle_timeout: 'wpapm-policy-idle',
+    starts_at: 'wpapm-policy-starts',
+    ends_at: 'wpapm-policy-ends',
+  };
+
+  const clearFieldError = (key: string) => {
+    setFieldErrors((prev) => (prev[key] ? { ...prev, [key]: '' } : prev));
+  };
+
+  const validatePolicyStep = (current: number): FieldErrors => {
+    const next: FieldErrors = {};
+    if (current === 1) {
+      const nameErr = requiredText(name, __('Enter a policy name.', 'ncdlabs-site-access-policies'));
+      if (nameErr) next.name = nameErr;
+      const scopeErr = policyScopeError(scopeType, scopeValue);
+      if (scopeErr) next.scope_value = scopeErr;
+    }
+    if (current === 2) {
+      const available = methods.filter((m) => methodAvailable(m));
+      if (available.length === 0) {
+        next.methods = __('Select at least one sign-in method.', 'ncdlabs-site-access-policies');
+      }
+      if (newPasswordValue !== '') {
+        const pw = passwordError(newPasswordValue, true);
+        if (pw) {
+          next.new_password = pw;
+        } else {
+          next.new_password = __(
+            'Create the vault password before continuing, or clear the field.',
+            'ncdlabs-site-access-policies'
+          );
+        }
+      }
+      if (methods.includes('wordpress_login')) {
+        const login = loginUrlError(loginUrl);
+        if (login) next.login_url = login;
+      }
+    }
+    if (current === 3 && !authzAdvanced && authzMode === 'selected') {
+      const caps = capabilities.split(',').map((c) => c.trim()).filter(Boolean);
+      if (roles.length === 0 && caps.length === 0 && users.length === 0) {
+        next.roles = __('Select at least one role, capability, or user.', 'ncdlabs-site-access-policies');
+        next.users = __('Select at least one role, capability, or user.', 'ncdlabs-site-access-policies');
+      }
+    }
+    if (current === 4) {
+      const session = minNumberError(
+        sessionDuration,
+        POLICY_SESSION_MIN_SECONDS,
+        __('Session duration must be at least 60 seconds.', 'ncdlabs-site-access-policies')
+      );
+      if (session) next.session_duration = session;
+      const idle = minNumberError(
+        idleTimeout,
+        IDLE_TIMEOUT_MIN_SECONDS,
+        __('Idle timeout must be at least 60 seconds.', 'ncdlabs-site-access-policies')
+      );
+      if (idle) next.idle_timeout = idle;
+    }
+    if (current === 5) {
+      if (status === 'scheduled' && startsAt.trim() === '' && endsAt.trim() === '') {
+        next.starts_at = __('Scheduled policies require a start and/or end time.', 'ncdlabs-site-access-policies');
+        next.ends_at = __('Scheduled policies require a start and/or end time.', 'ncdlabs-site-access-policies');
+      }
+      if (startsAt.trim() !== '' && endsAt.trim() !== '') {
+        const startTs = Date.parse(startsAt.replace(' ', 'T'));
+        const endTs = Date.parse(endsAt.replace(' ', 'T'));
+        if (!Number.isNaN(startTs) && !Number.isNaN(endTs) && startTs >= endTs) {
+          next.starts_at = __('Start time must be earlier than end time.', 'ncdlabs-site-access-policies');
+        }
+      }
+    }
+    return next;
+  };
+
+  const goNext = async () => {
+    const nextErrors = validatePolicyStep(step);
+    setFieldErrors(nextErrors);
+    if (hasFieldErrors(nextErrors)) {
+      focusFirstError(nextErrors, POLICY_FIELD_IDS);
+      return;
+    }
+    if (step === 1) {
+      const ok = await validateScope();
+      if (!ok) return;
+    }
+    setStep((s) => s + 1);
   };
 
   const resetForm = () => {
@@ -481,16 +622,36 @@ export function PolicyWizardPage() {
 
         {step === 1 && (
           <>
-            <div className="wpapm-field">
-              <label>{__('Policy name', 'ncdlabs-site-access-policies')}</label>
-              <input value={name} onChange={(e) => setName(e.target.value)} />
+            <div className={fieldClassName(fieldErrors.name)}>
+              <label htmlFor="wpapm-policy-name">{__('Policy name', 'ncdlabs-site-access-policies')}</label>
+              <input
+                id="wpapm-policy-name"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  clearFieldError('name');
+                }}
+                aria-invalid={Boolean(fieldErrors.name)}
+                aria-describedby={fieldErrors.name ? 'wpapm-policy-name-error' : undefined}
+              />
+              <FieldError id="wpapm-policy-name-error">{fieldErrors.name}</FieldError>
             </div>
             {scopeType !== 'entire_site' && (
-              <div className="wpapm-field">
-                <label>
+              <div className={fieldClassName(fieldErrors.scope_value)}>
+                <label htmlFor="wpapm-policy-scope-value">
                   Scope value <HelpTooltip>{__('Examples: staging.example.org, /private/*, *.example.org', 'ncdlabs-site-access-policies')}</HelpTooltip>
                 </label>
-                <input value={scopeValue} onChange={(e) => setScopeValue(e.target.value)} />
+                <input
+                  id="wpapm-policy-scope-value"
+                  value={scopeValue}
+                  onChange={(e) => {
+                    setScopeValue(e.target.value);
+                    clearFieldError('scope_value');
+                  }}
+                  aria-invalid={Boolean(fieldErrors.scope_value)}
+                  aria-describedby={fieldErrors.scope_value ? 'wpapm-policy-scope-value-error' : undefined}
+                />
+                <FieldError id="wpapm-policy-scope-value-error">{fieldErrors.scope_value}</FieldError>
               </div>
             )}
             <Button variant="secondary" onClick={() => void validateScope()}>
@@ -509,28 +670,45 @@ export function PolicyWizardPage() {
 
         {step === 2 && (
           <>
+            <fieldset
+              id="wpapm-policy-methods"
+              className={fieldClassName(fieldErrors.methods)}
+              aria-invalid={Boolean(fieldErrors.methods)}
+            >
+              <legend>{__('Sign-in methods', 'ncdlabs-site-access-policies')}</legend>
             <div className="wpapm-checkbox-stack">
               {(['password', 'passkey', 'wordpress_login', 'idp'] as const).map((m) => {
                 const available = methodAvailable(m);
-                const label =
-                  m === 'idp'
-                    ? available
-                      ? 'Identity provider (SSO)'
-                      : `Identity provider (SSO) — ${companionRequirementLabel('identity_providers')}`
-                    : m.replace('_', ' ');
+                if (m === 'idp' || m === 'passkey') {
+                  return (
+                    <GatedCheckbox
+                      key={m}
+                      available={available}
+                      feature={m === 'idp' ? 'identity_providers' : 'passkeys'}
+                      checked={methods.includes(m)}
+                      onChange={() => toggleMethod(m)}
+                    >
+                      {m === 'idp'
+                        ? __('Identity provider (SSO)', 'ncdlabs-site-access-policies')
+                        : __('Passkey', 'ncdlabs-site-access-policies')}
+                    </GatedCheckbox>
+                  );
+                }
                 return (
-                  <label key={m} className={`wpapm-checkbox${available ? '' : ' wpapm-checkbox--disabled'}`}>
+                  <label key={m} className="wpapm-checkbox">
                     <input
                       type="checkbox"
                       checked={methods.includes(m) && available}
                       disabled={!available}
                       onChange={() => toggleMethod(m)}
                     />
-                    {label}
+                    {m.replace('_', ' ')}
                   </label>
                 );
               })}
             </div>
+            <FieldError id="wpapm-policy-methods-error">{fieldErrors.methods}</FieldError>
+            </fieldset>
             <div className="wpapm-field">
               <label>{__('Combination', 'ncdlabs-site-access-policies')}</label>
               <select value={authMode} onChange={(e) => setAuthMode(e.target.value)}>
@@ -560,30 +738,42 @@ export function PolicyWizardPage() {
                   </select>
                   <p className="wpapm-field-hint">{__('Leave unset if you are not using a shared password yet.', 'ncdlabs-site-access-policies')}</p>
                 </div>
-                <div className="wpapm-field">
+                <div className={fieldClassName(fieldErrors.new_password_name)}>
                   <label htmlFor="wpapm-policy-password-new-name">{__('Create new vault password', 'ncdlabs-site-access-policies')}</label>
                   <input
                     id="wpapm-policy-password-new-name"
                     value={newPasswordName}
-                    onChange={(e) => setNewPasswordName(e.target.value)}
+                    onChange={(e) => {
+                      setNewPasswordName(e.target.value);
+                      clearFieldError('new_password_name');
+                    }}
                     placeholder={__('Name', 'ncdlabs-site-access-policies')}
+                    aria-invalid={Boolean(fieldErrors.new_password_name)}
+                    aria-describedby={fieldErrors.new_password_name ? 'wpapm-policy-password-new-name-error' : undefined}
                   />
+                  <FieldError id="wpapm-policy-password-new-name-error">{fieldErrors.new_password_name}</FieldError>
                 </div>
-                <div className="wpapm-field">
+                <div className={fieldClassName(fieldErrors.new_password)}>
                   <label htmlFor="wpapm-policy-password-new-value">{__('Password value', 'ncdlabs-site-access-policies')}</label>
                   <PasswordInput
                     id="wpapm-policy-password-new-value"
                     value={newPasswordValue}
-                    onChange={(e) => setNewPasswordValue(e.target.value)}
+                    onChange={(e) => {
+                      setNewPasswordValue(e.target.value);
+                      clearFieldError('new_password');
+                    }}
                     autoComplete="new-password"
+                    aria-invalid={Boolean(fieldErrors.new_password)}
+                    aria-describedby={fieldErrors.new_password ? 'wpapm-policy-password-new-value-error' : undefined}
                   />
+                  <FieldError id="wpapm-policy-password-new-value-error">{fieldErrors.new_password}</FieldError>
                   <p className="wpapm-field-hint">
                     {__('Creates the credential in the Passwords vault without leaving this wizard.', 'ncdlabs-site-access-policies')}
                   </p>
                 </div>
                 <Button
                   variant="secondary"
-                  disabled={creatingPassword || newPasswordValue.length < 8}
+                  disabled={creatingPassword}
                   onClick={() => void createVaultPassword()}
                 >
                   {creatingPassword ? 'Saving…' : 'Create in vault'}
@@ -591,17 +781,23 @@ export function PolicyWizardPage() {
               </div>
             ) : null}
             {methods.includes('wordpress_login') ? (
-              <div className="wpapm-field">
+              <div className={fieldClassName(fieldErrors.login_url)}>
                 <label htmlFor="wpapm-policy-login-url">
                   {__('WordPress login page', 'ncdlabs-site-access-policies')}
                 </label>
                 <input
                   id="wpapm-policy-login-url"
                   value={loginUrl}
-                  onChange={(e) => setLoginUrl(e.target.value)}
+                  onChange={(e) => {
+                    setLoginUrl(e.target.value);
+                    clearFieldError('login_url');
+                  }}
                   placeholder={detectedLoginPath}
                   autoComplete="off"
+                  aria-invalid={Boolean(fieldErrors.login_url)}
+                  aria-describedby={fieldErrors.login_url ? 'wpapm-policy-login-url-error' : undefined}
                 />
+                <FieldError id="wpapm-policy-login-url-error">{fieldErrors.login_url}</FieldError>
                 <p className="wpapm-field-hint">
                   {__(
                     'Detected from this site. Confirm or enter the login address to whitelist so visitors can sign in without a redirect loop.',
@@ -686,8 +882,10 @@ export function PolicyWizardPage() {
                       id="wpapm-policy-roles"
                       label={__('Roles', 'ncdlabs-site-access-policies')}
                       value={roles}
+                      validationError={fieldErrors.roles}
                       onChange={(next) => {
                         setRoles(next);
+                        clearFieldError('roles');
                         setAuthzTree(rebuildSimpleTree(authzMode, whoMatch, next, capabilities, users));
                       }}
                     />
@@ -705,8 +903,10 @@ export function PolicyWizardPage() {
                       id="wpapm-policy-users"
                       label={__('Selected users', 'ncdlabs-site-access-policies')}
                       value={users}
+                      validationError={fieldErrors.users}
                       onChange={(ids) => {
                         setUsers(ids);
+                        clearFieldError('users');
                         setAuthzTree(rebuildSimpleTree(authzMode, whoMatch, roles, capabilities, ids));
                       }}
                     />
@@ -721,13 +921,37 @@ export function PolicyWizardPage() {
 
         {step === 4 && (
           <>
-            <div className="wpapm-field">
-              <label>{__('Session duration (seconds)', 'ncdlabs-site-access-policies')}</label>
-              <input type="number" value={sessionDuration} onChange={(e) => setSessionDuration(Number(e.target.value))} />
+            <div className={fieldClassName(fieldErrors.session_duration)}>
+              <label htmlFor="wpapm-policy-session">{__('Session duration (seconds)', 'ncdlabs-site-access-policies')}</label>
+              <input
+                id="wpapm-policy-session"
+                type="number"
+                min={POLICY_SESSION_MIN_SECONDS}
+                value={sessionDuration}
+                onChange={(e) => {
+                  setSessionDuration(Number(e.target.value));
+                  clearFieldError('session_duration');
+                }}
+                aria-invalid={Boolean(fieldErrors.session_duration)}
+                aria-describedby={fieldErrors.session_duration ? 'wpapm-policy-session-error' : undefined}
+              />
+              <FieldError id="wpapm-policy-session-error">{fieldErrors.session_duration}</FieldError>
             </div>
-            <div className="wpapm-field">
-              <label>{__('Idle timeout (seconds)', 'ncdlabs-site-access-policies')}</label>
-              <input type="number" value={idleTimeout} onChange={(e) => setIdleTimeout(Number(e.target.value))} />
+            <div className={fieldClassName(fieldErrors.idle_timeout)}>
+              <label htmlFor="wpapm-policy-idle">{__('Idle timeout (seconds)', 'ncdlabs-site-access-policies')}</label>
+              <input
+                id="wpapm-policy-idle"
+                type="number"
+                min={IDLE_TIMEOUT_MIN_SECONDS}
+                value={idleTimeout}
+                onChange={(e) => {
+                  setIdleTimeout(Number(e.target.value));
+                  clearFieldError('idle_timeout');
+                }}
+                aria-invalid={Boolean(fieldErrors.idle_timeout)}
+                aria-describedby={fieldErrors.idle_timeout ? 'wpapm-policy-idle-error' : undefined}
+              />
+              <FieldError id="wpapm-policy-idle-error">{fieldErrors.idle_timeout}</FieldError>
             </div>
           </>
         )}
@@ -763,22 +987,38 @@ export function PolicyWizardPage() {
               </select>
             </div>
             <div className="wpapm-field-row">
-              <div className="wpapm-field">
-                <label>{__('Starts at (UTC)', 'ncdlabs-site-access-policies')}</label>
+              <div className={fieldClassName(fieldErrors.starts_at)}>
+                <label htmlFor="wpapm-policy-starts">{__('Starts at (UTC)', 'ncdlabs-site-access-policies')}</label>
                 <input
+                  id="wpapm-policy-starts"
                   type="datetime-local"
                   value={startsAt.replace(' ', 'T').slice(0, 16)}
-                  onChange={(e) => setStartsAt(e.target.value ? e.target.value.replace('T', ' ') + ':00' : '')}
+                  onChange={(e) => {
+                    setStartsAt(e.target.value ? e.target.value.replace('T', ' ') + ':00' : '');
+                    clearFieldError('starts_at');
+                    clearFieldError('ends_at');
+                  }}
+                  aria-invalid={Boolean(fieldErrors.starts_at)}
+                  aria-describedby={fieldErrors.starts_at ? 'wpapm-policy-starts-error' : undefined}
                 />
+                <FieldError id="wpapm-policy-starts-error">{fieldErrors.starts_at}</FieldError>
                 <p className="wpapm-field-hint">{__('Leave empty for no start boundary. Values are stored as UTC.', 'ncdlabs-site-access-policies')}</p>
               </div>
-              <div className="wpapm-field">
-                <label>{__('Ends at (UTC)', 'ncdlabs-site-access-policies')}</label>
+              <div className={fieldClassName(fieldErrors.ends_at)}>
+                <label htmlFor="wpapm-policy-ends">{__('Ends at (UTC)', 'ncdlabs-site-access-policies')}</label>
                 <input
+                  id="wpapm-policy-ends"
                   type="datetime-local"
                   value={endsAt.replace(' ', 'T').slice(0, 16)}
-                  onChange={(e) => setEndsAt(e.target.value ? e.target.value.replace('T', ' ') + ':00' : '')}
+                  onChange={(e) => {
+                    setEndsAt(e.target.value ? e.target.value.replace('T', ' ') + ':00' : '');
+                    clearFieldError('ends_at');
+                    clearFieldError('starts_at');
+                  }}
+                  aria-invalid={Boolean(fieldErrors.ends_at)}
+                  aria-describedby={fieldErrors.ends_at ? 'wpapm-policy-ends-error' : undefined}
                 />
+                <FieldError id="wpapm-policy-ends-error">{fieldErrors.ends_at}</FieldError>
                 <p className="wpapm-field-hint">{__('Leave empty for no end boundary. Values are stored as UTC.', 'ncdlabs-site-access-policies')}</p>
               </div>
             </div>
@@ -830,12 +1070,8 @@ export function PolicyWizardPage() {
           </Button>
           {step < steps.length - 1 && (
             <Button
-              onClick={async () => {
-                if (step === 1) {
-                  const ok = await validateScope();
-                  if (!ok) return;
-                }
-                setStep((s) => s + 1);
+              onClick={() => {
+                void goNext();
               }}
             >
               {__('Continue', 'ncdlabs-site-access-policies')}

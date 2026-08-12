@@ -11,7 +11,6 @@ use WPAccessPolicyManager\Application\Challenge\ChallengePresentationAdapter;
 use WPAccessPolicyManager\Application\Decision\DecisionEngine;
 use WPAccessPolicyManager\Audit\AuditService;
 use WPAccessPolicyManager\ServiceLocator;
-use WPAccessPolicyManager\Domain\Challenge\ChallengePresentationType;
 use WPAccessPolicyManager\Domain\Decision\AccessDecision;
 use WPAccessPolicyManager\Infrastructure\Policy\PolicySnapshotMapper;
 use WPAccessPolicyManager\Infrastructure\WordPress\WordPressRequestContextFactory;
@@ -264,12 +263,8 @@ final class Enforcement
 
             if ($renderChallenge) {
                 if (is_array($legacy)) {
-                    $adapter = $this->container->get(ChallengePresentationAdapter::class);
-                    if ($decision->challenge->presentationType === ChallengePresentationType::RedirectLogin) {
-                        $adapter->presentWordpressLoginRedirect($decision->challenge, $legacy);
-                    } else {
-                        $adapter->presentHtmlChallenge($decision->challenge, $legacy);
-                    }
+                    $this->container->get(ChallengePresentationAdapter::class)
+                        ->presentHtmlChallenge($decision->challenge, $legacy);
                 }
                 // Challenge without a presentation policy cannot safely continue.
                 $this->denyGeneric('challenge_unavailable');

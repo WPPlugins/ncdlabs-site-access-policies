@@ -13,6 +13,7 @@ use WPAccessPolicyManager\Authorization\EmailDomainService;
 use WPAccessPolicyManager\Licensing\Edition;
 use WPAccessPolicyManager\Licensing\LicenseService;
 use WPAccessPolicyManager\Policy\PolicyRepository;
+use WPAccessPolicyManager\Support\AddonRegistry;
 
 final class SetupWizardService
 {
@@ -165,6 +166,7 @@ final class SetupWizardService
         $mode = $this->requireMode($input);
         $params = SetupAxes::resolve($mode['id'], $this->normalizeParams($input));
         $this->assertWhoLicensed($params);
+        $this->assertPasskeysLicensed($params);
         $actions = $this->buildActions($mode, $params, false);
 
         return [
@@ -196,6 +198,7 @@ final class SetupWizardService
 
         $params = SetupAxes::resolve($mode['id'], $this->normalizeParams($input));
         $this->assertWhoLicensed($params);
+        $this->assertPasskeysLicensed($params);
         SetupAxes::validateForApply($params);
         $this->buildActions($mode, $params, true);
 
@@ -266,6 +269,26 @@ final class SetupWizardService
         }
     }
 
+    /** @param array<string, mixed> $params */
+    private function assertPasskeysLicensed(array $params): void
+    {
+        $wantsPasskey = ! empty($params['include_passkey'])
+            || in_array('passkey', (array) ($params['auth_methods'] ?? []), true);
+        if (! $wantsPasskey) {
+            return;
+        }
+        if (AddonRegistry::instance()->has('passkeys')) {
+            return;
+        }
+        $message = sprintf(
+            /* translators: %s: Premium tier (Pro/Agency/Enterprise) */
+            __('Passkeys need the Premium companion (%s).', 'ncdlabs-site-access-policies'),
+            ucfirst(Edition::Pro->value)
+        );
+        // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception message is not HTML output
+        throw new \RuntimeException($message);
+    }
+
     /** @param array<string, mixed> $input @return array<string, mixed> */
     private function normalizeParams(array $input): array
     {
@@ -277,6 +300,9 @@ final class SetupWizardService
             array_map('sanitize_key', $methods),
             ['password', 'passkey', 'wordpress_login']
         ));
+        if (! AddonRegistry::instance()->has('passkeys')) {
+            $methods = array_values(array_filter($methods, static fn (string $method): bool => $method !== 'passkey'));
+        }
 
         $roles = $input['roles'] ?? [];
         if (is_string($roles)) {
@@ -320,7 +346,7 @@ final class SetupWizardService
             'roles' => $roles,
             'user_ids' => $userIds,
             'password' => (string) ($input['password'] ?? ''),
-            'include_passkey' => ! empty($input['include_passkey']),
+            'include_passkey' => AddonRegistry::instance()->has('passkeys') && ! empty($input['include_passkey']),
             'deny_default' => ! empty($input['deny_default']),
             'global_observe' => ! empty($input['global_observe']),
             'session_duration' => max(300, (int) ($input['session_duration'] ?? 86400)),

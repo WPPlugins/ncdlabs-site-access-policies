@@ -9,7 +9,6 @@ import {
   ChecklistWidget,
   DashboardSkeleton,
   HealthCardsWidget,
-  QuickActionsWidget,
   RecommendationsWidget,
   SecurityTipWidget,
   StatusHeroWidget,
@@ -68,15 +67,19 @@ export function DashboardPage() {
       <div className="wpapm-dashboard">
         <div className="wpapm-dashboard__top">
           <RecommendationsWidget recommendations={data.recommendations} elevate={urgent} />
-          <SecurityTipWidget messageKey={data.tip.message_key} upgrade={data.upgrade} />
+          <SecurityTipWidget
+            messageKey={data.tip.message_key}
+            upgrade={data.upgrade}
+            action={data.tip.action ?? null}
+            onAction={go}
+          />
         </div>
 
         <StatusHeroWidget data={data} onAction={go} />
 
-        <QuickActionsWidget actions={data.quick_actions} onAction={go} />
         <HealthCardsWidget cards={data.health_cards} onAction={go} />
 
-        <ChecklistWidget items={data.checklist} />
+        <ChecklistWidget items={data.checklist} onAction={go} />
         <ActivityTimelineWidget items={data.activity} onOpenAudit={() => go('/audit')} />
       </div>
     </>

@@ -1,7 +1,8 @@
 import { PepperGuide } from '../Pepper';
 import { isPepperGuidanceEnabled } from '../../lib/pepper/preferences';
 import { upgradeUrl } from '../../lib/features';
-import { __, sprintf } from '../../lib/i18n';
+import { EditionBadge } from '../ui/EditionBadge';
+import { __ } from '../../lib/i18n';
 
 type Props = {
   edition: string;
@@ -24,12 +25,9 @@ export function Upgrade({ edition, url }: Props) {
   }
   return (
     <div className="wpapm-upgrade">
-      <h3 className="wpapm-section-title">
-        {sprintf(
-          /* translators: %s: Premium edition name */
-          __('Available in Premium (%s)', 'ncdlabs-site-access-policies'),
-          edition
-        )}
+      <h3 className="wpapm-section-title wpapm-label-with-edition">
+        {__('Available in Premium', 'ncdlabs-site-access-policies')}
+        <EditionBadge edition={edition} />
       </h3>
       <p>
         {__(

@@ -18,7 +18,7 @@ interface ChallengePresentationAdapter
     public function presentHtmlChallenge(ChallengeDecision $decision, array $presentationPolicy): void;
 
     /**
-     * Redirect to wp-login.php with a safe return URL (WordPress-login-only challenges).
+     * @deprecated Redirect login removed — use presentHtmlChallenge() with method links.
      *
      * @param array<string, mixed> $presentationPolicy
      */

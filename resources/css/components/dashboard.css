@@ -148,12 +148,6 @@
   align-items: center;
 }
 
-.wpapm-dash-quick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--wpapm-space-8);
-}
-
 .wpapm-dash-health-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -243,6 +237,10 @@
   font-size: var(--wpapm-text-caption);
   color: var(--wpapm-text-secondary);
   line-height: var(--wpapm-leading-normal);
+}
+
+.wpapm-dash-checklist__action {
+  margin-top: var(--wpapm-space-8);
 }
 
 .wpapm-dash-timeline {

@@ -160,6 +160,11 @@ export function AlertDetailPage() {
   const guideOnly = !autofix && Boolean(docsUrl);
   const canEdit = !autofix && !guideOnly && Boolean(data.edit_path);
   const fixVariant = autofix?.destructive ? 'danger' : 'primary';
+  const isCritical = data.severity === 'critical';
+  const severityLabel = isCritical
+    ? __('Critical', 'ncdlabs-site-access-policies')
+    : __('Warning', 'ncdlabs-site-access-policies');
+  const severityTone = isCritical ? 'danger' : 'warning';
 
   return (
     <article className="wpapm-alert-coach" aria-labelledby="wpapm-alert-coach-title">
@@ -169,12 +174,16 @@ export function AlertDetailPage() {
         </div>
         <div className="wpapm-alert-coach__intro">
           <div className="wpapm-alert-coach__badges">
-            <Badge tone="danger">{__('Critical', 'ncdlabs-site-access-policies')}</Badge>
+            <Badge tone={severityTone}>{severityLabel}</Badge>
             {autofix ? <Badge tone="info">{__('Auto-fix ready', 'ncdlabs-site-access-policies')}</Badge> : null}
             {guideOnly ? <Badge tone="neutral">{__('Manual setup', 'ncdlabs-site-access-policies')}</Badge> : null}
             {data.policy_id ? <Badge tone="neutral">Policy #{data.policy_id}</Badge> : null}
           </div>
-          <p className="wpapm-alert-coach__eyebrow">{__('PePper found a problem', 'ncdlabs-site-access-policies')}</p>
+          <p className="wpapm-alert-coach__eyebrow">
+            {isCritical
+              ? __('PePper found a problem', 'ncdlabs-site-access-policies')
+              : __('PePper spotted a warning', 'ncdlabs-site-access-policies')}
+          </p>
           <h1 id="wpapm-alert-coach-title" className="wpapm-alert-coach__title">
             {data.title}
           </h1>
@@ -184,7 +193,7 @@ export function AlertDetailPage() {
 
       <div className="wpapm-alert-coach__body">
         <section className="wpapm-alert-coach__section">
-          <h2 className="wpapm-alert-coach__section-title">{__('What&apos;s going on', 'ncdlabs-site-access-policies')}</h2>
+          <h2 className="wpapm-alert-coach__section-title">{__("What's going on", 'ncdlabs-site-access-policies')}</h2>
           <p className="wpapm-alert-coach__copy">{data.message}</p>
           {data.explanation.slice(1).map((paragraph, index) => (
             <p key={`explain-${index}`} className="wpapm-alert-coach__copy">
