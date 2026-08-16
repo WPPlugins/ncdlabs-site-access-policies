@@ -4,7 +4,7 @@ Tags: access-control, authentication, passkeys, authorization, staging
 Requires at least: 6.8
 Tested up to: 7.0
 Requires PHP: 8.3
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -71,6 +71,9 @@ Yes. The plugin is licensed GPLv2 or later. Bundled production libraries are GPL
 3. Policy Simulator — try sample requests through the live decision pipeline safely.
 
 == Changelog ==
+
+= 1.0.8 =
+* Fix: WordPress admin escape hatch opens /wp-admin/ (via admin_url()) instead of bare admin.php.
 
 = 1.0.7 =
 * Fix: alert coach heading now shows a normal apostrophe in “What's going on”.

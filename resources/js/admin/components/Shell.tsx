@@ -231,7 +231,7 @@ export function Shell({ children }: { children: ReactNode }) {
             >
               {resolved === 'dark' ? <Icons.sun /> : <Icons.moon />}
             </button>
-            <a className="wpapm-btn secondary wpapm-btn--compact" href="admin.php">
+            <a className="wpapm-btn secondary wpapm-btn--compact" href={window.wpapmAdmin.adminUrl}>
               {__('WordPress admin', 'ncdlabs-site-access-policies')}
             </a>
           </div>

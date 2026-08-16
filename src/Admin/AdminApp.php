@@ -101,6 +101,7 @@ final class AdminApp
         return [
             'root' => esc_url_raw(rest_url('wpapm/v1')),
             'nonce' => wp_create_nonce('wp_rest'),
+            'adminUrl' => esc_url_raw(admin_url()),
             'pluginUrl' => WPAPM_PLUGIN_URL,
             'version' => WPAPM_VERSION,
             'wiki' => 'https://git.ncdlabs.com/ncdlabs/ncdlabs-site-access-policies/wiki',

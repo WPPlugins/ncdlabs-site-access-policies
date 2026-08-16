@@ -3,6 +3,7 @@ declare global {
     wpapmAdmin: {
       root: string;
       nonce: string;
+      adminUrl: string;
       pluginUrl: string;
       version: string;
       wiki: string;
