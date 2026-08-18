@@ -5,12 +5,12 @@
     "license": "GPL-2.0-or-later",
     "authors": [
         {
-            "name": "Lou Grossi",
+            "name": "ncdLabs",
             "homepage": "https://ncdlabs.com"
         }
     ],
     "require": {
-        "php": ">=8.3",
+        "php": ">=8.2",
         "web-auth/webauthn-lib": "^5.0"
     },
     "require-dev": {
@@ -53,7 +53,7 @@
     "config": {
         "sort-packages": true,
         "platform": {
-            "php": "8.3.0"
+            "php": "8.2.0"
         },
         "allow-plugins": {
             "php-http/discovery": true,

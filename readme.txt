@@ -1,60 +1,99 @@
 === ncdLabs Site Access Policies ===
 Contributors: ncdlou
-Tags: access-control, authentication, passkeys, authorization, staging
+Tags: access-control, password-protection, private-site, content-restriction, staging
 Requires at least: 6.8
 Tested up to: 7.0
-Requires PHP: 8.3
-Stable tag: 1.0.8
+Requires PHP: 8.2
+Stable tag: 1.0.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Modern Identity and Access Management for WordPress — policy-based site, domain name, and path protection.
+Control who can access your WordPress site, domain names, and URL paths with passwords, logins, roles, and reusable policies.
 
 == Description ==
 
-ncdLabs Site Access Policies is a policy-based access layer for WordPress. Protect entire sites, domain names, and URL paths with passwords and WordPress users — without server configuration. Passkeys (WebAuthn) are included in the optional Premium companion (Pro).
+Developed by [ncdLabs](https://ncdlabs.com).
+
+Control access to a whole WordPress site or only the parts that need protection. Create ordered policies for domain names and URL paths, then decide whether visitors can enter with a shared password, a WordPress login, or both. Everything is managed in WordPress — no web-server rules required.
+
+= A practical fit for =
+
+* Staging sites and client previews
+* Private company or team sites
+* Protected sections within an otherwise public site
+* Different access requirements for different domain names or URL paths
+
+= How policies work =
+
+Each request is checked against your enabled policies in order. The first matching policy decides what access is required, so broad rules and narrow exceptions can live together without custom code.
+
+1. Choose what to protect: the entire site, an exact or wildcard domain name, or a URL path.
+2. Choose how visitors enter: a shared password, their WordPress login, or both.
+3. For WordPress users, optionally allow only selected accounts, roles, or capabilities.
+4. Use the simulator and analyzer to check which policy will apply, then review activity in the audit log.
 
 = Included in Free =
 
-* Unlimited policies with drag-and-drop ordering
-* Exact and wildcard domain name/path matching
-* Password and WordPress login authentication
-* User, role, and capability authorization (boolean authz trees)
-* Secure sessions, audit log, simulator, analyzer, and recovery
+* Unlimited policies with drag-and-drop ordering and revision history
+* Whole-site, exact domain name, wildcard domain name, and URL path matching
+* Shared passwords kept in a reusable password vault
+* WordPress login access for selected users, roles, and capabilities
+* “Any” or “all” authentication requirements
+* Scheduled start and end times, plus observe-only policies
+* Secure access sessions, recovery codes, an audit log, a policy simulator, and an analyzer
 
-= Optional Premium companion (sold separately) =
+= Premium is optional =
 
-Advanced capabilities (passkeys, access groups, custom appearance profiles, SSO/IdP, SCIM, agency multisite tools, and more) are provided by a **separate Premium plugin** you download from ncdLabs after purchase. The Free plugin never locks included code behind a license key.
+Premium is a separate companion plugin for organizations that need passkeys, access groups, custom sign-in screens, SSO/identity providers, SCIM, agency multisite tools, and other advanced controls. The Free plugin is fully usable on its own and does not lock included features behind a license key.
 
-Product page: https://ncdlabs.com/ncdlabs-site-access-policies/
+[Compare Free and Premium](https://ncdlabs.com/ncdlabs-site-access-policies/)
 
-= Privacy =
+= Privacy and external services =
 
-By default this plugin does **not** contact external servers. Language packs are handled by WordPress’s normal translation updates — this plugin does not call WordPress.org on activation. Optional integrations you configure yourself (identity providers, SIEM webhooks, cloud backups) send only the data required for that service. Password hashes and private keys are never transmitted to cloud backups.
+By default, the plugin does **not** contact external services. WordPress handles its normal translation updates. Optional integrations that you configure, such as identity providers, SIEM webhooks, and cloud backups, send only the data needed for that service. Password hashes and private keys are never sent to cloud backups.
 
-WordPress Tools → Export / Erase Personal Data includes plugin records linked to the requested user (sessions, passkeys, authorized-user links, access-group memberships, and audit events). Audit events are anonymized rather than deleted so security retention remains intact. Shared policies and vault credentials belonging to other users are never erased.
+The plugin supports WordPress’s personal-data export and erasure tools. Audit events are anonymized rather than deleted so the security record remains useful. Shared policies and credentials belonging to other users are not erased.
 
-Full notice: https://ncdlabs.com/products/ncdlabs-site-access-policies/privacy/
+[Read the full privacy notice](https://ncdlabs.com/products/ncdlabs-site-access-policies/privacy/)
 
 == Installation ==
 
-1. Upload the plugin to `/wp-content/plugins/ncdlabs-site-access-policies`
-2. Activate through the Plugins screen
-3. Open Access Policies in WP Admin and create your first policy
+1. In WordPress, go to Plugins → Add New.
+2. Search for “ncdLabs Site Access Policies”, then select Install Now and Activate.
+3. Open Access Policies in WP Admin and follow the setup guide.
+4. Create a policy and use the simulator to confirm which requests it will match.
+
+For a manual installation, upload the `ncdlabs-site-access-policies` folder to `/wp-content/plugins/`, then activate the plugin.
 
 == Frequently Asked Questions ==
 
 = Does Free require a license key? =
 
-No. Every feature shipped in the Free plugin works without payment. Premium is a separate download.
+No. Every feature included in the Free plugin works without payment or a license key. Premium is a separate download.
+
+= What happens when more than one policy matches? =
+
+The first enabled policy that matches the request is used. You can drag policies into the order you want, place specific exceptions above broader rules, and use the simulator to confirm the result.
+
+= Can I use the same password for several policies? =
+
+Yes. Save a named password once in the password vault and assign it to as many policies as needed. If you rotate that password, every assigned policy uses the replacement.
+
+= Does the plugin protect images, downloads, and other files? =
+
+The plugin protects requests processed by WordPress. A web server or storage service may deliver static files, including files in the uploads directory, without loading WordPress. Protect sensitive files separately at the server or storage layer.
+
+= Does full-page caching affect access policies? =
+
+It can. A cached page may be served before WordPress runs the access check. Exclude protected domain names and paths from full-page caching, then clear any existing cached copies. Object caching does not bypass the request check.
 
 = How do I unlock Premium after purchase? =
 
-Install the Premium companion zip, then add `define('WPAPM_PREMIUM_SKU', 'pro');` (or `agency` / `enterprise`) to wp-config.php. The plugin does not phone home for license checks — entitlement is explicit configuration only. Your purchase confirmation email includes the exact line for your edition.
+Install the Premium companion zip, then add `define('WPAPM_PREMIUM_SKU', 'pro');` (or `agency` / `enterprise`) to `wp-config.php`. The plugin does not contact a licensing server. Your purchase confirmation email includes the exact line for your edition.
 
 = Does the plugin contact external servers? =
 
-Not by default. WordPress core handles translation updates; this plugin does not fetch language packs on activation. Optional Premium features you configure (identity providers, SIEM webhooks, cloud backups) send data only to endpoints you choose.
+Not by default. WordPress handles its normal translation updates. Optional Premium features that you configure, such as identity providers, SIEM webhooks, and cloud backups, send data only to the endpoints you choose.
 
 = Where is the source for the admin JavaScript? =
 
@@ -66,11 +105,16 @@ Yes. The plugin is licensed GPLv2 or later. Bundled production libraries are GPL
 
 == Screenshots ==
 
-1. Security Dashboard — protection status, recommendations, and quick actions.
-2. Policies — ordered first-match rules for site, domain name, and path protection.
-3. Policy Simulator — try sample requests through the live decision pipeline safely.
+1. Visitor challenge — a clean password or WordPress sign-in screen for protected requests.
+2. Policies — realistic ordered rules for a client preview, team area, and documentation path.
+3. Policy wizard — choose scope, sign-in methods, authorized visitors, and behavior in one guided flow.
+4. Policy Simulator — test a visitor request and see the matched policy and outcome before changing live access.
+5. Security Dashboard — review protection health, recommendations, and recent activity from WordPress.
 
 == Changelog ==
+
+= 1.0.9 =
+* Compatibility: support PHP 8.2 and newer.
 
 = 1.0.8 =
 * Fix: WordPress admin escape hatch opens /wp-admin/ (via admin_url()) instead of bare admin.php.

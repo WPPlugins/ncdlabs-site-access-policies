@@ -15,7 +15,7 @@ final class Activator
             deactivate_plugins(WPAPM_PLUGIN_BASENAME);
             wp_die(
                 esc_html__(
-                    'ncdLabs Site Access Policies requires WordPress 6.8+ and PHP 8.3+.',
+                    'ncdLabs Site Access Policies requires WordPress 6.8+ and PHP 8.2+.',
                     'ncdlabs-site-access-policies'
                 )
             );
@@ -49,7 +49,7 @@ final class Activator
     {
         global $wp_version;
 
-        return version_compare(PHP_VERSION, '8.3', '>=')
+        return version_compare(PHP_VERSION, '8.2', '>=')
             && version_compare((string) $wp_version, '6.8', '>=');
     }
 }

@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Lou Grossi
+# Copyright (C) 2026 ncdLabs
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
@@ -37,7 +37,7 @@ msgstr ""
 
 #. Author of the plugin
 #: ncdlabs-site-access-policies.php
-msgid "Lou Grossi"
+msgid "ncdLabs"
 msgstr ""
 
 #. Author URI of the plugin
@@ -615,7 +615,7 @@ msgid "Authorized user record"
 msgstr ""
 
 #: src/Bootstrap/Activator.php:17
-msgid "ncdLabs Site Access Policies requires WordPress 6.8+ and PHP 8.3+."
+msgid "ncdLabs Site Access Policies requires WordPress 6.8+ and PHP 8.2+."
 msgstr ""
 
 #: src/Diagnostics/CriticalAlertService.php:67

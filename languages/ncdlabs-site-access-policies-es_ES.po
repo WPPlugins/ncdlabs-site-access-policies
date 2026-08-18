@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Lou Grossi
+# Copyright (C) 2026 ncdLabs
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
@@ -40,8 +40,8 @@ msgstr "Gestión moderna de identidad y acceso para WordPress: protección de si
 
 #. Author of the plugin
 #: ncdlabs-site-access-policies.php
-msgid "Lou Grossi"
-msgstr "Lou Grossi"
+msgid "ncdLabs"
+msgstr "ncdLabs"
 
 #. Author URI of the plugin
 #: ncdlabs-site-access-policies.php
@@ -634,8 +634,8 @@ msgid "Authorized user record"
 msgstr "Registro de usuario autorizado"
 
 #: src/Bootstrap/Activator.php:17
-msgid "ncdLabs Site Access Policies requires WordPress 6.8+ and PHP 8.3+."
-msgstr "Las políticas de acceso al sitio de ncdLabs requieren WordPress 6.8+ y PHP 8.3+."
+msgid "ncdLabs Site Access Policies requires WordPress 6.8+ and PHP 8.2+."
+msgstr "Las políticas de acceso al sitio de ncdLabs requieren WordPress 6.8+ y PHP 8.2+."
 
 #: src/Diagnostics/CriticalAlertService.php:67
 #: src/Rest/Controllers/DashboardController.php:24

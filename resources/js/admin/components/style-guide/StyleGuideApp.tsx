@@ -944,7 +944,7 @@ export function StyleGuideApp() {
           </div>
           <p className="wpapm-field-hint">
             Header / body / footer. Confirm is rightmost. Use <code>ConfirmDialog</code> for destructive confirms —
-            never <code>window.confirm()</code>.
+            never the browser-native <code>window.confirm</code> dialog.
           </p>
         </Section>
 
