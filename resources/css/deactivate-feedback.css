@@ -1,0 +1,97 @@
+/* Scoped deactivate-feedback modal for plugins.php (not the admin SPA). */
+
+@import "./tokens/fonts.css";
+@import "./tokens/color.css";
+@import "./tokens/typography.css";
+@import "./tokens/spacing.css";
+@import "./tokens/radius.css";
+@import "./tokens/shadow.css";
+@import "./tokens/motion.css";
+@import "./tokens/layout.css";
+@import "./components/button.css";
+@import "./components/form.css";
+@import "./components/overlay.css";
+
+#wpapm-deactivate-feedback-root {
+  font-family: var(--wpapm-font);
+  font-size: var(--wpapm-text-body);
+  line-height: var(--wpapm-leading-normal);
+  color: var(--wpapm-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+#wpapm-deactivate-feedback-root *,
+#wpapm-deactivate-feedback-root *::before,
+#wpapm-deactivate-feedback-root *::after {
+  box-sizing: border-box;
+}
+
+#wpapm-deactivate-feedback-root .wpapm-backdrop {
+  z-index: 100000;
+}
+
+#wpapm-deactivate-feedback-root .wpapm-dialog {
+  z-index: 100001;
+}
+
+#wpapm-deactivate-feedback-root .wpapm-dialog__title {
+  color: var(--wpapm-text);
+}
+
+#wpapm-deactivate-feedback-root .wpapm-section-lead {
+  margin: 0 0 var(--wpapm-space-16);
+  color: var(--wpapm-text-secondary);
+  font-size: var(--wpapm-text-body);
+  line-height: var(--wpapm-leading-normal);
+}
+
+#wpapm-deactivate-feedback-root .wpapm-field-hint {
+  margin: var(--wpapm-space-6) 0 0;
+  font-size: var(--wpapm-text-caption);
+  color: var(--wpapm-text-tertiary);
+  line-height: var(--wpapm-leading-normal);
+}
+
+#wpapm-deactivate-feedback-root .wpapm-icon-btn {
+  appearance: none;
+  border: 1px solid var(--wpapm-border);
+  background: var(--wpapm-panel);
+  color: var(--wpapm-text);
+  border-radius: var(--wpapm-radius-md);
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+#wpapm-deactivate-feedback-root .wpapm-btn:focus-visible,
+#wpapm-deactivate-feedback-root .wpapm-icon-btn:focus-visible,
+#wpapm-deactivate-feedback-root .wpapm-field input:focus-visible,
+#wpapm-deactivate-feedback-root .wpapm-field textarea:focus-visible {
+  outline: 2px solid var(--wpapm-focus-ring);
+  outline-offset: 2px;
+}
+
+#wpapm-deactivate-feedback-root .wpapm-field input:not([type="checkbox"]):not([type="radio"]),
+#wpapm-deactivate-feedback-root .wpapm-field textarea {
+  background-color: var(--wpapm-panel);
+  color: var(--wpapm-text);
+  border-color: var(--wpapm-border-strong);
+  box-shadow: none;
+  color-scheme: light;
+}
+
+#wpapm-deactivate-feedback-root .wpapm-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

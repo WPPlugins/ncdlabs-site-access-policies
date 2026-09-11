@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace WPAccessPolicyManager\Bootstrap;
 
 use WPAccessPolicyManager\Admin\AdminApp;
+use WPAccessPolicyManager\Admin\DeactivationFeedback;
 use WPAccessPolicyManager\Admin\StyleGuide;
+use WPAccessPolicyManager\Application\Policy\PolicyReenableService;
 use WPAccessPolicyManager\Audit\AuditService;
 use WPAccessPolicyManager\Container;
 use WPAccessPolicyManager\Database\Migrator;
@@ -80,6 +82,7 @@ final class Hooks
 
         add_action('admin_enqueue_scripts', static function ($hook) use ($container): void {
             (new AdminApp($container))->enqueue($hook);
+            (new DeactivationFeedback())->enqueue((string) $hook);
         });
 
         add_filter('admin_body_class', static function (string $classes) use ($container): string {
@@ -91,6 +94,19 @@ final class Hooks
             $audit = $container->get(AuditService::class);
             $audit->cleanupExpired();
         });
+
+        // Re-enable policies whose timed deactivation has elapsed. Run on every request for reliability.
+        add_action('init', static function () use ($container): void {
+            /** @var PolicyReenableService $reenable */
+            $reenable = $container->get(PolicyReenableService::class);
+            $reenable->processDue(new \DateTimeImmutable('now', new \DateTimeZone('UTC')));
+        }, 20);
+
+        add_action(PolicyReenableService::CRON_HOOK, static function () use ($container): void {
+            /** @var PolicyReenableService $reenable */
+            $reenable = $container->get(PolicyReenableService::class);
+            $reenable->processDue(new \DateTimeImmutable('now', new \DateTimeZone('UTC')));
+        }, 10, 0);
 
         add_filter('site_status_tests', static function (array $tests) use ($container): array {
             return (new SiteHealth($container))->registerTests($tests);

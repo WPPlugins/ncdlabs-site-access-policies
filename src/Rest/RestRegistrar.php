@@ -9,6 +9,7 @@ use WPAccessPolicyManager\Rest\Controllers\AccessGroupsController;
 use WPAccessPolicyManager\Rest\Controllers\AuditRecoveryController;
 use WPAccessPolicyManager\Rest\Controllers\AuthChallengeController;
 use WPAccessPolicyManager\Rest\Controllers\DashboardController;
+use WPAccessPolicyManager\Rest\Controllers\DeactivationFeedbackController;
 use WPAccessPolicyManager\Rest\Controllers\DiagnosticsController;
 use WPAccessPolicyManager\Rest\Controllers\EnterpriseController;
 use WPAccessPolicyManager\Rest\Controllers\PasskeysController;
@@ -43,6 +44,13 @@ final class RestRegistrar
         $accessGroups = $this->container->get(AccessGroupsController::class);
         $enterprise = $this->container->get(EnterpriseController::class);
         $auth = $this->container->get(AuthChallengeController::class);
+        $deactivationFeedback = $this->container->get(DeactivationFeedbackController::class);
+
+        register_rest_route(self::NS, '/deactivate-feedback', [
+            'methods' => 'POST',
+            'callback' => [$deactivationFeedback, 'submit'],
+            'permission_callback' => [$deactivationFeedback, 'permission'],
+        ]);
 
         $this->route('/dashboard', 'GET', [$dashboard, 'dashboard'], 'manage_wpag');
         $this->route('/alerts/(?P<id>[a-zA-Z0-9_\\-]+)', 'GET', [$dashboard, 'getAlert'], 'manage_wpag');

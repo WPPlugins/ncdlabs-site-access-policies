@@ -18,6 +18,7 @@ use WPAccessPolicyManager\Database\Migrations\CreateRecoveryTable;
 use WPAccessPolicyManager\Database\Migrations\CreateSessionsTable;
 use WPAccessPolicyManager\Database\Migrations\AddSessionIdleTimeoutColumn;
 use WPAccessPolicyManager\Database\Migrations\AddPolicyPasswordIdColumn;
+use WPAccessPolicyManager\Database\Migrations\AddPolicyTimedDeactivationColumns;
 use WPAccessPolicyManager\Database\Migrations\RemapSetupScopeVocabulary;
 use WPAccessPolicyManager\Support\TableNames;
 
@@ -38,6 +39,7 @@ final class Migrator
         AddSessionIdleTimeoutColumn::class,
         AddPolicyPasswordIdColumn::class,
         RemapSetupScopeVocabulary::class,
+        AddPolicyTimedDeactivationColumns::class,
     ];
 
     public function run(): void

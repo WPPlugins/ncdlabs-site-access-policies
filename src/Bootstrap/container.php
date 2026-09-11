@@ -41,6 +41,7 @@ use WPAccessPolicyManager\Application\Decision\DefaultDecisionEngine;
 use WPAccessPolicyManager\Application\Policy\DefaultPolicyEvaluator;
 use WPAccessPolicyManager\Application\Policy\PolicyEvaluator;
 use WPAccessPolicyManager\Application\Policy\PolicyMatchPort;
+use WPAccessPolicyManager\Application\Policy\PolicyReenableService;
 use WPAccessPolicyManager\Application\Policy\PolicySnapshotRepository;
 use WPAccessPolicyManager\Application\Authentication\AuthenticationEvaluationPort;
 use WPAccessPolicyManager\Application\Authentication\AuthenticationManager;
@@ -79,6 +80,7 @@ use WPAccessPolicyManager\Application\Challenge\ChallengePresentationAdapter;
 use WPAccessPolicyManager\Application\Challenge\ChallengeSelectionPort;
 use WPAccessPolicyManager\Application\Challenge\ChallengeStrategyRegistry;
 use WPAccessPolicyManager\Application\Challenge\DefaultChallengeManager;
+use WPAccessPolicyManager\Application\Feedback\DeactivationFeedbackService;
 use WPAccessPolicyManager\Infrastructure\Challenge\WordpressChallengePresentationAdapter;
 use WPAccessPolicyManager\Infrastructure\Policy\ArrayPolicySnapshotRepository;
 use WPAccessPolicyManager\Infrastructure\Policy\PolicySnapshotMapper;
@@ -95,6 +97,7 @@ use WPAccessPolicyManager\Rest\Controllers\AccessGroupsController;
 use WPAccessPolicyManager\Rest\Controllers\AuditRecoveryController;
 use WPAccessPolicyManager\Rest\Controllers\AuthChallengeController;
 use WPAccessPolicyManager\Rest\Controllers\DashboardController;
+use WPAccessPolicyManager\Rest\Controllers\DeactivationFeedbackController;
 use WPAccessPolicyManager\Rest\Controllers\DiagnosticsController;
 use WPAccessPolicyManager\Rest\Controllers\EnterpriseController;
 use WPAccessPolicyManager\Rest\Controllers\PasskeysController;
@@ -157,6 +160,9 @@ final class Container implements ServiceLocator
         $this->set(Edition::class, static fn (self $c) => $c->get(LicenseService::class)->edition());
         $this->set(ScopeMatcher::class, static fn () => new ScopeMatcher());
         $this->set(PolicyRepository::class, static fn () => new PolicyRepository());
+        $this->set(PolicyReenableService::class, static fn (self $c) => new PolicyReenableService(
+            $c->get(PolicyRepository::class)
+        ));
         $this->set(PolicySnapshotMapper::class, static fn () => new PolicySnapshotMapper());
         $this->set(WordPressRequestContextFactory::class, static fn () => new WordPressRequestContextFactory());
         $this->set(PolicySnapshotRepository::class, static fn (self $c) => new ArrayPolicySnapshotRepository(
@@ -395,6 +401,8 @@ final class Container implements ServiceLocator
         ));
 
         $this->set(DashboardController::class, static fn (self $c) => new DashboardController($c));
+        $this->set(DeactivationFeedbackController::class, static fn (self $c) => new DeactivationFeedbackController($c));
+        $this->set(DeactivationFeedbackService::class, static fn () => new DeactivationFeedbackService());
         $this->set(PoliciesController::class, static fn (self $c) => new PoliciesController($c));
         $this->set(SimulatorController::class, static fn (self $c) => new SimulatorController($c));
         $this->set(PasswordsController::class, static fn (self $c) => new PasswordsController($c));

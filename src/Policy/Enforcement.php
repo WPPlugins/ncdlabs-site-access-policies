@@ -96,6 +96,15 @@ final class Enforcement
             return $result;
         }
 
+        // Deactivation survey is available to anyone who can deactivate plugins.
+        if (
+            str_starts_with($route, '/wpapm/v1/deactivate-feedback')
+            && is_user_logged_in()
+            && current_user_can('activate_plugins')
+        ) {
+            return $result;
+        }
+
         // Admin-authenticated plugin management API remains available.
         if (str_starts_with($route, '/wpapm/v1/') && is_user_logged_in() && current_user_can('manage_wpag')) {
             return $result;

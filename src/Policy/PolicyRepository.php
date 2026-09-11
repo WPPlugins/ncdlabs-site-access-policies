@@ -55,6 +55,26 @@ final class PolicyRepository implements PolicyListSource
         return $row ? $this->hydrate($row) : null;
     }
 
+    /**
+     * Policies that are disabled and whose re-enable time has elapsed.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function findDueForReenable(\DateTimeImmutable $now): array
+    {
+        global $wpdb;
+        $table = TableNames::policies();
+        $sql = $wpdb->prepare(
+            "SELECT * FROM %i WHERE status = 'disabled' AND reenable_at IS NOT NULL AND reenable_at <= %s ORDER BY reenable_at ASC",
+            $table,
+            gmdate('Y-m-d H:i:s', $now->getTimestamp())
+        );
+
+        $rows = $wpdb->get_results($sql, ARRAY_A);
+
+        return array_map([$this, 'hydrate'], $rows ?: []);
+    }
+
     public function create(array $data): array
     {
         global $wpdb;
@@ -212,11 +232,33 @@ final class PolicyRepository implements PolicyListSource
             // Schedule window is stored as UTC MySQL datetime (current_time(..., true)).
             'starts_at' => self::nullableUtcDatetime($data['starts_at'] ?? null),
             'ends_at' => self::nullableUtcDatetime($data['ends_at'] ?? null),
+            'reenable_at' => self::nullableUtcDatetime($data['reenable_at'] ?? null),
+            'reenable_status' => isset($data['reenable_status']) && $data['reenable_status'] !== null && $data['reenable_status'] !== ''
+                ? (string) $data['reenable_status']
+                : null,
             'updated_at' => $now,
             'updated_by' => get_current_user_id() ?: null,
         ];
 
-        $formats = ['%s', '%s', '%d', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%d', '%s', '%s', '%s', '%d'];
+        $formats = [
+            '%s', // name
+            '%s', // status
+            '%d', // sort_order
+            '%s', // scope_type
+            '%s', // scope_value
+            '%s', // auth_methods
+            '%s', // auth_mode
+            '%d', // password_id
+            '%s', // authz
+            '%s', // behavior
+            '%d', // observe_only
+            '%s', // starts_at
+            '%s', // ends_at
+            '%s', // reenable_at
+            '%s', // reenable_status
+            '%s', // updated_at
+            '%d', // updated_by
+        ];
 
         if ($creating) {
             $row = array_merge([
@@ -246,6 +288,10 @@ final class PolicyRepository implements PolicyListSource
         $row['behavior'] = JsonColumn::decodeArray((string) $row['behavior']);
         $row['starts_at'] = isset($row['starts_at']) && $row['starts_at'] !== '' ? (string) $row['starts_at'] : null;
         $row['ends_at'] = isset($row['ends_at']) && $row['ends_at'] !== '' ? (string) $row['ends_at'] : null;
+        $row['reenable_at'] = isset($row['reenable_at']) && $row['reenable_at'] !== '' ? (string) $row['reenable_at'] : null;
+        $row['reenable_status'] = isset($row['reenable_status']) && $row['reenable_status'] !== ''
+            ? (string) $row['reenable_status']
+            : null;
 
         return $row;
     }

@@ -7,6 +7,7 @@ import { TableSkeleton } from '../components/feedback/Skeleton';
 import { Button } from '../components/ui/Button';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { ConfirmDialog } from '../components/overlays/ConfirmDialog';
+import { Dialog } from '../components/overlays/Dialog';
 import { __, sprintf } from '../lib/i18n';
 
 type Policy = {
@@ -17,6 +18,8 @@ type Policy = {
   scope_value: string;
   is_default: boolean;
   sort_order: number;
+  reenable_at?: string | null;
+  reenable_status?: string | null;
 };
 
 function policyIsActive(status: string): boolean {
@@ -27,6 +30,29 @@ function policyCanBeDeleted(policy: Policy): boolean {
   return !policy.is_default && !policyIsActive(policy.status);
 }
 
+function formatReenableWhen(reenableAt?: string | null): string {
+  if (!reenableAt) {
+    return '';
+  }
+  const ts = Date.parse(reenableAt);
+  if (Number.isNaN(ts)) {
+    return reenableAt;
+  }
+  const minutes = Math.max(0, Math.round((ts - Date.now()) / 60000));
+  if (minutes <= 0) {
+    return __('Re-enabling now', 'ncdlabs-site-access-policies');
+  }
+  if (minutes === 1) {
+    return __('Re-enables in 1 minute', 'ncdlabs-site-access-policies');
+  }
+
+  return sprintf(
+    /* translators: %d: minutes until re-enable */
+    __('Re-enables in %d minutes', 'ncdlabs-site-access-policies'),
+    minutes
+  );
+}
+
 export function PoliciesPage() {
   const navigate = useNavigate();
   const [policies, setPolicies] = useState<Policy[] | null>(null);
@@ -34,8 +60,14 @@ export function PoliciesPage() {
   const [actionError, setActionError] = useState('');
   const [busyId, setBusyId] = useState<number | null>(null);
   const [pendingDelete, setPendingDelete] = useState<Policy | null>(null);
+  const [pendingDisable, setPendingDisable] = useState<Policy | null>(null);
+  const [pendingPermanentConfirm, setPendingPermanentConfirm] = useState<Policy | null>(null);
   const [analysis, setAnalysis] = useState<{ errors: unknown[]; warnings: unknown[] } | null>(null);
   const [draggedId, setDraggedId] = useState<number | null>(null);
+
+  const [disableMode, setDisableMode] = useState<'timed' | 'permanent'>('timed');
+  const [disableMinutes, setDisableMinutes] = useState(5);
+  const [disableError, setDisableError] = useState('');
 
   const load = () => {
     setLoadError('');
@@ -87,21 +119,83 @@ export function PoliciesPage() {
     await reorder(ids);
   };
 
-  const toggleStatus = async (policy: Policy) => {
-    const nextStatus = policyIsActive(policy.status) ? 'disabled' : 'enabled';
+  const openDisableDialog = (policy: Policy) => {
+    setActionError('');
+    setDisableMode('timed');
+    setDisableMinutes(5);
+    setDisableError('');
+    setPendingDisable(policy);
+  };
+
+  const confirmDisable = async () => {
+    if (!pendingDisable) {
+      return;
+    }
+    const isPermanent = disableMode === 'permanent' || disableMinutes === 0;
+    if (isPermanent) {
+      setPendingPermanentConfirm(pendingDisable);
+      setPendingDisable(null);
+      return;
+    }
+    await applyDisable(pendingDisable, disableMinutes);
+  };
+
+  const confirmPermanent = async () => {
+    if (!pendingPermanentConfirm) {
+      return;
+    }
+    await applyDisable(pendingPermanentConfirm, 0);
+    setPendingPermanentConfirm(null);
+  };
+
+  const applyDisable = async (policy: Policy, minutes: number) => {
     setActionError('');
     setBusyId(policy.id);
     try {
       const updated = await api<Policy>(`/policies/${policy.id}`, {
         method: 'PUT',
         body: JSON.stringify({
-          status: nextStatus,
-          change_notes: nextStatus === 'disabled' ? 'Disabled from policy list' : 'Enabled from policy list',
+          status: 'disabled',
+          disable_minutes: minutes,
+          change_notes: minutes === 0
+            ? 'Disabled permanently from policy list'
+            : `Timed disable for ${minutes} minutes from policy list`,
         }),
       });
       setPolicies((current) =>
         current
-          ? current.map((row) => (row.id === policy.id ? { ...row, status: updated.status || nextStatus } : row))
+          ? current.map((row) => (row.id === policy.id ? { ...row, ...updated } : row))
+          : current,
+      );
+      api<{ errors: unknown[]; warnings: unknown[] }>('/analyze')
+        .then(setAnalysis)
+        .catch(() => setAnalysis(null));
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : __('Unable to update policy status.', 'ncdlabs-site-access-policies'));
+    } finally {
+      setBusyId(null);
+      setPendingDisable(null);
+    }
+  };
+
+  const toggleStatus = async (policy: Policy) => {
+    if (policyIsActive(policy.status)) {
+      openDisableDialog(policy);
+      return;
+    }
+    setActionError('');
+    setBusyId(policy.id);
+    try {
+      const updated = await api<Policy>(`/policies/${policy.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          status: 'enabled',
+          change_notes: 'Enabled from policy list',
+        }),
+      });
+      setPolicies((current) =>
+        current
+          ? current.map((row) => (row.id === policy.id ? { ...row, ...updated } : row))
           : current,
       );
       api<{ errors: unknown[]; warnings: unknown[] }>('/analyze')
@@ -198,6 +292,10 @@ export function PoliciesPage() {
                   </td>
                   <td data-label={__('Status', 'ncdlabs-site-access-policies')}>
                     <StatusBadge status={p.status} />
+                    {(() => {
+                      const when = formatReenableWhen(p.reenable_at);
+                      return when ? <div className="wpapm-field-hint">{when}</div> : null;
+                    })()}
                   </td>
                   <td data-label={__('Actions', 'ncdlabs-site-access-policies')}>
                     {!p.is_default ? (
@@ -260,6 +358,118 @@ export function PoliciesPage() {
             /* translators: %s: policy name */
             __('“%s” will be permanently deleted. This cannot be undone.', 'ncdlabs-site-access-policies'),
             pendingDelete?.name ?? ''
+          )}
+        </p>
+      </ConfirmDialog>
+      <Dialog
+        open={pendingDisable !== null}
+        title={__('Disable policy', 'ncdlabs-site-access-policies')}
+        onClose={() => {
+          if (busyId === null) {
+            setPendingDisable(null);
+            setDisableError('');
+          }
+        }}
+        size="sm"
+        footer={
+          <div className="wpapm-actions wpapm-actions--dialog wpapm-actions--spread">
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setPendingDisable(null);
+                setDisableError('');
+              }}
+              disabled={busyId !== null}
+            >
+              {__('Cancel', 'ncdlabs-site-access-policies')}
+            </Button>
+            <Button
+              variant="danger"
+              loading={busyId !== null}
+              onClick={() => void confirmDisable()}
+            >
+              {disableMinutes === 0
+                ? __('Disable permanently', 'ncdlabs-site-access-policies')
+                : __('Disable for timed period', 'ncdlabs-site-access-policies')}
+            </Button>
+          </div>
+        }
+      >
+        {pendingDisable ? (
+          <div className="wpapm-field">
+            <fieldset className="wpapm-field">
+              <legend>{__('How should this policy be disabled?', 'ncdlabs-site-access-policies')}</legend>
+              <div className="wpapm-radio-stack">
+                <label className="wpapm-radio">
+                  <input
+                    type="radio"
+                    name="disable-mode"
+                    value="timed"
+                    checked={disableMode === 'timed'}
+                    onChange={() => setDisableMode('timed')}
+                  />
+                  {__('Re-enable after a delay', 'ncdlabs-site-access-policies')}
+                </label>
+                <label className="wpapm-radio">
+                  <input
+                    type="radio"
+                    name="disable-mode"
+                    value="permanent"
+                    checked={disableMode === 'permanent'}
+                    onChange={() => setDisableMode('permanent')}
+                  />
+                  {__('Disable permanently', 'ncdlabs-site-access-policies')}
+                </label>
+              </div>
+            </fieldset>
+            {disableMode === 'timed' ? (
+              <div className="wpapm-field wpapm-field--narrow">
+                <label htmlFor="disable-minutes">
+                  {__('Minutes until re-enable', 'ncdlabs-site-access-policies')}
+                </label>
+                <input
+                  id="disable-minutes"
+                  className="wpapm-input"
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={disableMinutes}
+                  onChange={(e) => setDisableMinutes(Number.parseInt(e.target.value, 10) || 0)}
+                />
+                <p className="wpapm-field-hint">
+                  {__('Default is 5 minutes. Enter 0 to disable permanently until you re-enable it.', 'ncdlabs-site-access-policies')}
+                </p>
+              </div>
+            ) : (
+              <p className="wpapm-field-hint">
+                {__('This will keep the policy off until you enable it again. Confirm when you are ready.', 'ncdlabs-site-access-policies')}
+              </p>
+            )}
+            {disableError ? (
+              <p className="wpapm-field-error" role="alert">
+                {disableError}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+      </Dialog>
+      <ConfirmDialog
+        open={pendingPermanentConfirm !== null}
+        title={__('Permanently disable this policy?', 'ncdlabs-site-access-policies')}
+        confirmLabel={__('Disable permanently', 'ncdlabs-site-access-policies')}
+        busy={busyId !== null}
+        onConfirm={() => void confirmPermanent()}
+        onClose={() => {
+          if (busyId === null) {
+            setPendingPermanentConfirm(null);
+          }
+        }}
+      >
+        <p>
+          {sprintf(
+            /* translators: %s: policy name */
+            __('“%s” will stay disabled until you enable it again. This is permanent.', 'ncdlabs-site-access-policies'),
+            pendingPermanentConfirm?.name ?? ''
           )}
         </p>
       </ConfirmDialog>

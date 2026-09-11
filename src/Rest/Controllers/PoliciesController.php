@@ -6,7 +6,9 @@ namespace WPAccessPolicyManager\Rest\Controllers;
 
 use WP_REST_Request;
 use WP_REST_Response;
+use WPAccessPolicyManager\Application\Policy\PolicyReenableService;
 use WPAccessPolicyManager\Audit\AuditService;
+use WPAccessPolicyManager\Domain\Policy\TimedDeactivation;
 use WPAccessPolicyManager\Policy\PolicyAnalyzer;
 use WPAccessPolicyManager\Policy\PolicyRepository;
 use WPAccessPolicyManager\Policy\PolicySimulator;
@@ -53,6 +55,41 @@ final class PoliciesController extends AbstractRestController
         );
         if ($errors) {
             return new WP_REST_Response(['message' => implode(' ', $errors)], 400);
+        }
+
+        $reenable = $this->container->get(PolicyReenableService::class);
+        $hasStatus = array_key_exists('status', $data);
+        $nextStatus = array_key_exists('status', $data)
+            ? (string) $data['status']
+            : '';
+        $previousStatus = (string) ($existing['status'] ?? 'enabled');
+
+        if ($hasStatus && $nextStatus === 'disabled') {
+            $minutes = array_key_exists('disable_minutes', $data)
+                ? TimedDeactivation::normalizeMinutes($data['disable_minutes'])
+                : 0;
+            $policy = $reenable->disableWithTimer((int) $request['id'], $minutes, $previousStatus);
+            if (! $policy) {
+                return $this->notFound();
+            }
+            $this->container->get(AuditService::class)->log('policy_modified', ['policy_id' => $policy['id'], 'result' => 'ok']);
+
+            return new WP_REST_Response($policy);
+        }
+
+        if ($hasStatus && ($nextStatus === 'enabled' || $nextStatus === 'observe-only')) {
+            // Manual enable clears any pending timed deactivation, then applies remaining fields.
+            $policy = $reenable->enable((int) $request['id'], $nextStatus);
+            if (! $policy) {
+                return $this->notFound();
+            }
+            $policy = $this->container->get(PolicyRepository::class)->update((int) $request['id'], $data);
+            if (! $policy) {
+                return $this->notFound();
+            }
+            $this->container->get(AuditService::class)->log('policy_modified', ['policy_id' => $policy['id'], 'result' => 'ok']);
+
+            return new WP_REST_Response($policy);
         }
 
         $policy = $this->container->get(PolicyRepository::class)->update((int) $request['id'], $data);

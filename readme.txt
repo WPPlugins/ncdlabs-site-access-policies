@@ -2,9 +2,9 @@
 Contributors: ncdlou
 Tags: access-control, password-protection, private-site, content-restriction, staging
 Requires at least: 6.8
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.0.9
+Stable tag: 1.0.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -52,6 +52,8 @@ Premium is a separate companion plugin for organizations that need passkeys, acc
 
 By default, the plugin does **not** contact external services. WordPress handles its normal translation updates. Optional integrations that you configure, such as identity providers, SIEM webhooks, and cloud backups, send only the data needed for that service. Password hashes and private keys are never sent to cloud backups.
 
+Optional deactivation feedback: if an administrator chooses to submit the optional survey when deactivating, the plugin emails the selected reason and comments to ncdLabs via the site’s WordPress mail. A separate unchecked checkbox can include plugin, WordPress, and PHP versions only — never the site URL or admin email. You can skip the survey and deactivate without sending anything.
+
 The plugin supports WordPress’s personal-data export and erasure tools. Audit events are anonymized rather than deleted so the security record remains useful. Shared policies and credentials belonging to other users are not erased.
 
 [Read the full privacy notice](https://ncdlabs.com/products/ncdlabs-site-access-policies/privacy/)
@@ -93,7 +95,7 @@ Install the Premium companion zip, then add `define('WPAPM_PREMIUM_SKU', 'pro');
 
 = Does the plugin contact external servers? =
 
-Not by default. WordPress handles its normal translation updates. Optional Premium features that you configure, such as identity providers, SIEM webhooks, and cloud backups, send data only to the endpoints you choose.
+Not by default. WordPress handles its normal translation updates. Optional Premium features that you configure, such as identity providers, SIEM webhooks, and cloud backups, send data only to the endpoints you choose. Optional deactivation feedback is sent only if an administrator submits the survey (never required to deactivate).
 
 = Where is the source for the admin JavaScript? =
 
@@ -112,6 +114,11 @@ Yes. The plugin is licensed GPLv2 or later. Bundled production libraries are GPL
 5. Security Dashboard — review protection health, recommendations, and recent activity from WordPress.
 
 == Changelog ==
+
+= 1.0.10 =
+* Feature: optional timed policy deactivation with automatic re-enable after N minutes (or permanent with confirmation).
+* Feature: optional deactivation feedback survey on Plugins → Deactivate (skip anytime; diagnostics opt-in only).
+* Privacy: product privacy notice documents optional deactivation feedback.
 
 = 1.0.9 =
 * Compatibility: support PHP 8.2 and newer.
