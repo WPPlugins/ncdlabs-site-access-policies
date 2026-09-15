@@ -37,7 +37,9 @@
   position: sticky;
   top: 32px;
   height: calc(100vh - 32px);
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   z-index: var(--wpapm-z-sticky);
 }
 

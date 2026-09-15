@@ -1383,6 +1383,7 @@ class ComposerStaticInit8086eebc734fd905d7a72f0a87d65775
         'WPAccessPolicyManager\\Support\\FeatureUnavailableException' => __DIR__ . '/../..' . '/src/Support/FeatureUnavailableException.php',
         'WPAccessPolicyManager\\Support\\JsonColumn' => __DIR__ . '/../..' . '/src/Support/JsonColumn.php',
         'WPAccessPolicyManager\\Support\\LoginUrl' => __DIR__ . '/../..' . '/src/Support/LoginUrl.php',
+        'WPAccessPolicyManager\\Support\\NcdLabsAdminMenu' => __DIR__ . '/../..' . '/src/Support/NcdLabsAdminMenu.php',
         'WPAccessPolicyManager\\Support\\OutboundUrlValidator' => __DIR__ . '/../..' . '/src/Support/OutboundUrlValidator.php',
         'WPAccessPolicyManager\\Support\\PluginLanguagePackService' => __DIR__ . '/../..' . '/src/Support/PluginLanguagePackService.php',
         'WPAccessPolicyManager\\Support\\Privacy' => __DIR__ . '/../..' . '/src/Support/Privacy.php',

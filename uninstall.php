@@ -35,6 +35,8 @@ delete_option('wpapm_settings');
 delete_option('wpapm_global_observe');
 delete_option('wpapm_audit_retention_days');
 delete_option('wpapm_anonymize_ip');
+delete_option('wpapm_pepper_guidance');
+delete_option('wpapm_ncdlabs_admin_menu');
 delete_option('wpapm_last_backup');
 delete_option('wpapm_idp');
 delete_option('wpapm_scim_enabled');

@@ -6,6 +6,7 @@ namespace WPAccessPolicyManager\Admin;
 
 use WPAccessPolicyManager\Container;
 use WPAccessPolicyManager\Support\Capabilities;
+use WPAccessPolicyManager\Support\NcdLabsAdminMenu;
 use WPAccessPolicyManager\Application\Pepper\PepperMessageCatalog;
 use WPAccessPolicyManager\Application\Pepper\PepperPoseRegistry;
 
@@ -17,11 +18,28 @@ final class AdminApp
 
     public function registerMenu(): void
     {
+        // Parent is ensured on admin_menu priority 5; re-check existence for suite peers.
+        if (NcdLabsAdminMenu::shouldNest()) {
+            add_submenu_page(
+                NcdLabsAdminMenu::PARENT_SLUG,
+                __('ncdLabs Site Access Policies', 'ncdlabs-site-access-policies'),
+                __('Access Policies', 'ncdlabs-site-access-policies'),
+                'manage_wpag',
+                NcdLabsAdminMenu::PLUGIN_SLUG,
+                [$this, 'render']
+            );
+
+            // WP injects parent duplicate only after the first child registers.
+            NcdLabsAdminMenu::removeParentDuplicateSubmenu();
+
+            return;
+        }
+
         add_menu_page(
             __('ncdLabs Site Access Policies', 'ncdlabs-site-access-policies'),
             __('Access Policies', 'ncdlabs-site-access-policies'),
             'manage_wpag',
-            'wpapm',
+            NcdLabsAdminMenu::PLUGIN_SLUG,
             [$this, 'render'],
             'dashicons-shield',
             58
@@ -65,6 +83,32 @@ final class AdminApp
     }
 
     /**
+     * Recolor the shared ncdLabs {n} menu glyph like dashicons (all admin screens).
+     */
+    public function enqueueNcdLabsMenuIcon(): void
+    {
+        if (! Capabilities::currentUserCan('manage_wpag')) {
+            return;
+        }
+
+        if (! NcdLabsAdminMenu::shouldNest() && ! NcdLabsAdminMenu::isMenuRegistered()) {
+            return;
+        }
+
+        $css = WPAPM_PLUGIN_DIR . 'resources/css/admin-ncdlabs-menu.css';
+        if (! is_readable($css)) {
+            return;
+        }
+
+        wp_enqueue_style(
+            'wpapm-ncdlabs-menu',
+            WPAPM_PLUGIN_URL . 'resources/css/admin-ncdlabs-menu.css',
+            [],
+            (string) filemtime($css)
+        );
+    }
+
+    /**
      * Auto-fold the WordPress admin menu on plugin screens so the product right rail is primary.
      *
      * @param string $classes
@@ -81,7 +125,8 @@ final class AdminApp
         }
 
         $ids = [
-            'toplevel_page_wpapm',
+            'toplevel_page_' . NcdLabsAdminMenu::PLUGIN_SLUG,
+            NcdLabsAdminMenu::PARENT_SLUG . '_page_' . NcdLabsAdminMenu::PLUGIN_SLUG,
             'admin_page_' . StyleGuide::PAGE_SLUG,
         ];
         if (in_array($screen->id, $ids, true)) {

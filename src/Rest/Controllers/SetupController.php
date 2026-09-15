@@ -7,6 +7,7 @@ namespace WPAccessPolicyManager\Rest\Controllers;
 use WP_REST_Request;
 use WP_REST_Response;
 use WPAccessPolicyManager\Setup\SetupWizardService;
+use WPAccessPolicyManager\Support\NcdLabsAdminMenu;
 
 final class SetupController extends AbstractRestController
 {
@@ -17,6 +18,7 @@ final class SetupController extends AbstractRestController
         return new WP_REST_Response(array_merge($catalog, [
             'setup_mode' => (string) get_option('wpapm_setup_mode', ''),
             'onboarding' => (bool) get_option('wpapm_onboarding', false),
+            'ncdlabs_admin_menu' => NcdLabsAdminMenu::adminConfig(),
         ]));
     }
     public function setupPreview(WP_REST_Request $request): WP_REST_Response

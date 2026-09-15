@@ -20,6 +20,24 @@ import {
 } from '../lib/formValidation';
 import { __ } from '../lib/i18n';
 
+type NcdLabsAdminMenuConfig = {
+  enabled: boolean;
+  folder_exists?: boolean;
+  nested?: boolean;
+  parent_slug?: string;
+};
+
+type SettingsPayload = {
+  global_observe: boolean;
+  setup_mode?: string;
+  anonymize_ip?: boolean;
+  audit_retention_days?: number;
+  uninstall_mode?: string;
+  policy_ui?: string;
+  pepper_guidance?: boolean;
+  ncdlabs_admin_menu?: boolean | NcdLabsAdminMenuConfig;
+};
+
 type RecoveryRecord = {
   id: number;
   recovery_type?: string;
@@ -67,6 +85,9 @@ export function SettingsPage() {
   const [uninstallMode, setUninstallMode] = useState('preserve');
   const [policyUi, setPolicyUi] = useState('simple');
   const [pepperGuidance, setPepperGuidance] = useState(true);
+  const [ncdlabsAdminMenu, setNcdlabsAdminMenu] = useState(false);
+  const [ncdlabsFolderExists, setNcdlabsFolderExists] = useState(false);
+  const [ncdlabsFolderBaseline, setNcdlabsFolderBaseline] = useState(false);
   const [setupMode, setSetupMode] = useState('');
   const enterpriseUnlocked = hasAnyFeature('identity_providers', 'scim', 'compliance', 'siem');
   const cloudUnlocked = hasFeature('cloud_client');
@@ -82,7 +103,7 @@ export function SettingsPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    api<{ global_observe: boolean; setup_mode?: string; anonymize_ip?: boolean; audit_retention_days?: number; uninstall_mode?: string; policy_ui?: string; pepper_guidance?: boolean }>('/settings').then((s) => {
+    api<SettingsPayload>('/settings').then((s) => {
       setObserve(s.global_observe);
       setSetupMode(s.setup_mode || '');
       setAnonymizeIp(Boolean(s.anonymize_ip));
@@ -92,6 +113,18 @@ export function SettingsPage() {
       const enabled = s.pepper_guidance !== false;
       setPepperGuidance(enabled);
       setPepperGuidanceEnabled(enabled);
+      const folder = s.ncdlabs_admin_menu;
+      if (folder && typeof folder === 'object') {
+        const folderEnabled = Boolean(folder.enabled);
+        setNcdlabsAdminMenu(folderEnabled);
+        setNcdlabsFolderBaseline(folderEnabled);
+        setNcdlabsFolderExists(Boolean(folder.folder_exists));
+      } else {
+        const folderEnabled = Boolean(folder);
+        setNcdlabsAdminMenu(folderEnabled);
+        setNcdlabsFolderBaseline(folderEnabled);
+        setNcdlabsFolderExists(false);
+      }
     });
     api<{ items: RecoveryRecord[]; readiness: RecoveryReadiness }>('/recovery').then((result) => {
       setRecovery(result.items);
@@ -185,7 +218,7 @@ export function SettingsPage() {
       return;
     }
     try {
-      await api('/settings', {
+      const saved = await api<SettingsPayload>('/settings', {
         method: 'POST',
         body: JSON.stringify({
           global_observe: observe,
@@ -194,10 +227,26 @@ export function SettingsPage() {
           uninstall_mode: uninstallMode,
           policy_ui: policyUi,
           pepper_guidance: pepperGuidance,
+          ncdlabs_admin_menu: { enabled: ncdlabsAdminMenu },
           onboarding: false,
         }),
       });
       setPepperGuidanceEnabled(pepperGuidance);
+      const folder = saved.ncdlabs_admin_menu;
+      const nextEnabled =
+        folder && typeof folder === 'object' ? Boolean(folder.enabled) : Boolean(folder);
+      if (folder && typeof folder === 'object') {
+        setNcdlabsFolderExists(Boolean(folder.folder_exists));
+      }
+      // WordPress builds the left menu on each full page load — reload so the
+      // ncdLabs folder appears (or disappears) immediately.
+      if (nextEnabled !== ncdlabsFolderBaseline) {
+        const base = (window.wpapmAdmin?.adminUrl || '').replace(/\/?$/, '/');
+        window.location.assign(`${base}admin.php?page=wpapm#/settings`);
+        return;
+      }
+      setNcdlabsAdminMenu(nextEnabled);
+      setNcdlabsFolderBaseline(nextEnabled);
       setNotice({ message: 'Settings saved.', variant: 'success' });
     } catch (e) {
       setNotice({ message: (e as Error).message, variant: 'danger' });
@@ -280,6 +329,28 @@ export function SettingsPage() {
             Advanced unlocks nested Who conditions (AND, OR, NOT). Either way, policies are still checked in order and the first match wins.
           </p>
         </div>
+        <label className="wpapm-checkbox">
+          <input
+            type="checkbox"
+            checked={ncdlabsAdminMenu}
+            onChange={(e) => setNcdlabsAdminMenu(e.target.checked)}
+          />
+          {__('Create an ncdLabs folder in the WordPress admin menu', 'ncdlabs-site-access-policies')}
+        </label>
+        <p className="wpapm-field-hint">
+          {__(
+            'Groups this plugin (and other ncdLabs plugins) under a shared ncdLabs menu. If another ncdLabs plugin already created the folder, this plugin nests there automatically. Saving reloads the admin screen so the menu updates right away.',
+            'ncdlabs-site-access-policies'
+          )}
+        </p>
+        {ncdlabsFolderExists ? (
+          <p className="wpapm-field-hint">
+            {__(
+              'Another ncdLabs plugin already created this folder on this site.',
+              'ncdlabs-site-access-policies'
+            )}
+          </p>
+        ) : null}
         <Button onClick={() => void saveSettings()}>{__('Save settings', 'ncdlabs-site-access-policies')}</Button>
       </div>
       <div className="wpapm-panel">

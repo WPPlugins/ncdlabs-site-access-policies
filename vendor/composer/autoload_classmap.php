@@ -1195,6 +1195,7 @@ return array(
     'WPAccessPolicyManager\\Support\\FeatureUnavailableException' => $baseDir . '/src/Support/FeatureUnavailableException.php',
     'WPAccessPolicyManager\\Support\\JsonColumn' => $baseDir . '/src/Support/JsonColumn.php',
     'WPAccessPolicyManager\\Support\\LoginUrl' => $baseDir . '/src/Support/LoginUrl.php',
+    'WPAccessPolicyManager\\Support\\NcdLabsAdminMenu' => $baseDir . '/src/Support/NcdLabsAdminMenu.php',
     'WPAccessPolicyManager\\Support\\OutboundUrlValidator' => $baseDir . '/src/Support/OutboundUrlValidator.php',
     'WPAccessPolicyManager\\Support\\PluginLanguagePackService' => $baseDir . '/src/Support/PluginLanguagePackService.php',
     'WPAccessPolicyManager\\Support\\Privacy' => $baseDir . '/src/Support/Privacy.php',

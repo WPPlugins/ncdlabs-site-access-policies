@@ -14,6 +14,7 @@ use WPAccessPolicyManager\Licensing\Edition;
 use WPAccessPolicyManager\Licensing\LicenseService;
 use WPAccessPolicyManager\Policy\PolicyRepository;
 use WPAccessPolicyManager\Support\AddonRegistry;
+use WPAccessPolicyManager\Support\NcdLabsAdminMenu;
 
 final class SetupWizardService
 {
@@ -201,6 +202,14 @@ final class SetupWizardService
         $this->assertPasskeysLicensed($params);
         SetupAxes::validateForApply($params);
         $this->buildActions($mode, $params, true);
+
+        if (array_key_exists('ncdlabs_admin_menu', $input)) {
+            $folder = $input['ncdlabs_admin_menu'];
+            $enabled = is_array($folder)
+                ? ! empty($folder['enabled'])
+                : (bool) $folder;
+            NcdLabsAdminMenu::setCreateEnabled($enabled);
+        }
 
         update_option('wpapm_setup_mode', $mode['id']);
         update_option('wpapm_onboarding', false);

@@ -74,6 +74,7 @@ export type Draft = {
   group_name: string;
   authz_mode: string;
   login_url: string;
+  ncdlabs_admin_menu: boolean;
 };
 
 export const defaultDraft = (): Draft => ({
@@ -94,6 +95,7 @@ export const defaultDraft = (): Draft => ({
   group_name: 'Setup Group',
   authz_mode: 'allow_all',
   login_url: '',
+  ncdlabs_admin_menu: false,
 });
 
 export function draftPayload(recipe: string, draft: Draft) {
@@ -125,6 +127,7 @@ export function draftPayload(recipe: string, draft: Draft) {
     group_name: draft.group_name,
     authz_mode: draft.authz_mode,
     login_url: draft.login_url,
+    ncdlabs_admin_menu: draft.ncdlabs_admin_menu,
   };
 }
 
@@ -290,10 +293,14 @@ export function SetupWizardPage() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [detectedLoginPath, setDetectedLoginPath] = useState('/wp-login.php');
+  const [ncdlabsMenuPref, setNcdlabsMenuPref] = useState(false);
+  const [ncdlabsFolderExists, setNcdlabsFolderExists] = useState(false);
+  const [ncdlabsFolderBaseline, setNcdlabsFolderBaseline] = useState(false);
 
   const selected = useMemo(() => recipes.find((m) => m.id === recipeId) || null, [recipes, recipeId]);
   const showLoginUrl = draftNeedsWordPressLogin(draft);
   const passkeysUnlocked = hasFeature('passkeys');
+  const showMenuFolderQuestion = !ncdlabsFolderExists;
   const resolvedWhoOptions = useMemo<SetupAxisOption[]>(
     () =>
       whoOptions.length
@@ -320,11 +327,21 @@ export function SetupWizardPage() {
       recipes?: SetupRecipe[];
       axes?: { who: SetupAxisOption[] };
       setup_mode?: string;
+      ncdlabs_admin_menu?: boolean | { enabled?: boolean; folder_exists?: boolean };
     }>('/setup/modes')
       .then((r) => {
         setRecipes(r.recipes || r.modes);
         setWhoOptions(r.axes?.who || []);
         setLastSetupMode(r.setup_mode || '');
+        const folder = r.ncdlabs_admin_menu;
+        const pref =
+          folder && typeof folder === 'object' ? Boolean(folder.enabled) : Boolean(folder);
+        const exists =
+          folder && typeof folder === 'object' ? Boolean(folder.folder_exists) : false;
+        setNcdlabsMenuPref(pref);
+        setNcdlabsFolderBaseline(pref);
+        setNcdlabsFolderExists(exists);
+        setDraft((d) => ({ ...d, ncdlabs_admin_menu: pref }));
       })
       .catch((e: Error) => setError(e.message));
   }, []);
@@ -379,7 +396,9 @@ export function SetupWizardPage() {
     setRecipeId(recipe.id);
     setError('');
     setFieldErrors({});
-    setDraft(draftFromRecipe(recipe));
+    const next = draftFromRecipe(recipe);
+    next.ncdlabs_admin_menu = ncdlabsMenuPref;
+    setDraft(next);
     setPhase('configure');
   };
 
@@ -387,7 +406,9 @@ export function SetupWizardPage() {
     if (!selected) return;
     setError('');
     setFieldErrors({});
-    setDraft(draftFromRecipe(selected));
+    const next = draftFromRecipe(selected);
+    next.ncdlabs_admin_menu = draft.ncdlabs_admin_menu;
+    setDraft(next);
   };
 
   const goConfirm = async () => {
@@ -444,6 +465,12 @@ export function SetupWizardPage() {
         method: 'POST',
         body: JSON.stringify(draftPayload(recipeId, draft)),
       });
+      // Full reload so WordPress rebuilds the left menu when the folder preference changed.
+      if (draft.ncdlabs_admin_menu !== ncdlabsFolderBaseline) {
+        const base = (window.wpapmAdmin?.adminUrl || '').replace(/\/?$/, '/');
+        window.location.assign(`${base}admin.php?page=wpapm#/`);
+        return;
+      }
       setMsg('Setup applied successfully.');
       navigate('/');
     } catch (e) {
@@ -947,6 +974,38 @@ export function SetupWizardPage() {
               </li>
             ))}
           </ul>
+          {showMenuFolderQuestion ? (
+            <fieldset className="wpapm-field">
+              <legend>{__('WordPress admin menu', 'ncdlabs-site-access-policies')}</legend>
+              <div className="wpapm-checkbox-stack">
+                <label className="wpapm-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={draft.ncdlabs_admin_menu}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      setNcdlabsMenuPref(checked);
+                      setField('ncdlabs_admin_menu', checked);
+                    }}
+                  />
+                  {__('Create an ncdLabs folder and place this plugin inside it', 'ncdlabs-site-access-policies')}
+                </label>
+              </div>
+              <p className="wpapm-field-hint">
+                {__(
+                  'Keeps ncdLabs plugins together in the WordPress sidebar. Saved when you apply setup; the admin screen reloads so the menu updates right away. You can change this later under System → Settings.',
+                  'ncdlabs-site-access-policies'
+                )}
+              </p>
+            </fieldset>
+          ) : (
+            <p className="wpapm-field-hint">
+              {__(
+                'Another ncdLabs plugin already created the shared admin menu folder — Access Policies will nest under it automatically.',
+                'ncdlabs-site-access-policies'
+              )}
+            </p>
+          )}
           <div className="wpapm-actions wpapm-actions--end">
             <Button variant="secondary" onClick={() => setPhase('configure')}>
               {__('Back', 'ncdlabs-site-access-policies')}

@@ -73,15 +73,23 @@ final class Hooks
             (new RestRegistrar($container))->register();
         });
 
+        add_action('admin_menu', static function (): void {
+            // Early: create shared ncdLabs folder when this plugin opted in.
+            \WPAccessPolicyManager\Support\NcdLabsAdminMenu::ensureParent();
+        }, 5);
+
         add_action('admin_menu', static function () use ($container): void {
+            // Later: nest under ncdLabs when the folder exists (ours or another suite plugin).
             (new AdminApp($container))->registerMenu();
-        });
+        }, 20);
 
         // Quiet style guide: admin.php?page=wpapm-style-guide — no menu entry.
         (new StyleGuide())->register();
 
         add_action('admin_enqueue_scripts', static function ($hook) use ($container): void {
-            (new AdminApp($container))->enqueue($hook);
+            $app = new AdminApp($container);
+            $app->enqueueNcdLabsMenuIcon();
+            $app->enqueue((string) $hook);
             (new DeactivationFeedback())->enqueue((string) $hook);
         });
 

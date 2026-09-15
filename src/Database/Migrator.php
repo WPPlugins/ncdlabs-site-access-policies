@@ -126,5 +126,6 @@ final class Migrator
         delete_option('wpapm_onboarding');
         delete_option('wpapm_welcome_seen');
         delete_option('wpapm_language_pack_locale');
+        delete_option('wpapm_ncdlabs_admin_menu');
     }
 }

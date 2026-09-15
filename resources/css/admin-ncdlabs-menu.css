@@ -1,0 +1,20 @@
+/*
+ * Paint the ncdLabs {n} glyph with the same color treatment as dashicons
+ * (idle gray, hover accent, current white) via mask + currentColor.
+ */
+#adminmenu #toplevel_page_ncdlabs div.wp-menu-image.svg {
+	background-image: none !important;
+}
+
+#adminmenu #toplevel_page_ncdlabs div.wp-menu-image.svg::before {
+	content: "" !important;
+	display: inline-block;
+	width: 20px;
+	height: 20px;
+	padding: 0 !important;
+	margin-top: 7px;
+	speak: never;
+	background-color: currentColor;
+	-webkit-mask: url("../images/brand/ncdlabs-menu-icon.svg") no-repeat center / contain;
+	mask: url("../images/brand/ncdlabs-menu-icon.svg") no-repeat center / contain;
+}

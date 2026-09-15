@@ -14,6 +14,7 @@ use WPAccessPolicyManager\Licensing\LicenseService;
 use WPAccessPolicyManager\Multisite\MultisiteService;
 use WPAccessPolicyManager\Notifications\NotificationService;
 use WPAccessPolicyManager\Policy\PolicyRepository;
+use WPAccessPolicyManager\Support\NcdLabsAdminMenu;
 use WPAccessPolicyManager\Support\SettingsSanitizer;
 
 final class SettingsController extends AbstractRestController
@@ -42,6 +43,7 @@ final class SettingsController extends AbstractRestController
             'anonymize_ip' => (bool) get_option('wpapm_anonymize_ip', false),
             'welcome_seen' => (bool) get_option('wpapm_welcome_seen', false),
             'pepper_guidance' => (bool) get_option('wpapm_pepper_guidance', true),
+            'ncdlabs_admin_menu' => NcdLabsAdminMenu::adminConfig(),
         ]);
     }
     public function saveSettings(WP_REST_Request $request): WP_REST_Response
@@ -85,6 +87,13 @@ final class SettingsController extends AbstractRestController
         }
         if (array_key_exists('anonymize_ip', $data)) {
             update_option('wpapm_anonymize_ip', (bool) $data['anonymize_ip']);
+        }
+        if (array_key_exists('ncdlabs_admin_menu', $data)) {
+            $folder = $data['ncdlabs_admin_menu'];
+            $enabled = is_array($folder)
+                ? ! empty($folder['enabled'])
+                : (bool) $folder;
+            NcdLabsAdminMenu::setCreateEnabled($enabled);
         }
         $this->container->get(AuditService::class)->log('settings_changed', ['result' => 'ok']);
 
