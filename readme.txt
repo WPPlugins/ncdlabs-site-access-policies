@@ -4,7 +4,7 @@ Tags: access-control, password-protection, private-site, content-restriction, st
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.0.11
+Stable tag: 1.0.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -114,6 +114,9 @@ Yes. The plugin is licensed GPLv2 or later. Bundled production libraries are GPL
 5. Security Dashboard — review protection health, recommendations, and recent activity from WordPress.
 
 == Changelog ==
+
+= 1.0.12 =
+* Fix: Premium companion IdP/SIEM classes no longer fatal under PHP 8.2+ (constructor property visibility/types aligned with Free stubs). Free version aligned for companion installs.
 
 = 1.0.11 =
 * Feature: optional shared ncdLabs WordPress admin menu folder (Settings + setup Confirm; nest under peer folder when present; admin reloads so the menu updates immediately).
