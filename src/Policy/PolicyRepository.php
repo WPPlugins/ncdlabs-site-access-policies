@@ -70,6 +70,7 @@ final class PolicyRepository implements PolicyListSource
             gmdate('Y-m-d H:i:s', $now->getTimestamp())
         );
 
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sql from $wpdb->prepare() above.
         $rows = $wpdb->get_results($sql, ARRAY_A);
 
         return array_map([$this, 'hydrate'], $rows ?: []);
@@ -233,7 +234,7 @@ final class PolicyRepository implements PolicyListSource
             'starts_at' => self::nullableUtcDatetime($data['starts_at'] ?? null),
             'ends_at' => self::nullableUtcDatetime($data['ends_at'] ?? null),
             'reenable_at' => self::nullableUtcDatetime($data['reenable_at'] ?? null),
-            'reenable_status' => isset($data['reenable_status']) && $data['reenable_status'] !== null && $data['reenable_status'] !== ''
+            'reenable_status' => isset($data['reenable_status']) && $data['reenable_status'] !== ''
                 ? (string) $data['reenable_status']
                 : null,
             'updated_at' => $now,

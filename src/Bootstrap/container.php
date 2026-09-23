@@ -284,7 +284,6 @@ final class Container implements ServiceLocator
         ));
         $this->set(ChallengePresentationAdapter::class, static fn (self $c) => new WordpressChallengePresentationAdapter(
             $c->get(ChallengeRenderer::class),
-            $c->get(Support\SafeRedirect::class),
         ));
         $this->set(WordpressChallengePresentationAdapter::class, static fn (self $c) => $c->get(ChallengePresentationAdapter::class));
         $this->set(PasswordService::class, static fn () => new PasswordService());

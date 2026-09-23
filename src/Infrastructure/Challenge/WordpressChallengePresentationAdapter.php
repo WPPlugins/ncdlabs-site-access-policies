@@ -7,7 +7,6 @@ namespace WPAccessPolicyManager\Infrastructure\Challenge;
 use WPAccessPolicyManager\Application\Challenge\ChallengePresentationAdapter;
 use WPAccessPolicyManager\Domain\Decision\ChallengeDecision;
 use WPAccessPolicyManager\Policy\ChallengeRenderer;
-use WPAccessPolicyManager\Support\SafeRedirect;
 
 /**
  * WordPress presentation adapter: HTML challenge via ChallengeRenderer, JSON/deny helpers.
@@ -17,7 +16,6 @@ final class WordpressChallengePresentationAdapter implements ChallengePresentati
 {
     public function __construct(
         private readonly ChallengeRenderer $renderer,
-        private readonly ?SafeRedirect $redirects = null,
     ) {
     }
 

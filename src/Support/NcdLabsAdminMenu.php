@@ -164,7 +164,7 @@ final class NcdLabsAdminMenu
         );
 
         self::markFolderShared(self::CREATED_BY);
-        do_action('ncdlabs_admin_menu_created', self::PARENT_SLUG);
+        do_action('wpapm_admin_menu_created', self::PARENT_SLUG);
     }
 
     /**
