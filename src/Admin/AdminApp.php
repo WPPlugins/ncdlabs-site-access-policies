@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace WPAccessPolicyManager\Admin;
 
+use WPAccessPolicyManager\Application\Feedback\ReviewPromptService;
+use WPAccessPolicyManager\Application\Pepper\PepperMessageCatalog;
+use WPAccessPolicyManager\Application\Pepper\PepperPoseRegistry;
 use WPAccessPolicyManager\Container;
 use WPAccessPolicyManager\Support\Capabilities;
 use WPAccessPolicyManager\Support\NcdLabsAdminMenu;
-use WPAccessPolicyManager\Application\Pepper\PepperMessageCatalog;
-use WPAccessPolicyManager\Application\Pepper\PepperPoseRegistry;
 
 final class AdminApp
 {
@@ -59,6 +60,10 @@ final class AdminApp
     {
         if (! str_contains($hook, 'wpapm') || str_contains($hook, StyleGuide::PAGE_SLUG)) {
             return;
+        }
+
+        if (Capabilities::currentUserCan('manage_wpag')) {
+            $this->container->get(ReviewPromptService::class)->recordSession();
         }
 
         $assetJs = WPAPM_PLUGIN_DIR . 'build/admin.js';
@@ -160,6 +165,7 @@ final class AdminApp
                 'messages' => $pepperCatalog->localizedFlat(),
                 'poses' => (new PepperPoseRegistry())->all(),
             ],
+            'canManage' => Capabilities::currentUserCan('manage_wpag'),
             'user' => [
                 'id' => get_current_user_id(),
                 'name' => wp_get_current_user()->display_name,

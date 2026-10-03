@@ -9,6 +9,7 @@ declare global {
       wiki: string;
       upgradeUrl?: string;
       features?: string[];
+      canManage?: boolean;
       assets?: { pepperBase: string };
       pepper?: {
         guidanceEnabled?: boolean;

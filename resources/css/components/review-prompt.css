@@ -1,0 +1,14 @@
+.wpapm-review-prompt {
+  margin-bottom: var(--wpapm-space-16);
+}
+
+.wpapm-review-prompt__copy {
+  margin: 0;
+}
+
+.wpapm-review-prompt__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wpapm-space-8) var(--wpapm-space-12);
+}

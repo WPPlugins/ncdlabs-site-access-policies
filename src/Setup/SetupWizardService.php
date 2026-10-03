@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WPAccessPolicyManager\Setup;
 
+use WPAccessPolicyManager\Application\Feedback\ReviewPromptService;
 use WPAccessPolicyManager\Audit\AuditService;
 use WPAccessPolicyManager\Auth\PasswordService;
 use WPAccessPolicyManager\Authorization\AccessGroupService;
@@ -26,6 +27,7 @@ final class SetupWizardService
         private readonly AccessGroupService $groups,
         private readonly EmailDomainService $emailDomains,
         private readonly AuditService $audit,
+        private readonly ReviewPromptService $reviewPrompt = new ReviewPromptService(),
     ) {
     }
 
@@ -223,6 +225,8 @@ final class SetupWizardService
             'scope_type' => $params['scope_type'],
             'policy_id' => (int) get_option('wpapm_setup_policy_id', 0) ?: null,
         ]);
+
+        $this->reviewPrompt->markSuccess();
 
         return [
             'mode' => $mode['id'],

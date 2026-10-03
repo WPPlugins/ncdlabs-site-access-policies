@@ -11,6 +11,7 @@
 @import "./components/password-input.css";
 @import "./components/form.css";
 @import "./components/alert.css";
+@import "./components/review-prompt.css";
 @import "./components/badge.css";
 @import "./components/status-light.css";
 @import "./components/card.css";

@@ -4,7 +4,7 @@ Tags: access-control, password-protection, private-site, content-restriction, st
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.0.13
+Stable tag: 1.0.14
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -114,6 +114,9 @@ Yes. The plugin is licensed GPLv2 or later. Bundled production libraries are GPL
 5. Security Dashboard — review protection health, recommendations, and recent activity from WordPress.
 
 == Changelog ==
+
+= 1.0.14 =
+* Feature: in-app WordPress.org review prompt after several admin visits and a successful setup apply or policy create (snooze / dismiss; never blocks plugin use).
 
 = 1.0.13 =
 * Fix: shared ncdLabs admin-menu created hook uses the wpapm_ prefix (wpapm_admin_menu_created).

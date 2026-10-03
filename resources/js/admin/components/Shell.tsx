@@ -3,6 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { __, sprintf } from '../lib/i18n';
 import { CommandPalette, type CommandItem } from './overlays/CommandPalette';
 import { WelcomeFlow } from './overlays/WelcomeFlow';
+import { ReviewPromptBanner } from './feedback/ReviewPromptBanner';
 import { featureTier, hasAnyFeature, hasFeature } from '../lib/features';
 import { useTheme } from './providers/ThemeProvider';
 import { Button } from './ui/Button';
@@ -237,6 +238,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </div>
         <main id="wpapm-main" className="wpapm-main" role="main">
+          {!isSetup ? <ReviewPromptBanner /> : null}
           {children}
         </main>
       </div>

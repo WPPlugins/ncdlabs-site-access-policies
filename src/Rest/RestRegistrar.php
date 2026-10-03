@@ -15,6 +15,7 @@ use WPAccessPolicyManager\Rest\Controllers\EnterpriseController;
 use WPAccessPolicyManager\Rest\Controllers\PasskeysController;
 use WPAccessPolicyManager\Rest\Controllers\PasswordsController;
 use WPAccessPolicyManager\Rest\Controllers\PoliciesController;
+use WPAccessPolicyManager\Rest\Controllers\ReviewPromptController;
 use WPAccessPolicyManager\Rest\Controllers\SettingsController;
 use WPAccessPolicyManager\Rest\Controllers\SetupController;
 use WPAccessPolicyManager\Rest\Controllers\SimulatorController;
@@ -45,12 +46,16 @@ final class RestRegistrar
         $enterprise = $this->container->get(EnterpriseController::class);
         $auth = $this->container->get(AuthChallengeController::class);
         $deactivationFeedback = $this->container->get(DeactivationFeedbackController::class);
+        $reviewPrompt = $this->container->get(ReviewPromptController::class);
 
         register_rest_route(self::NS, '/deactivate-feedback', [
             'methods' => 'POST',
             'callback' => [$deactivationFeedback, 'submit'],
             'permission_callback' => [$deactivationFeedback, 'permission'],
         ]);
+
+        $this->route('/review-prompt', 'GET', [$reviewPrompt, 'get'], 'manage_wpag');
+        $this->route('/review-prompt', 'POST', [$reviewPrompt, 'update'], 'manage_wpag');
 
         $this->route('/dashboard', 'GET', [$dashboard, 'dashboard'], 'manage_wpag');
         $this->route('/alerts/(?P<id>[a-zA-Z0-9_\\-]+)', 'GET', [$dashboard, 'getAlert'], 'manage_wpag');

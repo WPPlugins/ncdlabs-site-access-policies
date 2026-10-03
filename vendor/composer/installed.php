@@ -3,7 +3,7 @@
         'name' => 'ncdlabs/ncdlabs-site-access-policies',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '3190a76388a6810b8f211dcaba1da9eed79358bb',
+        'reference' => '0a3eb2a63d61eae692b8172a4746298970e7eebf',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -31,7 +31,7 @@
         'ncdlabs/ncdlabs-site-access-policies' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '3190a76388a6810b8f211dcaba1da9eed79358bb',
+            'reference' => '0a3eb2a63d61eae692b8172a4746298970e7eebf',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

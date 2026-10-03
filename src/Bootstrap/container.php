@@ -81,6 +81,7 @@ use WPAccessPolicyManager\Application\Challenge\ChallengeSelectionPort;
 use WPAccessPolicyManager\Application\Challenge\ChallengeStrategyRegistry;
 use WPAccessPolicyManager\Application\Challenge\DefaultChallengeManager;
 use WPAccessPolicyManager\Application\Feedback\DeactivationFeedbackService;
+use WPAccessPolicyManager\Application\Feedback\ReviewPromptService;
 use WPAccessPolicyManager\Infrastructure\Challenge\WordpressChallengePresentationAdapter;
 use WPAccessPolicyManager\Infrastructure\Policy\ArrayPolicySnapshotRepository;
 use WPAccessPolicyManager\Infrastructure\Policy\PolicySnapshotMapper;
@@ -99,6 +100,7 @@ use WPAccessPolicyManager\Rest\Controllers\AuthChallengeController;
 use WPAccessPolicyManager\Rest\Controllers\DashboardController;
 use WPAccessPolicyManager\Rest\Controllers\DeactivationFeedbackController;
 use WPAccessPolicyManager\Rest\Controllers\DiagnosticsController;
+use WPAccessPolicyManager\Rest\Controllers\ReviewPromptController;
 use WPAccessPolicyManager\Rest\Controllers\EnterpriseController;
 use WPAccessPolicyManager\Rest\Controllers\PasskeysController;
 use WPAccessPolicyManager\Rest\Controllers\PasswordsController;
@@ -389,6 +391,7 @@ final class Container implements ServiceLocator
         $this->set(CloudClient::class, static fn (self $c) => new CloudClient(
             $c->get(OutboundUrlValidator::class),
         ));
+        $this->set(ReviewPromptService::class, static fn () => new ReviewPromptService());
         $this->set(Setup\SetupWizardService::class, static fn (self $c) => new Setup\SetupWizardService(
             $c->get(LicenseService::class),
             $c->get(PolicyRepository::class),
@@ -397,11 +400,13 @@ final class Container implements ServiceLocator
             $c->get(AccessGroupService::class),
             $c->get(EmailDomainService::class),
             $c->get(AuditService::class),
+            $c->get(ReviewPromptService::class),
         ));
 
         $this->set(DashboardController::class, static fn (self $c) => new DashboardController($c));
         $this->set(DeactivationFeedbackController::class, static fn (self $c) => new DeactivationFeedbackController($c));
         $this->set(DeactivationFeedbackService::class, static fn () => new DeactivationFeedbackService());
+        $this->set(ReviewPromptController::class, static fn (self $c) => new ReviewPromptController($c));
         $this->set(PoliciesController::class, static fn (self $c) => new PoliciesController($c));
         $this->set(SimulatorController::class, static fn (self $c) => new SimulatorController($c));
         $this->set(PasswordsController::class, static fn (self $c) => new PasswordsController($c));

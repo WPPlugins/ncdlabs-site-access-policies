@@ -6,6 +6,7 @@ namespace WPAccessPolicyManager\Rest\Controllers;
 
 use WP_REST_Request;
 use WP_REST_Response;
+use WPAccessPolicyManager\Application\Feedback\ReviewPromptService;
 use WPAccessPolicyManager\Application\Policy\PolicyReenableService;
 use WPAccessPolicyManager\Audit\AuditService;
 use WPAccessPolicyManager\Domain\Policy\TimedDeactivation;
@@ -37,6 +38,7 @@ final class PoliciesController extends AbstractRestController
 
         $policy = $this->container->get(PolicyRepository::class)->create($data);
         $this->container->get(AuditService::class)->log('policy_created', ['policy_id' => $policy['id'] ?? null, 'result' => 'ok']);
+        $this->container->get(ReviewPromptService::class)->markSuccess();
 
         return new WP_REST_Response($policy, 201);
     }
