@@ -7,6 +7,7 @@ namespace WPAccessPolicyManager\Policy;
 use WPAccessPolicyManager\Authorization\AuthzTree;
 use WPAccessPolicyManager\Recovery\RecoveryService;
 use WPAccessPolicyManager\Support\AddonRegistry;
+use WPAccessPolicyManager\Support\AuthMode;
 
 /**
  * Shared policy payload validation for create, update, and import.
@@ -73,10 +74,7 @@ final class PolicyValidator
     private function validateAuthMode(array $data, array $methods): array
     {
         $errors = [];
-        $authMode = (string) ($data['auth_mode'] ?? 'any');
-        if ($authMode === 'one') {
-            $authMode = 'any';
-        }
+        $authMode = AuthMode::normalize((string) ($data['auth_mode'] ?? 'any'));
         if (! in_array($authMode, ['any', 'all'], true)) {
             $errors[] = __('Invalid authentication mode.', 'ncdlabs-site-access-policies');
 

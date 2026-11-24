@@ -48,20 +48,22 @@ type GatedCheckboxProps = {
   checked: boolean;
   onChange: () => void;
   children: ReactNode;
+  disabled?: boolean;
 };
 
 /** Checkbox plus a purchase pill when the Premium feature is locked. */
-export function GatedCheckbox({ available, feature, checked, onChange, children }: GatedCheckboxProps) {
+export function GatedCheckbox({ available, feature, checked, onChange, children, disabled = false }: GatedCheckboxProps) {
+  const isDisabled = !available || disabled;
   return (
     <div className="wpapm-checkbox-with-edition">
-      <label className={`wpapm-checkbox${available ? '' : ' wpapm-checkbox--disabled'}`}>
+      <label className={`wpapm-checkbox${isDisabled ? ' wpapm-checkbox--disabled' : ''}`}>
         <input
           type="checkbox"
           checked={checked && available}
-          disabled={!available}
-          aria-disabled={!available}
+          disabled={isDisabled}
+          aria-disabled={isDisabled}
           onChange={() => {
-            if (!available) {
+            if (isDisabled) {
               return;
             }
             onChange();

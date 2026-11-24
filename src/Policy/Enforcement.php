@@ -427,11 +427,28 @@ final class Enforcement
             return false;
         }
 
-        foreach ($policies->all() as $policy) {
-            $loginUrl = trim((string) (($policy['behavior']['login_url'] ?? '') ?: ''));
-            if ($loginUrl === '') {
-                continue;
+        $loginUrls = null;
+        if (function_exists('wp_cache_get')) {
+            $cached = wp_cache_get('wpapm_login_paths', 'wpapm');
+            if (is_array($cached)) {
+                $loginUrls = $cached;
             }
+        }
+
+        if ($loginUrls === null) {
+            $loginUrls = [];
+            foreach ($policies->all() as $policy) {
+                $loginUrl = trim((string) (($policy['behavior']['login_url'] ?? '') ?: ''));
+                if ($loginUrl !== '') {
+                    $loginUrls[] = $loginUrl;
+                }
+            }
+            if (function_exists('wp_cache_set')) {
+                wp_cache_set('wpapm_login_paths', $loginUrls, 'wpapm', 300);
+            }
+        }
+
+        foreach ($loginUrls as $loginUrl) {
             if (LoginUrl::requestPathMatches($requestPath, $loginUrl)) {
                 return true;
             }

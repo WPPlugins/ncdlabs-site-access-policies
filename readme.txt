@@ -4,7 +4,7 @@ Tags: access-control, password-protection, private-site, content-restriction, st
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.0.14
+Stable tag: 1.0.15
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -114,6 +114,9 @@ Yes. The plugin is licensed GPLv2 or later. Bundled production libraries are GPL
 5. Security Dashboard — review protection health, recommendations, and recent activity from WordPress.
 
 == Changelog ==
+
+= 1.0.15 =
+* Feature: optional public (no sign-in) policies for narrowly scoped routes, with admin guardrails and recovery validation.
 
 = 1.0.14 =
 * Feature: in-app WordPress.org review prompt after several admin visits and a successful setup apply or policy create (snooze / dismiss; never blocks plugin use).

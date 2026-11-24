@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../lib/api';
 import { HelpTooltip } from '../components/feedback/HelpTooltip';
@@ -125,6 +125,16 @@ export function PolicyWizardPage() {
   const [scopeType, setScopeType] = useState('entire_site');
   const [scopeValue, setScopeValue] = useState('');
   const [methods, setMethods] = useState<string[]>(['password']);
+  const [publicAccess, setPublicAccess] = useState(false);
+  const priorAuthzRef = useRef<{
+    authzMode: string;
+    authzTree: AuthzNode;
+    authzAdvanced: boolean;
+    roles: string[];
+    capabilities: string;
+    users: number[];
+    whoMatch: 'any' | 'all';
+  } | null>(null);
   const [authMode, setAuthMode] = useState('any');
   const [passwordId, setPasswordId] = useState<number | null>(null);
   const [vaultPasswords, setVaultPasswords] = useState<VaultPassword[]>([]);
@@ -173,7 +183,11 @@ export function PolicyWizardPage() {
     setName(policy.name || '');
     setScopeType(policy.scope_type || 'entire_site');
     setScopeValue(policy.scope_value || '');
-    setMethods(policy.auth_methods || []);
+    const loadedMethods = policy.auth_methods || [];
+    setMethods(loadedMethods);
+    const loadedMode = policy.authz?.mode || 'default_deny';
+    const treeIsAllowAll = policy.authz?.tree?.op === 'pred' && policy.authz?.tree?.type === 'allow_all';
+    setPublicAccess(loadedMethods.length === 0 && (loadedMode === 'allow_all' || treeIsAllowAll));
     setAuthMode(policy.auth_mode === 'all' ? 'all' : 'any');
     setPasswordId(policy.password_id && policy.password_id > 0 ? policy.password_id : null);
     const mode = policy.authz?.mode || 'default_deny';
@@ -208,10 +222,10 @@ export function PolicyWizardPage() {
     setSessionDuration(policy.behavior?.session_duration ?? 86400);
     setIdleTimeout(policy.behavior?.idle_timeout ?? 3600);
     const storedLogin = (policy.behavior?.login_url || '').trim();
-    const loadedMethods = policy.auth_methods || [];
+    const policyMethods = policy.auth_methods || [];
     setLoginUrl(
       storedLogin ||
-        (loadedMethods.includes('wordpress_login') ? detectedLoginPath : '')
+        (policyMethods.includes('wordpress_login') ? detectedLoginPath : '')
     );
     setObserveOnly(policy.observe_only ?? policy.status === 'observe-only');
     setStatus(policy.status || 'draft');
@@ -276,21 +290,24 @@ export function PolicyWizardPage() {
   };
 
   const payload = useMemo(() => {
-    const tree = authzAdvanced
+    const effectiveTree = publicAccess
+      ? pred('allow_all')
+      : authzAdvanced
       ? authzTree
       : rebuildSimpleTree(authzMode, whoMatch, roles, capabilities, users);
+    const effectiveMethods = publicAccess ? [] : methods.filter((m) => methodAvailable(m));
     return {
       name,
       status,
       observe_only: observeOnly,
       scope_type: scopeType,
       scope_value: scopeValue,
-      auth_methods: methods.filter((m) => methodAvailable(m)),
+      auth_methods: effectiveMethods,
       auth_mode: authMode,
-      password_id: methods.includes('password') ? passwordId : null,
+      password_id: publicAccess ? null : methods.includes('password') ? passwordId : null,
       authz: authzPayload(
-        tree,
-        authzMode === 'any_logged_in' ? 'any_logged_in' : authzMode === 'allow_all' ? 'allow_all' : 'default_deny'
+        effectiveTree,
+        publicAccess ? 'allow_all' : authzMode === 'any_logged_in' ? 'any_logged_in' : authzMode === 'allow_all' ? 'allow_all' : 'default_deny'
       ),
       behavior: {
         session_duration: sessionDuration,
@@ -325,6 +342,7 @@ export function PolicyWizardPage() {
     idleTimeout,
     loginUrl,
     detectedLoginPath,
+    publicAccess,
   ]);
 
   const validateScope = async () => {
@@ -435,6 +453,7 @@ export function PolicyWizardPage() {
     setScopeType('entire_site');
     setScopeValue('');
     setMethods(['password']);
+    setPublicAccess(false);
     setAuthMode('any');
     setPasswordId(null);
     setNewPasswordName('Policy password');
@@ -485,11 +504,13 @@ export function PolicyWizardPage() {
       if (scopeErr) next.scope_value = scopeErr;
     }
     if (current === 2) {
-      const available = methods.filter((m) => methodAvailable(m));
-      if (available.length === 0) {
-        next.methods = __('Select at least one sign-in method.', 'ncdlabs-site-access-policies');
+      if (!publicAccess) {
+        const available = methods.filter((m) => methodAvailable(m));
+        if (available.length === 0) {
+          next.methods = __('Select at least one sign-in method.', 'ncdlabs-site-access-policies');
+        }
       }
-      if (newPasswordValue !== '') {
+      if (!publicAccess && newPasswordValue !== '') {
         const pw = passwordError(newPasswordValue, true);
         if (pw) {
           next.new_password = pw;
@@ -505,7 +526,7 @@ export function PolicyWizardPage() {
         if (login) next.login_url = login;
       }
     }
-    if (current === 3 && !authzAdvanced && authzMode === 'selected') {
+    if (current === 3 && !publicAccess && !authzAdvanced && authzMode === 'selected') {
       const caps = capabilities.split(',').map((c) => c.trim()).filter(Boolean);
       if (roles.length === 0 && caps.length === 0 && users.length === 0) {
         next.roles = __('Select at least one role, capability, or user.', 'ncdlabs-site-access-policies');
@@ -670,6 +691,58 @@ export function PolicyWizardPage() {
 
         {step === 2 && (
           <>
+            <div className="wpapm-field">
+              <label className="wpapm-checkbox">
+                <input
+                  type="checkbox"
+                  checked={publicAccess}
+                  onChange={(e) => {
+                    const next = e.target.checked;
+                    setPublicAccess(next);
+                    if (next) {
+                      priorAuthzRef.current = {
+                        authzMode,
+                        authzTree,
+                        authzAdvanced,
+                        roles,
+                        capabilities,
+                        users,
+                        whoMatch,
+                      };
+                      setMethods([]);
+                      setAuthzMode('allow_all');
+                      setAuthzAdvanced(false);
+                      setAuthzTree(pred('allow_all'));
+                      clearFieldError('methods');
+                    } else {
+                      if (methods.length === 0) {
+                        setMethods(['password']);
+                      }
+                      const prior = priorAuthzRef.current;
+                      if (prior) {
+                        setAuthzMode(prior.authzMode);
+                        setAuthzTree(prior.authzTree);
+                        setAuthzAdvanced(prior.authzAdvanced);
+                        setRoles(prior.roles);
+                        setCapabilities(prior.capabilities);
+                        setUsers(prior.users);
+                        setWhoMatch(prior.whoMatch);
+                        priorAuthzRef.current = null;
+                      }
+                    }
+                  }}
+                />
+                {__('Public / no sign-in required', 'ncdlabs-site-access-policies')}
+              </label>
+              {publicAccess ? (
+                <Alert variant="danger">
+                  {__(
+                    'This policy allows anyone to access the selected route without signing in. Use only for narrowly scoped, non-sensitive routes. Authentication remains required by default for all other policies.',
+                    'ncdlabs-site-access-policies'
+                  )}
+                </Alert>
+              ) : null}
+            </div>
             <fieldset
               id="wpapm-policy-methods"
               className={fieldClassName(fieldErrors.methods)}
@@ -687,6 +760,7 @@ export function PolicyWizardPage() {
                       feature={m === 'idp' ? 'identity_providers' : 'passkeys'}
                       checked={methods.includes(m)}
                       onChange={() => toggleMethod(m)}
+                      disabled={publicAccess}
                     >
                       {m === 'idp'
                         ? __('Identity provider (SSO)', 'ncdlabs-site-access-policies')
@@ -699,7 +773,7 @@ export function PolicyWizardPage() {
                     <input
                       type="checkbox"
                       checked={methods.includes(m) && available}
-                      disabled={!available}
+                      disabled={publicAccess || !available}
                       onChange={() => toggleMethod(m)}
                     />
                     {m.replace('_', ' ')}
@@ -819,6 +893,11 @@ export function PolicyWizardPage() {
 
         {step === 3 && (
           <>
+            {publicAccess ? (
+              <Alert variant="info">
+                {__('Public access is enabled: anyone can access this route without signing in. Authorization is set to allow all. Disable public access on the sign-in step to configure authorization.', 'ncdlabs-site-access-policies')}
+              </Alert>
+            ) : null}
             <p className="wpapm-section-lead">
               {summarizeAuthz(
                 authzAdvanced
@@ -826,8 +905,10 @@ export function PolicyWizardPage() {
                   : rebuildSimpleTree(authzMode, whoMatch, roles, capabilities, users)
               )}
             </p>
-            <div className="wpapm-field">
-              <label>{__('Authorization style', 'ncdlabs-site-access-policies')}</label>
+            {!publicAccess && (
+              <>
+                <div className="wpapm-field">
+                  <label>{__('Authorization style', 'ncdlabs-site-access-policies')}</label>
               <select
                 value={authzAdvanced ? 'advanced' : 'simple'}
                 onChange={(e) => {
@@ -915,6 +996,8 @@ export function PolicyWizardPage() {
               </>
             ) : (
               <AuthzTreeEditor value={authzTree} onChange={setAuthzTree} advanced />
+            )}
+              </>
             )}
           </>
         )}

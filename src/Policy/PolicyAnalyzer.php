@@ -45,7 +45,7 @@ final class PolicyAnalyzer
             }
             $seenScopes[$key] = $policy['id'];
 
-            if ($policy['status'] === 'enabled' && empty($policy['auth_methods']) && ($policy['authz']['mode'] ?? '') !== 'allow_all') {
+            if ($policy['status'] === 'enabled' && empty($policy['auth_methods'])) {
                 $tree = AuthzTree::normalizeAuthz(is_array($policy['authz'] ?? null) ? $policy['authz'] : []);
                 $isAllowAll = (($tree['tree']['op'] ?? '') === 'pred' && ($tree['tree']['type'] ?? '') === AuthzTree::PRED_ALLOW_ALL);
                 if (! $isAllowAll && ($policy['behavior']['default_action'] ?? '') !== 'deny') {

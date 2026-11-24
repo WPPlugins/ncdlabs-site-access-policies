@@ -184,7 +184,13 @@ final class RecoveryService
             $errors[] = __('Passkey-only policies require a recovery path.', 'ncdlabs-site-access-policies');
         }
 
-        if (empty($methods) && ($policy['authz']['mode'] ?? '') === 'default_deny' && empty($policy['is_default'])) {
+        $authz = is_array($policy['authz'] ?? null) ? $policy['authz'] : [];
+        $mode = (string) ($authz['mode'] ?? 'default_deny');
+        $tree = is_array($authz['tree'] ?? null) ? $authz['tree'] : [];
+        $isAllowAll = $mode === 'allow_all'
+            || (($tree['op'] ?? '') === 'pred' && ($tree['type'] ?? '') === 'allow_all');
+
+        if (empty($methods) && ! $isAllowAll && empty($policy['is_default'])) {
             $errors[] = __('Policy has no viable authentication method.', 'ncdlabs-site-access-policies');
         }
 

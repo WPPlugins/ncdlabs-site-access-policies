@@ -334,6 +334,7 @@ final class PolicyRepository implements PolicyListSource
     private function bustCache(): void
     {
         wp_cache_delete('wpapm_active_policies', 'wpapm');
+        wp_cache_delete('wpapm_login_paths', 'wpapm');
         // Minute-keyed schedule-aware keys from ArrayPolicySnapshotRepository.
         $minute = gmdate('YmdHi');
         wp_cache_delete('wpapm_active_policies_' . $minute, 'wpapm');
