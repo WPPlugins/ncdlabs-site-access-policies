@@ -44,8 +44,10 @@ export function EnterprisePage() {
       const link = document.createElement('a');
       link.href = href;
       link.download = 'wpapm-compliance-evidence.json';
+      document.body.appendChild(link);
       link.click();
-      URL.revokeObjectURL(href);
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(href), 1000);
     } catch (e) {
       setNotice({ message: (e as Error).message, variant: 'danger' });
     }
@@ -137,6 +139,9 @@ export function EnterprisePage() {
       {hasFeature('siem') ? (
         <div className="wpapm-panel">
           <h3 className="wpapm-section-title">{__('SIEM Endpoints', 'ncdlabs-site-access-policies')}</h3>
+          <p className="wpapm-field-hint">
+            {__('Saving an endpoint enables forwarding of audit event type, severity, result, reason, policy ID, user ID, site URL, and timestamp to that endpoint. Leave the list empty to disable SIEM forwarding.', 'ncdlabs-site-access-policies')}
+          </p>
           <div className={fieldClassName(fieldErrors.siem)}>
             <label htmlFor="wpapm-siem-endpoints">{__('Webhook URLs (one per line)', 'ncdlabs-site-access-policies')}</label>
             <textarea

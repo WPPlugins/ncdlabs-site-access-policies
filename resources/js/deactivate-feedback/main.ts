@@ -84,7 +84,7 @@ function createModal(config: LocalizedConfig): { root: HTMLElement; open: (deact
       <div class="wpapm-dialog__footer">
         <div class="wpapm-actions wpapm-actions--dialog wpapm-actions--spread">
           <button type="button" class="wpapm-btn wpapm-btn--secondary" data-wpapm-deact-skip>${escapeHtml(config.i18n.skip)}</button>
-          <button type="button" class="wpapm-btn" data-wpapm-deact-submit>${escapeHtml(config.i18n.submit)}</button>
+          <button type="button" class="wpapm-btn" data-wpapm-deact-submit aria-live="polite" aria-busy="false">${escapeHtml(config.i18n.submit)}</button>
         </div>
       </div>
     </div>
@@ -94,6 +94,7 @@ function createModal(config: LocalizedConfig): { root: HTMLElement; open: (deact
 
   let deactivateUrl = '';
   let busy = false;
+  let previousFocus: HTMLElement | null = null;
   const dialog = qs(root, '.wpapm-dialog');
   const submitBtn = qs(root, '[data-wpapm-deact-submit]') as HTMLButtonElement | null;
   const skipBtn = qs(root, '[data-wpapm-deact-skip]') as HTMLButtonElement | null;
@@ -102,6 +103,7 @@ function createModal(config: LocalizedConfig): { root: HTMLElement; open: (deact
     busy = next;
     if (submitBtn) {
       submitBtn.disabled = next;
+      submitBtn.setAttribute('aria-busy', next ? 'true' : 'false');
       submitBtn.textContent = next ? config.i18n.sending : config.i18n.submit;
     }
     if (skipBtn) {
@@ -116,6 +118,8 @@ function createModal(config: LocalizedConfig): { root: HTMLElement; open: (deact
     root.hidden = true;
     deactivateUrl = '';
     document.removeEventListener('keydown', onKey);
+    document.removeEventListener('focusin', onFocusIn);
+    previousFocus?.focus();
   };
 
   const proceed = () => {
@@ -130,10 +134,37 @@ function createModal(config: LocalizedConfig): { root: HTMLElement; open: (deact
     if (event.key === 'Escape') {
       event.preventDefault();
       close();
+      return;
+    }
+    if (event.key === 'Tab') {
+      const focusable = Array.from(root.querySelectorAll<HTMLElement>(
+        'a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])'
+      ));
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first || !last) {
+        event.preventDefault();
+        dialog?.focus();
+      } else if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     }
   };
 
+  const onFocusIn = (event: FocusEvent) => {
+    if (root.hidden || root.contains(event.target as Node)) return;
+    const firstFocusable = root.querySelector<HTMLElement>(
+      'a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])'
+    );
+    (firstFocusable || dialog)?.focus();
+  };
+
   const open = (url: string) => {
+    previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     deactivateUrl = url;
     const details = qs(root, '#wpapm-deact-details') as HTMLTextAreaElement | null;
     const diagnostics = qs(root, '#wpapm-deact-diagnostics') as HTMLInputElement | null;
@@ -148,7 +179,11 @@ function createModal(config: LocalizedConfig): { root: HTMLElement; open: (deact
     }
     root.hidden = false;
     document.addEventListener('keydown', onKey);
-    dialog?.focus();
+    document.addEventListener('focusin', onFocusIn);
+    const firstFocusable = root.querySelector<HTMLElement>(
+      'a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])'
+    );
+    (firstFocusable || dialog)?.focus();
   };
 
   root.querySelectorAll('[data-wpapm-deact-dismiss]').forEach((el) => {

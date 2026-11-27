@@ -28,7 +28,7 @@ WP_CLI::add_command('wpapm policy get', static function ($args): void {
         ->get(\WPAccessPolicyManager\Policy\PolicyRepository::class)
         ->find($id);
     if (! $policy) {
-        WP_CLI::error('Policy not found');
+        WP_CLI::error(__('Policy not found', 'ncdlabs-site-access-policies'));
     }
     WP_CLI::print_value($policy, ['format' => 'json']);
 });
@@ -70,7 +70,8 @@ WP_CLI::add_command('wpapm session revoke', static function ($args): void {
     \WPAccessPolicyManager\wpapm_container()
         ->get(\WPAccessPolicyManager\Session\SessionService::class)
         ->revoke($id);
-    WP_CLI::success("Session {$id} revoked");
+    /* translators: %d: session ID. */
+    WP_CLI::success(sprintf(__('Session %d revoked', 'ncdlabs-site-access-policies'), $id));
 });
 
 WP_CLI::add_command('wpapm license status', static function (): void {

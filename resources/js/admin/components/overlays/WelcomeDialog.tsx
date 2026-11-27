@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef } from 'react';
+import { useId, useRef } from 'react';
 import { PepperMascot } from '../pepper/PepperMascot';
 import { Button } from '../ui/Button';
 import { __ } from '../../lib/i18n';
+import { useFocusTrap } from './useFocusTrap';
 
 type Props = {
   open: boolean;
@@ -12,25 +13,7 @@ type Props = {
 export function WelcomeDialog({ open, onStartNow, onMaybeLater }: Props) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
-  const previousFocus = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-    previousFocus.current = document.activeElement as HTMLElement | null;
-    panelRef.current?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onMaybeLater();
-      }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      previousFocus.current?.focus?.();
-    };
-  }, [open, onMaybeLater]);
+  useFocusTrap(panelRef, open, onMaybeLater);
 
   if (!open) {
     return null;

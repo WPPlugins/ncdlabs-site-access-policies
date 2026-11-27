@@ -8,6 +8,7 @@ import { Badge } from '../components/ui/StatusBadge';
 import { PepperMascot } from '../components/Pepper';
 import { useToast } from '../components/providers/ToastProvider';
 import { __ } from '../lib/i18n';
+import { openSafeExternalUrl, safeInternalPath } from '../lib/safeNavigation';
 
 type Autofix = {
   available?: boolean;
@@ -48,7 +49,12 @@ export function AlertDetailPage() {
     setError('');
     api<AlertDetail>(`/alerts/${encodeURIComponent(id)}`)
       .then((alert) => {
-        setData(alert);
+        setData({
+          ...alert,
+          explanation: Array.isArray(alert?.explanation) ? alert.explanation.filter((item) => typeof item === 'string') : [],
+          steps: Array.isArray(alert?.steps) ? alert.steps.filter((item) => typeof item === 'string') : [],
+          autofix: alert?.autofix && typeof alert.autofix === 'object' ? alert.autofix : null,
+        });
         setResolved(false);
       })
       .catch((e: Error) => {
@@ -67,7 +73,7 @@ export function AlertDetailPage() {
   const goBack = () => navigate('/');
 
   const openDocs = (url: string) => {
-    window.open(url, '_blank', 'noopener,noreferrer');
+    openSafeExternalUrl(url);
   };
 
   const applyFix = async () => {
@@ -80,9 +86,9 @@ export function AlertDetailPage() {
         { method: 'POST', body: '{}' },
       );
       if (!result.ok) {
-        throw new Error(result.message || 'Fix failed');
+        throw new Error(result.message || __('Fix failed', 'ncdlabs-site-access-policies'));
       }
-      toast.push({ title: 'Fixed', message: result.message, variant: 'success' });
+      toast.push({ title: __('Fixed', 'ncdlabs-site-access-policies'), message: result.message, variant: 'success' });
       if (result.alert) {
         setData(result.alert);
       } else {
@@ -91,8 +97,8 @@ export function AlertDetailPage() {
       }
     } catch (e) {
       toast.push({
-        title: 'Could not apply fix',
-        message: e instanceof Error ? e.message : 'Unexpected error',
+        title: __('Could not apply fix', 'ncdlabs-site-access-policies'),
+        message: e instanceof Error ? e.message : __('Unexpected error', 'ncdlabs-site-access-policies'),
         variant: 'danger',
       });
     } finally {
@@ -267,7 +273,7 @@ export function AlertDetailPage() {
             </Button>
           ) : null}
           {canEdit ? (
-            <Button onClick={() => navigate(data.edit_path!)}>{__('Edit policy', 'ncdlabs-site-access-policies')}</Button>
+            <Button onClick={() => { const path = safeInternalPath(data.edit_path); if (path) navigate(path); }}>{__('Edit policy', 'ncdlabs-site-access-policies')}</Button>
           ) : null}
         </div>
       </footer>

@@ -16,7 +16,7 @@ import {
   requiredText,
   type FieldErrors,
 } from '../lib/formValidation';
-import { __ } from '../lib/i18n';
+import { __, sprintf } from '../lib/i18n';
 
 type TimelineStep = {
   id: string;
@@ -97,6 +97,18 @@ function stepBadgeTone(status: string): 'success' | 'warning' | 'info' {
   return 'info';
 }
 
+function timelineKindLabel(kind: string): string {
+  const labels: Record<string, string> = {
+    request: __('Request', 'ncdlabs-site-access-policies'),
+    policy: __('Policy', 'ncdlabs-site-access-policies'),
+    authentication: __('Authentication', 'ncdlabs-site-access-policies'),
+    authorization: __('Authorization', 'ncdlabs-site-access-policies'),
+    challenge: __('Challenge', 'ncdlabs-site-access-policies'),
+    outcome: __('Outcome', 'ncdlabs-site-access-policies'),
+  };
+  return labels[kind] || kind;
+}
+
 export function SimulatorPage() {
   const [form, setForm] = useState(emptyForm);
   const [report, setReport] = useState<SimReport | null>(null);
@@ -121,7 +133,7 @@ export function SimulatorPage() {
 
   useEffect(() => {
     void loadScenarios().catch((e: Error) => {
-      setMsg(e.message || 'Could not load saved scenarios.');
+      setMsg(e.message || __('Could not load saved scenarios.', 'ncdlabs-site-access-policies'));
     });
   }, [loadScenarios]);
 
@@ -167,9 +179,9 @@ export function SimulatorPage() {
       authorized_user: form.authorized_user,
       ip: form.ip,
       authentication_method: form.authentication_method,
-      query: parseJsonObject(form.query_json, 'Query parameters'),
-      headers: parseJsonObject(form.headers_json, 'Headers'),
-      cookies: parseJsonObject(form.cookies_json, 'Cookies'),
+      query: parseJsonObject(form.query_json, __('Query parameters', 'ncdlabs-site-access-policies')),
+      headers: parseJsonObject(form.headers_json, __('Headers', 'ncdlabs-site-access-policies')),
+      cookies: parseJsonObject(form.cookies_json, __('Cookies', 'ncdlabs-site-access-policies')),
     };
   };
 
@@ -227,7 +239,7 @@ export function SimulatorPage() {
         }
       }
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : 'Simulation failed');
+      setMsg(e instanceof Error ? e.message : __('Simulation failed', 'ncdlabs-site-access-policies'));
     } finally {
       setBusy(false);
     }
@@ -245,7 +257,7 @@ export function SimulatorPage() {
         method: 'POST',
         body: JSON.stringify({
           id: selectedScenarioId || undefined,
-          name: scenarioName || 'Untitled scenario',
+          name: scenarioName || __('Untitled scenario', 'ncdlabs-site-access-policies'),
           request: buildPayload(),
           last_report: report ?? undefined,
         }),
@@ -253,9 +265,9 @@ export function SimulatorPage() {
       setSelectedScenarioId(saved.id);
       setScenarioName(saved.name);
       await loadScenarios();
-      setMsg('Scenario saved');
+      setMsg(__('Scenario saved', 'ncdlabs-site-access-policies'));
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : 'Save failed');
+      setMsg(e instanceof Error ? e.message : __('Save failed', 'ncdlabs-site-access-policies'));
     } finally {
       setBusy(false);
     }
@@ -302,9 +314,9 @@ export function SimulatorPage() {
       setSelectedScenarioId('');
       setScenarioName('');
       await loadScenarios();
-      setMsg('Scenario deleted');
+      setMsg(__('Scenario deleted', 'ncdlabs-site-access-policies'));
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : 'Delete failed');
+      setMsg(e instanceof Error ? e.message : __('Delete failed', 'ncdlabs-site-access-policies'));
     } finally {
       setBusy(false);
     }
@@ -321,7 +333,7 @@ export function SimulatorPage() {
       const saved = await api<Scenario>('/simulator/scenarios', {
         method: 'POST',
         body: JSON.stringify({
-          name: `${scenarioName || 'Untitled scenario'} (copy)`,
+          name: sprintf(__('%s (copy)', 'ncdlabs-site-access-policies'), scenarioName || __('Untitled scenario', 'ncdlabs-site-access-policies')),
           request: buildPayload(),
           last_report: report ?? undefined,
         }),
@@ -329,34 +341,45 @@ export function SimulatorPage() {
       setSelectedScenarioId(saved.id);
       setScenarioName(saved.name);
       await loadScenarios();
-      setMsg('Scenario duplicated');
+      setMsg(__('Scenario duplicated', 'ncdlabs-site-access-policies'));
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : 'Duplicate failed');
+      setMsg(e instanceof Error ? e.message : __('Duplicate failed', 'ncdlabs-site-access-policies'));
     } finally {
       setBusy(false);
     }
   };
 
   const exportScenarios = async () => {
-    const data = await api<Record<string, unknown>>('/simulator/scenarios/export');
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'wpapm-simulator-scenarios.json';
-    a.click();
-    URL.revokeObjectURL(url);
+    try {
+      const data = await api<Record<string, unknown>>('/simulator/scenarios/export');
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'wpapm-simulator-scenarios.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setMsg(__('Scenarios exported', 'ncdlabs-site-access-policies'));
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : __('Scenario export failed', 'ncdlabs-site-access-policies'));
+    }
   };
 
   const importScenarios = async (file: File) => {
-    const text = await file.text();
-    const parsed = JSON.parse(text) as { scenarios?: unknown[] };
-    await api('/simulator/scenarios/import', {
-      method: 'POST',
-      body: JSON.stringify({ scenarios: parsed.scenarios ?? [] }),
-    });
-    await loadScenarios();
-    setMsg('Scenarios imported');
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as { scenarios?: unknown[] };
+      await api('/simulator/scenarios/import', {
+        method: 'POST',
+        body: JSON.stringify({ scenarios: parsed.scenarios ?? [] }),
+      });
+      await loadScenarios();
+      setMsg(__('Scenarios imported', 'ncdlabs-site-access-policies'));
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : __('Scenario import failed', 'ncdlabs-site-access-policies'));
+    }
   };
 
   const toggle = (key: string) =>
@@ -546,9 +569,9 @@ export function SimulatorPage() {
                 onChange={(e) => setForm({ ...form, authentication_method: e.target.value })}
               >
                 <option value="">—</option>
-                <option value="password">password</option>
-                <option value="passkey">passkey</option>
-                <option value="wordpress">wordpress</option>
+                <option value="password">{__('Password', 'ncdlabs-site-access-policies')}</option>
+                <option value="passkey">{__('Passkey', 'ncdlabs-site-access-policies')}</option>
+                <option value="wordpress">{__('WordPress', 'ncdlabs-site-access-policies')}</option>
               </select>
             </label>
           </div>
@@ -641,12 +664,11 @@ export function SimulatorPage() {
             <Button variant="danger-secondary" disabled={busy || !selectedScenarioId} onClick={() => void deleteScenario()}>
               {__('Delete', 'ncdlabs-site-access-policies')}
             </Button>
-            <label className="wpapm-btn secondary">
+            <label className="wpapm-field">
               Import JSON
               <input
                 type="file"
                 accept="application/json,.json"
-                hidden
                 onChange={(e) => {
                   const file = e.target.files?.[0];
                   if (file) void importScenarios(file);
@@ -708,13 +730,15 @@ export function SimulatorPage() {
           ) : null}
 
           <button type="button" className="wpapm-btn wpapm-btn--ghost" onClick={() => toggle('timeline')}>
-            {openSections.timeline ? 'Hide' : 'Show'} timeline
+            {openSections.timeline
+              ? __('Hide timeline', 'ncdlabs-site-access-policies')
+              : __('Show timeline', 'ncdlabs-site-access-policies')}
           </button>
           {openSections.timeline && report?.timeline ? (
             <ol className="wpapm-sim-timeline">
               {report.timeline.map((step) => (
                 <li key={step.id}>
-                  <Badge tone={stepBadgeTone(step.status)}>{step.kind}</Badge>{' '}
+                  <Badge tone={stepBadgeTone(step.status)}>{timelineKindLabel(step.kind)}</Badge>{' '}
                   {step.label}
                 </li>
               ))}
@@ -722,7 +746,9 @@ export function SimulatorPage() {
           ) : null}
 
           <button type="button" className="wpapm-btn wpapm-btn--ghost" onClick={() => toggle('performance')}>
-            {openSections.performance ? 'Hide' : 'Show'} performance
+            {openSections.performance
+              ? __('Hide performance', 'ncdlabs-site-access-policies')
+              : __('Show performance', 'ncdlabs-site-access-policies')}
           </button>
           {openSections.performance && report?.performance ? (
             <ul>
@@ -735,7 +761,9 @@ export function SimulatorPage() {
           ) : null}
 
           <button type="button" className="wpapm-btn wpapm-btn--ghost" onClick={() => toggle('diagnostics')}>
-            {openSections.diagnostics ? 'Hide' : 'Show'} diagnostics
+            {openSections.diagnostics
+              ? __('Hide diagnostics', 'ncdlabs-site-access-policies')
+              : __('Show diagnostics', 'ncdlabs-site-access-policies')}
           </button>
           {openSections.diagnostics && report ? (
             <pre className="wpapm-code-block">{JSON.stringify(

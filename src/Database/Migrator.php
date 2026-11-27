@@ -116,7 +116,7 @@ final class Migrator
         ];
 
         foreach ($tables as $table) {
-            $wpdb->query("DROP TABLE IF EXISTS {$table}"); // phpcs:ignore
+            $wpdb->query($wpdb->prepare('DROP TABLE IF EXISTS %i', $table));
         }
 
         delete_option('wpapm_db_version');

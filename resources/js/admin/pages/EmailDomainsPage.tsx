@@ -18,7 +18,13 @@ export function EmailDomainsPage() {
   const [defaultRole, setDefaultRole] = useState('subscriber');
   const [notice, setNotice] = useState<Notice | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const load = () => api<Array<Record<string, unknown>>>('/email-domains').then(setRows);
+  const load = async () => {
+    try {
+      setRows(await api<Array<Record<string, unknown>>>('/email-domains'));
+    } catch (e) {
+      setNotice({ message: (e as Error).message, variant: 'danger' });
+    }
+  };
 
   useEffect(() => {
     if (unlocked) void load();
@@ -65,8 +71,8 @@ export function EmailDomainsPage() {
           />
           <FieldError id="wpapm-email-domain-error">{fieldErrors.domain}</FieldError>
         </div>
-        <div className="wpapm-field"><label>{__('Mode', 'ncdlabs-site-access-policies')}</label><select value={mode} onChange={(e) => setMode(e.target.value)}><option value="existing_only">{__('Existing users only', 'ncdlabs-site-access-policies')}</option><option value="create">{__('Create users', 'ncdlabs-site-access-policies')}</option></select></div>
-        <div className="wpapm-field"><label>{__('Default role', 'ncdlabs-site-access-policies')}</label><input value={defaultRole} onChange={(e) => setDefaultRole(e.target.value)} /></div>
+        <div className="wpapm-field"><label htmlFor="wpapm-email-domain-mode">{__('Mode', 'ncdlabs-site-access-policies')}</label><select id="wpapm-email-domain-mode" value={mode} onChange={(e) => setMode(e.target.value)}><option value="existing_only">{__('Existing users only', 'ncdlabs-site-access-policies')}</option><option value="create">{__('Create users', 'ncdlabs-site-access-policies')}</option></select></div>
+        <div className="wpapm-field"><label htmlFor="wpapm-email-domain-default-role">{__('Default role', 'ncdlabs-site-access-policies')}</label><input id="wpapm-email-domain-default-role" value={defaultRole} onChange={(e) => setDefaultRole(e.target.value)} /></div>
         <Button onClick={() => void create()}>{__('Add domain', 'ncdlabs-site-access-policies')}</Button>
         <NoticeAlert notice={notice} onDismiss={() => setNotice(null)} />
       </div>

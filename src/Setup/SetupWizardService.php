@@ -406,7 +406,11 @@ final class SetupWizardService
                             'summary' => __('Identity Provider configuration saved.', 'ncdlabs-site-access-policies'),
                         ];
                     } catch (\Throwable $e) {
-                        $actions[] = ['type' => 'idp_error', 'summary' => $e->getMessage()];
+                        $summary = $e instanceof \InvalidArgumentException
+                            || $e instanceof \WPAccessPolicyManager\Support\FeatureUnavailableException
+                            ? $e->getMessage()
+                            : __('Could not save the Identity Provider configuration.', 'ncdlabs-site-access-policies');
+                        $actions[] = ['type' => 'idp_error', 'summary' => $summary];
                     }
                 }
             }

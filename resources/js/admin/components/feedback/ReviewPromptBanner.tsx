@@ -13,6 +13,7 @@ export function ReviewPromptBanner() {
   const [visible, setVisible] = useState(false);
   const [reviewUrl, setReviewUrl] = useState('');
   const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState('');
 
   useEffect(() => {
     if (!window.wpapmAdmin?.canManage) {
@@ -57,13 +58,14 @@ export function ReviewPromptBanner() {
       return;
     }
     setBusy(true);
+    setActionError('');
     try {
       await postAction('snooze');
-    } catch {
-      // Still hide locally so the prompt is not sticky on failure.
+      hide();
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : __('Could not save this choice.', 'ncdlabs-site-access-policies'));
     } finally {
       setBusy(false);
-      hide();
     }
   }, [busy, hide, postAction]);
 
@@ -72,13 +74,14 @@ export function ReviewPromptBanner() {
       return;
     }
     setBusy(true);
+    setActionError('');
     try {
       await postAction('dismiss');
-    } catch {
-      // Still hide locally.
+      hide();
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : __('Could not save this choice.', 'ncdlabs-site-access-policies'));
     } finally {
       setBusy(false);
-      hide();
     }
   }, [busy, hide, postAction]);
 
@@ -90,13 +93,14 @@ export function ReviewPromptBanner() {
       window.open(reviewUrl, '_blank', 'noopener,noreferrer');
     }
     setBusy(true);
+    setActionError('');
     try {
       await postAction('dismiss');
-    } catch {
-      // Still hide locally after opening the review page.
+      hide();
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : __('Could not save this choice.', 'ncdlabs-site-access-policies'));
     } finally {
       setBusy(false);
-      hide();
     }
   }, [busy, hide, postAction, reviewUrl]);
 
@@ -122,6 +126,7 @@ export function ReviewPromptBanner() {
           </div>
         }
       >
+        {actionError ? <p role="alert">{actionError}</p> : null}
         <p className="wpapm-review-prompt__copy">
           {__(
             'If ncdLabs Site Access Policies has been helpful, would you leave a quick review on WordPress.org? It helps other site owners find the plugin.',

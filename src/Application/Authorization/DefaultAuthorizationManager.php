@@ -166,7 +166,10 @@ final class DefaultAuthorizationManager implements AuthorizationManager
             if (isset($treeResult['trace']) && is_array($treeResult['trace'])) {
                 $trace = $treeResult['trace'];
             }
-        } catch (\Throwable) {
+        } catch (\Throwable $error) {
+            if (defined('WP_DEBUG') && WP_DEBUG) {
+                error_log('[WPAPM] Authorization tree evaluation failed (' . get_class($error) . ').');
+            }
             return new AuthorizationDecision(
                 AuthorizationDecisionStatus::Error,
                 false,

@@ -18,7 +18,7 @@ import {
   minNumberError,
   type FieldErrors,
 } from '../lib/formValidation';
-import { __ } from '../lib/i18n';
+import { __, _n, sprintf } from '../lib/i18n';
 
 type NcdLabsAdminMenuConfig = {
   enabled: boolean;
@@ -61,19 +61,23 @@ type RecoveryReadiness = {
 
 function recoveryReadinessSummary(readiness: RecoveryReadiness | null): string {
   if (!readiness) {
-    return 'Checking recovery options…';
+    return __('Checking recovery options…', 'ncdlabs-site-access-policies');
   }
   const codes = Number(readiness.recovery_codes ?? 0);
-  const codeLabel = codes === 1 ? '1 recovery code' : `${codes} recovery codes`;
+  const codeLabel = sprintf(_n('%d recovery code', '%d recovery codes', codes, 'ncdlabs-site-access-policies'), codes);
   const breakGlass = readiness.break_glass_enabled
-    ? 'break-glass enabled'
+    ? __('break-glass enabled', 'ncdlabs-site-access-policies')
     : readiness.break_glass_configured
-      ? 'break-glass configured'
-      : 'no break-glass token';
+      ? __('break-glass configured', 'ncdlabs-site-access-policies')
+      : __('no break-glass token', 'ncdlabs-site-access-policies');
   if (readiness.ready) {
-    return `Recovery is ready — ${codeLabel}; ${breakGlass}.`;
+    return sprintf(__('Recovery is ready — %1$s; %2$s.', 'ncdlabs-site-access-policies'), codeLabel, breakGlass);
   }
-  return `Recovery is not ready yet — add recovery codes or a break-glass token before using passkey-only policies. Currently: ${codeLabel}; ${breakGlass}.`;
+  return sprintf(
+    __('Recovery is not ready yet — add recovery codes or a break-glass token before using passkey-only policies. Currently: %1$s; %2$s.', 'ncdlabs-site-access-policies'),
+    codeLabel,
+    breakGlass
+  );
 }
 
 export function SettingsPage() {
@@ -125,12 +129,14 @@ export function SettingsPage() {
         setNcdlabsFolderBaseline(folderEnabled);
         setNcdlabsFolderExists(false);
       }
-    });
+    }).catch((e: Error) => setNotice({ message: e.message, variant: 'danger' }));
     api<{ items: RecoveryRecord[]; readiness: RecoveryReadiness }>('/recovery').then((result) => {
       setRecovery(result.items);
       setRecoveryReadiness(result.readiness);
-    });
-    api<Record<string, unknown>>('/license').then(setLicense);
+    }).catch((e: Error) => setNotice({ message: e.message, variant: 'danger' }));
+    api<Record<string, unknown>>('/license')
+      .then(setLicense)
+      .catch((e: Error) => setNotice({ message: e.message, variant: 'danger' }));
     if (enterpriseUnlocked) {
       api('/enterprise/idp')
         .then(setEnterprise)
@@ -247,7 +253,7 @@ export function SettingsPage() {
       }
       setNcdlabsAdminMenu(nextEnabled);
       setNcdlabsFolderBaseline(nextEnabled);
-      setNotice({ message: 'Settings saved.', variant: 'success' });
+      setNotice({ message: __('Settings saved.', 'ncdlabs-site-access-policies'), variant: 'success' });
     } catch (e) {
       setNotice({ message: (e as Error).message, variant: 'danger' });
     }
@@ -271,8 +277,8 @@ export function SettingsPage() {
       <PageHeader title={__('Settings', 'ncdlabs-site-access-policies')} description={__('Global behavior, recovery, and licensing.', 'ncdlabs-site-access-policies')} />
       <div className="wpapm-panel">
         <div className="wpapm-field">
-          <label>{__('Theme', 'ncdlabs-site-access-policies')}</label>
-          <select value={theme} onChange={(e) => setTheme(e.target.value as ThemeMode)}>
+          <label htmlFor="wpapm-admin-theme">{__('Theme', 'ncdlabs-site-access-policies')}</label>
+          <select id="wpapm-admin-theme" value={theme} onChange={(e) => setTheme(e.target.value as ThemeMode)}>
             <option value="system">{__('System', 'ncdlabs-site-access-policies')}</option>
             <option value="light">{__('Light', 'ncdlabs-site-access-policies')}</option>
             <option value="dark">{__('Dark', 'ncdlabs-site-access-policies')}</option>
@@ -314,8 +320,8 @@ export function SettingsPage() {
           <FieldError id="wpapm-audit-retention-error">{fieldErrors.audit_retention_days}</FieldError>
         </div>
         <div className="wpapm-field">
-          <label>{__('Uninstall mode', 'ncdlabs-site-access-policies')}</label>
-          <select value={uninstallMode} onChange={(e) => setUninstallMode(e.target.value)}>
+          <label htmlFor="wpapm-uninstall-mode">{__('Uninstall mode', 'ncdlabs-site-access-policies')}</label>
+          <select id="wpapm-uninstall-mode" value={uninstallMode} onChange={(e) => setUninstallMode(e.target.value)}>
             <option value="preserve">{__('Preserve plugin data', 'ncdlabs-site-access-policies')}</option><option value="complete">{__('Delete plugin data', 'ncdlabs-site-access-policies')}</option>
           </select>
         </div>
@@ -357,9 +363,9 @@ export function SettingsPage() {
         <h3 className="wpapm-section-title">{__('Setup Wizard', 'ncdlabs-site-access-policies')}</h3>
         <p className="wpapm-field-hint">
           {setupMode
-            ? <>Last setup recipe: <strong>{setupMode}</strong>.</>
-            : 'No setup recipe has been applied yet.'}{' '}
-          Re-running starts the wizard again and will not delete existing policies. When you finish, it creates or updates the setup-generated policy.
+            ? <>{sprintf(__('Last setup recipe: %s.', 'ncdlabs-site-access-policies'), setupMode)}</>
+            : __('No setup recipe has been applied yet.', 'ncdlabs-site-access-policies')}{' '}
+          {__('Re-running starts the wizard again and will not delete existing policies. When you finish, it creates or updates the setup-generated policy.', 'ncdlabs-site-access-policies')}
         </p>
         <Button
           variant="secondary"
@@ -477,14 +483,14 @@ export function SettingsPage() {
         <p className="wpapm-field-hint">
           Paid features need the Premium companion from{' '}
           <a
-            href={window.wpapmAdmin.upgradeUrl || 'https://ncdlabs.com/ncdlabs-site-access-policies/learn-more/'}
+            href={window.wpapmAdmin?.upgradeUrl || 'https://ncdlabs.com/ncdlabs-site-access-policies/learn-more/'}
             target="_blank"
             rel="noopener noreferrer"
           >
             ncdLabs
           </a>
           . Free does not use license keys or phone-home checks.{' '}
-          <a href={window.wpapmAdmin.wiki} target="_blank" rel="noopener noreferrer">
+          <a href={window.wpapmAdmin?.wiki || 'https://git.ncdlabs.com/ncdlabs/ncdlabs-site-access-policies/wiki'} target="_blank" rel="noopener noreferrer">
             {__('Documentation', 'ncdlabs-site-access-policies')}
           </a>
         </p>

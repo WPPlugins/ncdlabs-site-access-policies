@@ -15,6 +15,7 @@ import {
   type DashboardData,
 } from '../components/dashboard';
 import { __ } from '../lib/i18n';
+import { openSafeExternalUrl, safeInternalPath } from '../lib/safeNavigation';
 
 function isUrgent(maturity: string): boolean {
   return maturity === 'critical' || maturity === 'needs_attention';
@@ -33,10 +34,11 @@ export function DashboardPage() {
 
   const go = (href: string) => {
     if (href.startsWith('http://') || href.startsWith('https://')) {
-      window.open(href, '_blank', 'noopener,noreferrer');
+      openSafeExternalUrl(href);
       return;
     }
-    navigate(href.startsWith('/') ? href : `/${href}`);
+    const path = safeInternalPath(href.startsWith('/') ? href : `/${href}`);
+    if (path) navigate(path);
   };
 
   if (error) {

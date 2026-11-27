@@ -34,39 +34,47 @@ final class ExplainDecisionService
         if ($matched !== null) {
             $name = (string) ($matched->diagnostics['policy_name'] ?? $matched->message);
             $scope = (string) ($matched->diagnostics['scope_note'] ?? '');
-            $parts[] = sprintf("This request matched policy '%s'.", $name);
+            $parts[] = sprintf(
+                /* translators: %s: matched policy name */
+                __('This request matched policy \'%s\'.', 'ncdlabs-site-access-policies'),
+                $name
+            );
             if ($scope !== '') {
                 $parts[] = $scope;
             }
         } else {
-            $parts[] = 'No policy matched this request.';
+            $parts[] = __('No policy matched this request.', 'ncdlabs-site-access-policies');
         }
 
         if ($authn !== null) {
             $parts[] = $authn->message !== ''
                 ? $authn->message
-                : 'Authentication was evaluated.';
+                : __('Authentication was evaluated.', 'ncdlabs-site-access-policies');
         }
 
         if ($authz !== null) {
             $parts[] = $authz->message !== ''
                 ? $authz->message
-                : 'Authorization was evaluated.';
+                : __('Authorization was evaluated.', 'ncdlabs-site-access-policies');
         }
 
         if ($challenge !== null) {
             $parts[] = $challenge->message !== ''
                 ? $challenge->message
-                : 'A challenge was selected.';
+                : __('A challenge was selected.', 'ncdlabs-site-access-policies');
         }
 
         $parts[] = match ($outcome) {
-            'allow', 'observe_only_allow' => 'Therefore access was granted.',
-            'deny', 'configuration_error' => 'Therefore access was denied.',
-            'challenge_required' => 'Therefore a challenge is required.',
+            'allow', 'observe_only_allow' => __('Therefore access was granted.', 'ncdlabs-site-access-policies'),
+            'deny', 'configuration_error' => __('Therefore access was denied.', 'ncdlabs-site-access-policies'),
+            'challenge_required' => __('Therefore a challenge is required.', 'ncdlabs-site-access-policies'),
             default => $trace->reasonCode !== null && $trace->reasonCode !== ''
-                ? 'Final reason: ' . $trace->reasonCode . '.'
-                : 'Evaluation completed.',
+                ? sprintf(
+                    /* translators: %s: final decision reason code */
+                    __('Final reason: %s.', 'ncdlabs-site-access-policies'),
+                    $trace->reasonCode
+                )
+                : __('Evaluation completed.', 'ncdlabs-site-access-policies'),
         };
 
         return implode(' ', $parts);

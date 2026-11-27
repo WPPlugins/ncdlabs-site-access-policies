@@ -73,6 +73,7 @@ final class WordPressRequestContextFactory
             $hostRaw = (string) (wp_parse_url(home_url(), PHP_URL_HOST) ?: '');
         }
         $hostRaw = $this->sanitizeHost($hostRaw);
+        $hostRaw = $this->trustedRequestHost($hostRaw);
 
         $requestUri = $this->sanitizeRequestUri($this->serverString($server, 'REQUEST_URI', '/'));
         $methodRaw = $this->sanitizeMethod($this->serverString($server, 'REQUEST_METHOD', 'GET'));
@@ -427,6 +428,36 @@ final class WordPressRequestContextFactory
         return function_exists('sanitize_text_field')
             ? sanitize_text_field($host)
             : $host;
+    }
+
+    /**
+     * Use the canonical WordPress host unless the request host is explicitly trusted.
+     * Sites with validated aliases or reverse proxies can extend the allowlist via
+     * `wpapm_trusted_request_hosts`.
+     */
+    private function trustedRequestHost(string $requestHost): string
+    {
+        if (! function_exists('home_url') || ! function_exists('wp_parse_url')) {
+            return $requestHost;
+        }
+
+        $canonical = $this->sanitizeHost((string) (wp_parse_url(home_url('/'), PHP_URL_HOST) ?: ''));
+        if ($canonical === '') {
+            return $requestHost;
+        }
+
+        $trusted = function_exists('apply_filters')
+            ? apply_filters('wpapm_trusted_request_hosts', [$canonical])
+            : [$canonical];
+        if (! is_array($trusted)) {
+            $trusted = [$canonical];
+        }
+        $trustedHosts = array_map(
+            static fn ($host): string => Hostname::normalize(is_string($host) ? $host : ''),
+            $trusted
+        );
+
+        return in_array(Hostname::normalize($requestHost), $trustedHosts, true) ? $requestHost : $canonical;
     }
 
     private function sanitizeRequestUri(string $uri): string

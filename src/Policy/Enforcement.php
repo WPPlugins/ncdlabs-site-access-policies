@@ -393,8 +393,12 @@ final class Enforcement
             return false;
         }
 
-        return $this->container->get(\WPAccessPolicyManager\Auth\ChallengeAuthenticationService::class)
+        $confirmed = $this->container->get(\WPAccessPolicyManager\Auth\ChallengeAuthenticationService::class)
             ->tryConfirmVerifiedEmail($token);
+
+        $this->removeSensitiveQueryParameter('wpapm_verify_email');
+
+        return $confirmed;
     }
 
     private function handleRecoveryParam(string $code): bool
@@ -406,7 +410,21 @@ final class Enforcement
         $result = $this->container->get(\WPAccessPolicyManager\Auth\ChallengeAuthenticationService::class)
             ->consumeRecoveryCode($code, 'query_param');
 
+        $this->removeSensitiveQueryParameter('wpapm_recovery');
+
         return ($result['status'] ?? '') === 'ok';
+    }
+
+    /** Remove one-time credentials from browser history and prevent referrer forwarding. */
+    private function removeSensitiveQueryParameter(string $parameter): void
+    {
+        if (headers_sent()) {
+            return;
+        }
+
+        header('Referrer-Policy: no-referrer');
+        wp_safe_redirect(remove_query_arg($parameter), 303);
+        exit;
     }
 
     /**

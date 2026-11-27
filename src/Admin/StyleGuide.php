@@ -47,7 +47,7 @@ final class StyleGuide
         }
 
         $css = $this->assetPath('admin.css');
-        $js = $this->assetPath('admin.js');
+        $js = $this->assetPath('style-guide.js');
         if ($css === null || $js === null) {
             return;
         }

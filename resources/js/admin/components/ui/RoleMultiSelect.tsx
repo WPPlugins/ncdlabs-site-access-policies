@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../../lib/api';
+import { __ } from '../../lib/i18n';
 import { CheckboxMultiSelect } from './CheckboxMultiSelect';
 
 export type SiteRole = {
@@ -57,8 +58,8 @@ export function RoleMultiSelect({ id, label, value, onChange, hint, validationEr
       onChange={onChange}
       loading={loading}
       error={validationError || error}
-      emptyMessage="No WordPress roles found."
-      loadingMessage="Loading roles…"
+      emptyMessage={__('No WordPress roles found.', 'ncdlabs-site-access-policies')}
+      loadingMessage={__('Loading roles…', 'ncdlabs-site-access-policies')}
       hint={hint}
     />
   );
@@ -101,7 +102,7 @@ export function RoleSelect({ id, label, value, onChange, 'aria-label': ariaLabel
       disabled={loading}
       onChange={(e) => onChange(e.target.value)}
     >
-      <option value="">{loading ? 'Loading roles…' : 'Select a role…'}</option>
+      <option value="">{loading ? __('Loading roles…', 'ncdlabs-site-access-policies') : __('Select a role…', 'ncdlabs-site-access-policies')}</option>
       {roles.map((r) => (
         <option key={r.id} value={r.id}>
           {r.label} ({r.id})

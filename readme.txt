@@ -4,7 +4,7 @@ Tags: access-control, password-protection, private-site, content-restriction, st
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.0.15
+Stable tag: 1.0.16
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -50,7 +50,7 @@ Premium is a separate companion plugin for organizations that need passkeys, acc
 
 = Privacy and external services =
 
-By default, the plugin does **not** contact external services. WordPress handles its normal translation updates. Optional integrations that you configure, such as identity providers, SIEM webhooks, and cloud backups, send only the data needed for that service. Password hashes and private keys are never sent to cloud backups.
+By default, the plugin does **not** contact external services. WordPress handles its normal translation updates. Optional integrations that you configure, such as identity providers, SIEM webhooks, and cloud backups, send only the data needed for that service. Saving SIEM endpoints enables forwarding audit event type, severity, result, reason, policy ID, user ID, site URL, and timestamp; leaving the endpoint list empty disables SIEM forwarding. Password hashes and private keys are never sent to cloud backups.
 
 Optional deactivation feedback: if an administrator chooses to submit the optional survey when deactivating, the plugin emails the selected reason and comments to ncdLabs via the site’s WordPress mail. A separate unchecked checkbox can include plugin, WordPress, and PHP versions only — never the site URL or admin email. You can skip the survey and deactivate without sending anything.
 
@@ -105,6 +105,10 @@ Unminified sources live in `resources/js/`. Build with `npm install && npm run b
 
 Yes. The plugin is licensed GPLv2 or later. Bundled production libraries are GPL-compatible (MIT/BSD). Self-hosted IBM Plex fonts use the SIL Open Font License.
 
+== Security ==
+
+Please report suspected security vulnerabilities to security@ncdlabs.com. See [SECURITY.md](https://github.com/ncdLabs/ncdlabs-site-access-policies/blob/main/SECURITY.md) for reporting guidance and the ncdLabs security policy page.
+
 == Screenshots ==
 
 1. Visitor challenge — a clean password or WordPress sign-in screen for protected requests.
@@ -114,6 +118,13 @@ Yes. The plugin is licensed GPLv2 or later. Bundled production libraries are GPL
 5. Security Dashboard — review protection health, recommendations, and recent activity from WordPress.
 
 == Changelog ==
+
+= 1.0.16 =
+* Security: harden REST authorization boundaries, outbound URL validation, and sensitive data handling.
+* Privacy: complete personal data exports across pages and honor IP anonymization for IPv4 and IPv6.
+* Reliability: fail closed on database write errors and improve error handling across authentication and admin workflows.
+* Accessibility: improve keyboard focus management, labels, live status announcements, and navigation semantics.
+* Compatibility: support multisite activation, deactivation, and complete uninstall cleanup.
 
 = 1.0.15 =
 * Feature: optional public (no sign-in) policies for narrowly scoped routes, with admin guardrails and recovery validation.

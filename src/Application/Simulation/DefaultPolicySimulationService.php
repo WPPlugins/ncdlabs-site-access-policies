@@ -187,6 +187,10 @@ final class DefaultPolicySimulationService implements PolicySimulationService
             $trace,
             $explanation,
             $decision->traceId ?? $trace?->id,
+            authenticationMethods: array_map(
+                static fn ($method): string => $method->value,
+                $decision->authentication->requiredMethods,
+            ),
         );
     }
 }

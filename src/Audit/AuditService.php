@@ -22,14 +22,16 @@ final class AuditService
             'policy_id' => isset($data['policy_id']) ? (int) $data['policy_id'] : null,
             'user_id' => isset($data['user_id']) ? (int) $data['user_id'] : (get_current_user_id() ?: null),
             'credential_id' => isset($data['credential_id']) ? (string) $data['credential_id'] : null,
-            'ip_address' => substr(RequestVars::server('REMOTE_ADDR'), 0, 45),
+            'ip_address' => self::clientIp(),
             'user_agent' => substr(RequestVars::server('HTTP_USER_AGENT'), 0, 500),
             'result' => isset($data['result']) ? (string) $data['result'] : null,
             'reason' => isset($data['reason']) ? (string) $data['reason'] : null,
             'metadata' => isset($data['metadata']) ? wp_json_encode($data['metadata']) : null,
             'created_at' => current_time('mysql', true),
         ];
-        $wpdb->insert(TableNames::audit(), $row);
+        if ($wpdb->insert(TableNames::audit(), $row) === false && defined('WP_DEBUG') && WP_DEBUG) {
+            error_log('[WPAPM] Audit event could not be stored.');
+        }
 
         try {
             \WPAccessPolicyManager\wpapm_container()
@@ -141,15 +143,29 @@ final class AuditService
             ),
         };
 
-        return array_map(static function (array $row): array {
+        $userIds = array_values(array_unique(array_filter(array_map(
+            static fn (array $row): int => (int) ($row['user_id'] ?? 0),
+            $rows ?: []
+        ))));
+        $usersById = [];
+        if ($userIds !== []) {
+            foreach (get_users([
+                'include' => $userIds,
+                'number' => count($userIds),
+                'fields' => ['ID', 'user_login'],
+            ]) as $user) {
+                $usersById[(int) $user->ID] = (string) $user->user_login;
+            }
+        }
+
+        return array_map(static function (array $row) use ($usersById): array {
             $row['id'] = (int) $row['id'];
             $row['metadata'] = json_decode((string) ($row['metadata'] ?? '{}'), true) ?: [];
             $userId = isset($row['user_id']) ? (int) $row['user_id'] : 0;
             $row['user_id'] = $userId > 0 ? $userId : null;
             $row['user_login'] = null;
-            if ($userId > 0) {
-                $user = get_userdata($userId);
-                $row['user_login'] = $user ? $user->user_login : null;
+            if ($userId > 0 && isset($usersById[$userId])) {
+                $row['user_login'] = $usersById[$userId];
             }
 
             return $row;
@@ -198,10 +214,36 @@ final class AuditService
     {
         $escaped = [];
         foreach ($fields as $field) {
+            // Spreadsheet applications may evaluate cells beginning with formula
+            // markers even when the CSV field is quoted. Prefix an apostrophe
+            // when whitespace/control characters precede a formula marker too.
+            if (preg_match('/^[\x00-\x20]*[=+\-@]/', $field) === 1) {
+                $field = "'" . $field;
+            }
             $field = str_replace('"', '""', $field);
             $escaped[] = '"' . $field . '"';
         }
 
         return implode(',', $escaped);
+    }
+
+    private static function clientIp(): string
+    {
+        $ip = RequestVars::server('REMOTE_ADDR');
+        if (! (bool) get_option('wpapm_anonymize_ip', false)) {
+            return substr($ip, 0, 45);
+        }
+
+        $packed = inet_pton($ip);
+        if ($packed === false) {
+            return '';
+        }
+        if (strlen($packed) === 4) {
+            $packed[3] = "\0";
+        } else {
+            $packed = substr($packed, 0, 8) . str_repeat("\0", 8);
+        }
+
+        return inet_ntop($packed) ?: '';
     }
 }

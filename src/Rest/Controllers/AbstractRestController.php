@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace WPAccessPolicyManager\Rest\Controllers;
 
 use WPAccessPolicyManager\Container;
-use WPAccessPolicyManager\Support\AddonRegistry;
 use WPAccessPolicyManager\Support\FeatureUnavailableException;
 use WPAccessPolicyManager\Support\RequestVars;
 use WP_REST_Response;
+use InvalidArgumentException;
 
 abstract class AbstractRestController
 {
@@ -28,15 +28,18 @@ abstract class AbstractRestController
 
     protected function upgradeResponse(\Throwable $e, string $fallbackTier = 'pro'): WP_REST_Response
     {
+        unset($fallbackTier);
         if ($e instanceof FeatureUnavailableException) {
             return new WP_REST_Response($e->toRestData(), 402);
         }
 
+        if ($e instanceof InvalidArgumentException) {
+            return $this->badRequest($e->getMessage());
+        }
+
         return new WP_REST_Response([
-            'message' => $e->getMessage(),
-            'upgrade' => $fallbackTier,
-            'upgrade_url' => AddonRegistry::instance()->upgradeUrl($fallbackTier),
-        ], 402);
+            'message' => __('The request could not be completed. Please try again.', 'ncdlabs-site-access-policies'),
+        ], 500);
     }
 
     protected function notFound(string $message = ''): WP_REST_Response
@@ -53,10 +56,6 @@ abstract class AbstractRestController
 
     protected function fromThrowable(\Throwable $e, string $fallbackTier = 'pro'): WP_REST_Response
     {
-        if ($e instanceof FeatureUnavailableException) {
-            return $this->upgradeResponse($e, $fallbackTier);
-        }
-
-        return $this->badRequest($e->getMessage());
+        return $this->upgradeResponse($e, $fallbackTier);
     }
 }

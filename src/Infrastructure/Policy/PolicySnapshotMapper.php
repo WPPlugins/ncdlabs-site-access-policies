@@ -45,7 +45,7 @@ final class PolicySnapshotMapper
         if ($status === null) {
             $warnings[] = new PolicyEvaluationWarning(
                 'unknown_status',
-                'Unknown policy status; treating as disabled for non-default policies.',
+                __('Unknown policy status; treating as disabled for non-default policies.', 'ncdlabs-site-access-policies'),
                 'status',
             );
             $status = $isDefault ? PolicyStatus::Enabled : PolicyStatus::Disabled;
@@ -110,7 +110,11 @@ final class PolicySnapshotMapper
         if ($type === null) {
             $warnings[] = new PolicyEvaluationWarning(
                 'unknown_scope_type',
-                'Unknown scope_type "' . $rawType . '"; snapshot marked unknown (matcher will not match).',
+                sprintf(
+                    /* translators: %s: stored scope type */
+                    __('Unknown scope_type "%s"; snapshot marked unknown (matcher will not match).', 'ncdlabs-site-access-policies'),
+                    $rawType
+                ),
                 'scope_type',
             );
 
@@ -161,7 +165,11 @@ final class PolicySnapshotMapper
                 $unknown[] = $methodStr;
                 $warnings[] = new PolicyEvaluationWarning(
                     'unknown_auth_method',
-                    'Unknown auth method "' . $methodStr . '".',
+                    sprintf(
+                        /* translators: %s: stored authentication method */
+                        __('Unknown auth method "%s".', 'ncdlabs-site-access-policies'),
+                        $methodStr
+                    ),
                     'auth_methods',
                 );
                 continue;
@@ -191,7 +199,7 @@ final class PolicySnapshotMapper
         if ($authz === []) {
             $warnings[] = new PolicyEvaluationWarning(
                 'empty_authz',
-                'Missing authz payload; using default_deny empty tree.',
+                __('Missing authz payload; using default_deny empty tree.', 'ncdlabs-site-access-policies'),
                 'authz',
             );
         }
@@ -226,7 +234,7 @@ final class PolicySnapshotMapper
         if ($actionRaw !== '' && DefaultAction::tryFrom($actionRaw) === null) {
             $warnings[] = new PolicyEvaluationWarning(
                 'unknown_default_action',
-                'Unknown default_action; falling back to allow.',
+                __('Unknown default_action; falling back to allow.', 'ncdlabs-site-access-policies'),
                 'behavior.default_action',
             );
         }

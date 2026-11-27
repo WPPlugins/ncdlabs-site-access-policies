@@ -4,7 +4,7 @@ import { Button } from '../ui/Button';
 import { Badge } from '../ui/StatusBadge';
 import { pepperMessage, type PepperMessageKey } from '../../lib/pepper/messages';
 import type { DashboardAction, DashboardData, StatusTone } from './types';
-import { __ } from '../../lib/i18n';
+import { __, sprintf } from '../../lib/i18n';
 
 const TONE_TO_BADGE: Record<StatusTone, 'success' | 'warning' | 'danger' | 'info'> = {
   ok: 'success',
@@ -40,9 +40,9 @@ export function StatusHeroWidget({ data, onAction }: Props) {
       <div className="wpapm-dash-hero__copy">
         <p className="wpapm-dash-hero__status">{data.protection_status.label}</p>
         <div className="wpapm-dash-hero__meta">
-          <Badge tone={TONE_TO_BADGE[tone] ?? 'info'}>Posture: {data.posture.label}</Badge>
+          <Badge tone={TONE_TO_BADGE[tone] ?? 'info'}>{__('Posture:', 'ncdlabs-site-access-policies')} {data.posture.label}</Badge>
           <Badge tone="neutral" title={__('Based on free checklist checks only', 'ncdlabs-site-access-policies')}>
-            Score {data.posture.score}
+            {sprintf(__('Score %d', 'ncdlabs-site-access-policies'), data.posture.score)}
           </Badge>
           <Badge>{data.license.edition}</Badge>
         </div>

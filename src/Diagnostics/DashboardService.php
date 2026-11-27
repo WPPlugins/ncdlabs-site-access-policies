@@ -404,9 +404,7 @@ final class DashboardService
             'break_glass_status' => __('Break-glass status changed', 'ncdlabs-site-access-policies'),
             'critical_alert_fixed' => __('Security recommendation resolved', 'ncdlabs-site-access-policies'),
             'setup_applied', 'setup_completed' => __('Setup completed', 'ncdlabs-site-access-policies'),
-            default => $eventType !== ''
-                ? ucwords(str_replace('_', ' ', $eventType))
-                : __('Activity', 'ncdlabs-site-access-policies'),
+            default => __('Other activity', 'ncdlabs-site-access-policies'),
         };
     }
 

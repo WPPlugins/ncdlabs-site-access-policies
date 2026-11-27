@@ -10,38 +10,51 @@ if (! defined('WP_UNINSTALL_PLUGIN')) {
     exit;
 }
 
-$mode = get_option('wpapm_uninstall_mode', 'preserve');
-
-if ($mode !== 'complete') {
-    // Preserve data: only remove runtime hooks are already gone on uninstall.
-    return;
-}
-
 require_once __DIR__ . '/ncdlabs-site-access-policies.php';
 
-if (class_exists(\WPAccessPolicyManager\Database\Migrator::class)) {
-    (new \WPAccessPolicyManager\Database\Migrator())->dropAll();
-}
+$wpapm_uninstall_site = static function (): void {
+    // Restore visibility only when this plugin changed it and an administrator
+    // has not since changed the value.
+    $previous = get_option('wpapm_previous_blog_public', null);
+    if ($previous !== null) {
+        if ((string) get_option('blog_public', '1') === '0') {
+            update_option('blog_public', (string) $previous);
+        }
+        delete_option('wpapm_previous_blog_public');
+    }
 
-delete_option('wpapm_uninstall_mode');
-delete_option('wpapm_policy_ui');
-delete_option('wpapm_onboarding');
-delete_option('wpapm_welcome_seen');
-delete_option('wpapm_language_pack_locale');
-delete_option('wpapm_setup_mode');
-delete_option('wpapm_setup_policy_id');
-delete_option('wpapm_notifications');
-delete_option('wpapm_settings');
-delete_option('wpapm_global_observe');
-delete_option('wpapm_audit_retention_days');
-delete_option('wpapm_anonymize_ip');
-delete_option('wpapm_pepper_guidance');
-delete_option('wpapm_ncdlabs_admin_menu');
-delete_option('wpapm_review_prompt');
-delete_option('wpapm_last_backup');
-delete_option('wpapm_idp');
-delete_option('wpapm_scim_enabled');
-delete_option('wpapm_siem_endpoints');
-delete_option('wpapm_license');
-delete_option('wpapm_db_version');
-delete_option('wpapm_version');
+    if (get_option('wpapm_uninstall_mode', 'preserve') !== 'complete') {
+        return;
+    }
+
+    if (class_exists(\WPAccessPolicyManager\Database\Migrator::class)) {
+        (new \WPAccessPolicyManager\Database\Migrator())->dropAll();
+    }
+
+    foreach ([
+        'wpapm_uninstall_mode', 'wpapm_policy_ui', 'wpapm_onboarding',
+        'wpapm_welcome_seen', 'wpapm_language_pack_locale', 'wpapm_setup_mode',
+        'wpapm_setup_policy_id', 'wpapm_notifications', 'wpapm_settings',
+        'wpapm_global_observe', 'wpapm_audit_retention_days', 'wpapm_anonymize_ip',
+        'wpapm_pepper_guidance', 'wpapm_ncdlabs_admin_menu', 'wpapm_review_prompt',
+        'wpapm_last_backup', 'wpapm_idp', 'wpapm_scim_enabled', 'wpapm_siem_endpoints',
+        'wpapm_license', 'wpapm_db_version', 'wpapm_version',
+        'wpapm_evaluation_traces', 'wpapm_live_trace_enabled', 'wpapm_live_trace_until',
+        'wpapm_simulator_scenarios', 'wpapm_previous_blog_public',
+    ] as $option) {
+        delete_option($option);
+    }
+};
+
+if (is_multisite()) {
+    foreach (get_sites(['fields' => 'ids', 'number' => 0]) as $wpapm_site_id) {
+        switch_to_blog((int) $wpapm_site_id);
+        try {
+            $wpapm_uninstall_site();
+        } finally {
+            restore_current_blog();
+        }
+    }
+} else {
+    $wpapm_uninstall_site();
+}

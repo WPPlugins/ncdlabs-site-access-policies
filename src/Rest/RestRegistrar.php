@@ -87,6 +87,7 @@ final class RestRegistrar
         $this->route('/passkeys/(?P<id>\\d+)/label', 'POST', [$passkeys, 'updatePasskeyLabel'], 'manage_wpag_passkeys');
         $this->route('/passkeys/(?P<id>\\d+)/revoke', 'POST', [$passkeys, 'revokePasskey'], 'manage_wpag_passkeys');
         $this->route('/users', 'GET', [$usersSessions, 'listUsers'], 'manage_wpag_users');
+        $this->route('/users/authorize', 'POST', [$usersSessions, 'authorizeUsers'], 'manage_wpag_users');
         $this->route('/users/(?P<id>\\d+)/authorize', 'POST', [$usersSessions, 'authorizeUser'], 'manage_wpag_users');
         $this->route('/users/(?P<id>\\d+)/revoke', 'POST', [$usersSessions, 'revokeUser'], 'manage_wpag_users');
         $this->route('/site-users', 'GET', [$usersSessions, 'listSiteUsers'], 'manage_wpag');

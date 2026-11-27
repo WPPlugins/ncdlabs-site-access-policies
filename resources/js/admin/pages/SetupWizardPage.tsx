@@ -25,7 +25,7 @@ import {
   setupScopeError,
   type FieldErrors,
 } from '../lib/formValidation';
-import { __ } from '../lib/i18n';
+import { __, sprintf } from '../lib/i18n';
 
 export type SetupAxisOption = {
   id: string;
@@ -92,7 +92,7 @@ export const defaultDraft = (): Draft => ({
   idle_timeout: 3600,
   email_domain: '',
   email_mode: 'existing_only',
-  group_name: 'Setup Group',
+  group_name: __('Setup Group', 'ncdlabs-site-access-policies'),
   authz_mode: 'allow_all',
   login_url: '',
   ncdlabs_admin_menu: false,
@@ -156,25 +156,30 @@ export function draftFromRecipe(recipe: SetupRecipe): Draft {
 export function composeSummary(draft: Draft): string {
   const where =
     draft.scope_type === 'entire_site'
-      ? 'Entire site'
+      ? __('Entire site', 'ncdlabs-site-access-policies')
       : draft.scope_value || draft.scope_type;
   const whoLabels: Record<string, string> = {
-    gate: 'Shared password',
-    staff: 'Any logged-in user',
-    users: 'Specific users',
-    roles: 'Specific roles',
-    email_domain: 'Email domain',
-    access_groups: 'Access groups',
-    idp: 'Identity provider',
-    custom: 'Custom access',
-    none: 'Observe only',
+    gate: __('Shared password', 'ncdlabs-site-access-policies'),
+    staff: __('Any logged-in user', 'ncdlabs-site-access-policies'),
+    users: __('Specific users', 'ncdlabs-site-access-policies'),
+    roles: __('Specific roles', 'ncdlabs-site-access-policies'),
+    email_domain: __('Email domain', 'ncdlabs-site-access-policies'),
+    access_groups: __('Access groups', 'ncdlabs-site-access-policies'),
+    idp: __('Identity provider', 'ncdlabs-site-access-policies'),
+    custom: __('Custom access', 'ncdlabs-site-access-policies'),
+    none: __('Observe only', 'ncdlabs-site-access-policies'),
   };
   const postureLabels: Record<string, string> = {
-    enforce: 'Enforce',
-    observe: 'Observe',
-    lockdown: 'Lockdown',
+    enforce: __('Enforce', 'ncdlabs-site-access-policies'),
+    observe: __('Observe', 'ncdlabs-site-access-policies'),
+    lockdown: __('Lockdown', 'ncdlabs-site-access-policies'),
   };
-  return `${where} · ${whoLabels[draft.who] || draft.who} · ${postureLabels[draft.posture] || draft.posture}`;
+  return sprintf(
+    __('%1$s · %2$s · %3$s', 'ncdlabs-site-access-policies'),
+    where,
+    whoLabels[draft.who] || draft.who,
+    postureLabels[draft.posture] || draft.posture
+  );
 }
 
 export function draftNeedsWordPressLogin(draft: Draft): boolean {
@@ -471,7 +476,7 @@ export function SetupWizardPage() {
         window.location.assign(`${base}admin.php?page=wpapm#/`);
         return;
       }
-      setMsg('Setup applied successfully.');
+      setMsg(__('Setup applied successfully.', 'ncdlabs-site-access-policies'));
       navigate('/');
     } catch (e) {
       setError((e as Error).message);
@@ -505,7 +510,11 @@ export function SetupWizardPage() {
       />
 
       <ol className="wpapm-wizard-steps" aria-label={__('Setup progress', 'ncdlabs-site-access-policies')}>
-        {(['Choose Recipe', 'Configure', 'Confirm'] as const).map((label, idx, all) => {
+        {([
+          { id: 'recipe', label: __('Choose Recipe', 'ncdlabs-site-access-policies') },
+          { id: 'configure', label: __('Configure', 'ncdlabs-site-access-policies') },
+          { id: 'confirm', label: __('Confirm', 'ncdlabs-site-access-policies') },
+        ] as const).map(({ id, label }, idx, all) => {
           const current = phase === 'pick' ? 0 : phase === 'configure' ? 1 : 2;
           const active = idx === current;
           const done = idx < current;
@@ -519,7 +528,7 @@ export function SetupWizardPage() {
               : undefined;
           return (
             <li
-              key={label}
+              key={id}
               className={active ? 'active' : done ? 'done' : undefined}
               aria-current={active ? 'step' : undefined}
               style={pendingStyle}
@@ -786,7 +795,7 @@ export function SetupWizardPage() {
             <>
               <div className={fieldClassName(fieldErrors.password)}>
                 <label htmlFor="wpapm-setup-password">
-                  Vault password <span className="wpapm-field__optional">(optional)</span>
+                  {__('Vault password', 'ncdlabs-site-access-policies')} <span className="wpapm-field__optional">{__('(optional)', 'ncdlabs-site-access-policies')}</span>
                 </label>
                 <PasswordInput
                   id="wpapm-setup-password"
@@ -835,7 +844,7 @@ export function SetupWizardPage() {
               validationError={fieldErrors.user_ids}
               hint={
                 window.wpapmAdmin?.user?.id
-                  ? `Defaults to your account (${window.wpapmAdmin.user.name || `user ${window.wpapmAdmin.user.id}`}).`
+                  ? `Defaults to your account (${window.wpapmAdmin?.user?.name || `user ${window.wpapmAdmin?.user?.id}`}).`
                   : undefined
               }
             />

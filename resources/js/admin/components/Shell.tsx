@@ -115,11 +115,27 @@ function getNav(): NavGroup[] {
 
 const NAV_STORAGE = 'wpapm-nav-expanded';
 
+function readNavExpanded(): boolean {
+  try {
+    return window.localStorage.getItem(NAV_STORAGE) !== '0';
+  } catch {
+    return true;
+  }
+}
+
+function storeNavExpanded(expanded: boolean): void {
+  try {
+    window.localStorage.setItem(NAV_STORAGE, expanded ? '1' : '0');
+  } catch {
+    // Navigation remains usable for this page when storage is blocked.
+  }
+}
+
 export function Shell({ children }: { children: ReactNode }) {
   const location = useLocation();
   const isSetup = location.pathname.startsWith('/setup');
   const { theme, setTheme, resolved } = useTheme();
-  const [expanded, setExpanded] = useState(() => localStorage.getItem(NAV_STORAGE) !== '0');
+  const [expanded, setExpanded] = useState(readNavExpanded);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [navPath, setNavPath] = useState(location.pathname);
@@ -130,7 +146,7 @@ export function Shell({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
-    localStorage.setItem(NAV_STORAGE, expanded ? '1' : '0');
+    storeNavExpanded(expanded);
   }, [expanded]);
 
   useEffect(() => {
@@ -244,8 +260,13 @@ export function Shell({ children }: { children: ReactNode }) {
       </div>
       {!isSetup ? (
         <>
-          <div className="wpapm-mobile-nav-backdrop" onClick={() => setMobileOpen(false)} />
-          <aside className="wpapm-nav" aria-label={__('Plugin navigation', 'ncdlabs-site-access-policies')}>
+          <button
+            type="button"
+            className="wpapm-mobile-nav-backdrop"
+            aria-label={__('Close plugin navigation', 'ncdlabs-site-access-policies')}
+            onClick={() => setMobileOpen(false)}
+          />
+          <nav className="wpapm-nav" aria-label={__('Plugin navigation', 'ncdlabs-site-access-policies')}>
             <div className="wpapm-nav__header">
               <div className="wpapm-nav__brand">
                 <span>{__('Access Policies', 'ncdlabs-site-access-policies')}</span>
@@ -311,7 +332,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 })}
               </div>
             ))}
-          </aside>
+          </nav>
         </>
       ) : null}
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} commands={commands} />

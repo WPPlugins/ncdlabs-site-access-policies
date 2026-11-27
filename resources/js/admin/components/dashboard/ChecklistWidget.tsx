@@ -1,6 +1,6 @@
 import { Button } from '../ui/Button';
 import type { ChecklistItem } from './types';
-import { __ } from '../../lib/i18n';
+import { __, _n, sprintf } from '../../lib/i18n';
 
 type Props = {
   items: ChecklistItem[];
@@ -15,8 +15,8 @@ export function ChecklistWidget({ items, onAction }: Props) {
       <h2 className="wpapm-section-title">{__('Protection Checklist', 'ncdlabs-site-access-policies')}</h2>
       <p className="wpapm-section-lead">
         {remaining === 0
-          ? 'All best-practice checks look complete.'
-          : `${remaining} item${remaining === 1 ? '' : 's'} remaining.`}
+          ? __('All best-practice checks look complete.', 'ncdlabs-site-access-policies')
+          : sprintf(_n('%d item remaining.', '%d items remaining.', remaining, 'ncdlabs-site-access-policies'), remaining)}
       </p>
       <ul className="wpapm-dash-checklist">
         {items.map((item) => {
@@ -32,7 +32,7 @@ export function ChecklistWidget({ items, onAction }: Props) {
               <div>
                 <p className="wpapm-dash-checklist__label">
                   {item.label}
-                  <span className="wpapm-sr-only">{ok ? ' complete' : ' incomplete'}</span>
+                  <span className="wpapm-sr-only">{ok ? __(' complete', 'ncdlabs-site-access-policies') : __(' incomplete', 'ncdlabs-site-access-policies')}</span>
                 </p>
                 <p className="wpapm-dash-checklist__detail">{item.detail}</p>
                 {!ok && item.action && onAction ? (

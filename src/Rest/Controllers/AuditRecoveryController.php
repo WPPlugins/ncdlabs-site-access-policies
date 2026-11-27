@@ -55,7 +55,7 @@ final class AuditRecoveryController extends AbstractRestController
 
             return new WP_REST_Response(['ok' => true, 'status' => $status]);
         } catch (\Throwable $e) {
-            return new WP_REST_Response(['message' => $e->getMessage()], 400);
+            return $this->fromThrowable($e);
         }
     }
 }

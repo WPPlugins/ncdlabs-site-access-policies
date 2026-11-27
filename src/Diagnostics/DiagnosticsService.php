@@ -63,7 +63,7 @@ final class DiagnosticsService
                 'token_present' => (bool) get_option('wpapm_scim_token_hash', ''),
             ],
             'ldap_extension' => extension_loaded('ldap'),
-            'licensing_note' => 'Paid features need the ncdLabs Site Access Policies Premium companion from ncdLabs.',
+            'licensing_note' => __('Paid features need the ncdLabs Site Access Policies Premium companion from ncdLabs.', 'ncdlabs-site-access-policies'),
             'upgrade_url' => \WPAccessPolicyManager\Support\AddonRegistry::instance()->upgradeUrl($edition->value === 'free' ? 'pro' : $edition->value),
         ];
     }

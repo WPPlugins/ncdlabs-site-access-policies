@@ -172,8 +172,10 @@ function DirtySaveDemo() {
           value={name}
           onChange={(e) => setName(e.target.value)}
           onBlur={() => setTouched(true)}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? 'sg-dirty-name-error' : 'sg-dirty-name-hint'}
         />
-        {error ? <FieldError id="sg-dirty-name-error">{error}</FieldError> : <p className="wpapm-field-hint">Loaded baseline: {baseline}</p>}
+        {error ? <FieldError id="sg-dirty-name-error">{error}</FieldError> : <p id="sg-dirty-name-hint" className="wpapm-field-hint">Loaded baseline: {baseline}</p>}
       </div>
       <div className="wpapm-actions wpapm-actions--form">
         <Button
@@ -594,16 +596,16 @@ export function StyleGuideApp() {
               Password-protect the whole site — ideal for staging and client previews.
             </p>
             <div className="wpapm-field">
-              <label>
+              <label htmlFor="sg-policy-name">
                 Policy name <HelpTooltip>Shown to administrators only.</HelpTooltip>
               </label>
-              <input className="wpapm-input" defaultValue="Staff intranet" />
+              <input id="sg-policy-name" className="wpapm-input" defaultValue="Staff intranet" />
               <p className="wpapm-field-hint">Use a human-readable name.</p>
             </div>
             <div className="wpapm-field wpapm-field--error">
-              <label>Path pattern</label>
-              <input className="wpapm-input" defaultValue="/staff/*" />
-              <p className="wpapm-field-error">Patterns must start with /</p>
+              <label htmlFor="sg-path-pattern">Path pattern</label>
+              <input id="sg-path-pattern" className="wpapm-input" defaultValue="/staff/*" aria-invalid="true" aria-describedby="sg-path-pattern-error" />
+              <p id="sg-path-pattern-error" className="wpapm-field-error">Patterns must start with /</p>
             </div>
             <div className="wpapm-field">
               <label htmlFor="sg-password-demo">
@@ -742,7 +744,7 @@ export function StyleGuideApp() {
                 <PepperMascot pose="concerned" size="large" decorative />
                 <div className="wpapm-alert-coach__intro">
                   <p className="wpapm-alert-coach__eyebrow">PePper found a problem</p>
-                  <h1 className="wpapm-alert-coach__title">Invalid Redirect</h1>
+                  <h2 className="wpapm-alert-coach__title">Invalid Redirect</h2>
                   <p className="wpapm-alert-coach__lead">
                     This policy’s post-auth redirect is unsafe or may loop.
                   </p>
@@ -927,7 +929,7 @@ export function StyleGuideApp() {
           lead="Static anatomy of Dialog: header, body, footer. Live open/close remains in Overlays."
           path="components/overlays/Dialog.tsx · css/components/overlay.css"
         >
-          <div className="sg-dialog-anatomy" aria-hidden="true">
+          <div className="sg-dialog-anatomy">
             <div className="wpapm-dialog__header">
               <h2 className="wpapm-dialog__title">Revoke session?</h2>
               <span className="wpapm-icon-btn">×</span>
@@ -936,9 +938,9 @@ export function StyleGuideApp() {
               <p>The user will need to authenticate again. This cannot be undone.</p>
             </div>
             <div className="wpapm-dialog__footer">
-              <div className="wpapm-actions wpapm-actions--dialog wpapm-actions--spread">
-                <Button variant="secondary">Cancel</Button>
-                <Button variant="danger">Revoke</Button>
+              <div className="wpapm-actions wpapm-actions--dialog wpapm-actions--spread" aria-hidden="true">
+                <span className="wpapm-btn secondary">Cancel</span>
+                <span className="wpapm-btn danger">Revoke</span>
               </div>
             </div>
           </div>

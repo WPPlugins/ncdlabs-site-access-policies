@@ -17,7 +17,7 @@ import { PageHeader } from '../components/layout/PageHeader';
 import { Button } from '../components/ui/Button';
 import { Icons } from '../components/ui/icons';
 import { NoticeAlert, type Notice } from './shared/notice';
-import { __ } from '../lib/i18n';
+import { __, sprintf } from '../lib/i18n';
 
 export function AuditPage() {
   const [rows, setRows] = useState<Array<Record<string, unknown>>>([]);
@@ -130,8 +130,10 @@ export function AuditPage() {
       const link = document.createElement('a');
       link.href = href;
       link.download = `wpapm-audit.${format}`;
+      document.body.appendChild(link);
       link.click();
-      URL.revokeObjectURL(href);
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(href), 1000);
     } catch (e) {
       setNotice({ message: (e as Error).message, variant: 'danger' });
     }
@@ -266,7 +268,7 @@ export function AuditPage() {
                             <button
                               type="button"
                               className="wpapm-icon-btn"
-                              aria-label={`Move ${label} up`}
+                              aria-label={sprintf(__('Move %s up', 'ncdlabs-site-access-policies'), label)}
                               disabled={!canMoveUp}
                               onClick={() => onMoveColumn(id, 'up')}
                             >
@@ -275,7 +277,7 @@ export function AuditPage() {
                             <button
                               type="button"
                               className="wpapm-icon-btn"
-                              aria-label={`Move ${label} down`}
+                              aria-label={sprintf(__('Move %s down', 'ncdlabs-site-access-policies'), label)}
                               disabled={!canMoveDown}
                               onClick={() => onMoveColumn(id, 'down')}
                             >

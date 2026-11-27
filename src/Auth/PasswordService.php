@@ -73,23 +73,31 @@ final class PasswordService
             throw new \InvalidArgumentException(__('Password must be at least 8 characters.', 'ncdlabs-site-access-policies'));
         }
 
+        $name = sanitize_text_field((string) ($data['name'] ?? __('Password', 'ncdlabs-site-access-policies')));
+        if ($name === '') {
+            $name = __('Password', 'ncdlabs-site-access-policies');
+        }
+
         global $wpdb;
         $now = current_time('mysql', true);
-        $wpdb->insert(
+        $inserted = $wpdb->insert(
             TableNames::passwords(),
             [
                 'uuid' => wp_generate_uuid4(),
-                'name' => (string) ($data['name'] ?? __('Password', 'ncdlabs-site-access-policies')),
+                'name' => $name,
                 'password_hash' => wp_hash_password($password),
                 'status' => (string) ($data['status'] ?? 'enabled'),
                 'policy_id' => null,
                 'group_id' => isset($data['group_id']) ? (int) $data['group_id'] : null,
-                'expires_at' => $data['expires_at'] ?? null,
+                'expires_at' => $this->normalizeExpiration($data['expires_at'] ?? null),
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
             ['%s', '%s', '%s', '%s', '%d', '%d', '%s', '%s', '%s']
         );
+        if ($inserted === false) {
+            throw new \RuntimeException(__('Could not create the password credential.', 'ncdlabs-site-access-policies'));
+        }
 
         $id = (int) $wpdb->insert_id;
         $policyIds = $this->normalizePolicyIds($data['policy_ids'] ?? []);
@@ -122,26 +130,33 @@ final class PasswordService
             $passwordId
         ));
 
-        foreach ($currently ?: [] as $policyId) {
-            $pid = (int) $policyId;
-            if (! in_array($pid, $policyIds, true)) {
-                $wpdb->query($wpdb->prepare(
-                    'UPDATE %i SET password_id = NULL, updated_at = %s WHERE id = %d',
-                    $policies,
-                    current_time('mysql', true),
-                    $pid
-                ));
-            }
+        $removedPolicyIds = array_values(array_filter(
+            array_map('intval', $currently ?: []),
+            static fn (int $id): bool => ! in_array($id, $policyIds, true)
+        ));
+        if ($removedPolicyIds !== []) {
+            $placeholders = implode(', ', array_fill(0, count($removedPolicyIds), '%d'));
+            // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The IN list contains only generated %d placeholders.
+            $wpdb->query($wpdb->prepare(
+                "UPDATE %i SET password_id = NULL, updated_at = %s WHERE id IN ({$placeholders})",
+                $policies,
+                current_time('mysql', true),
+                ...$removedPolicyIds
+            ));
+            // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
         }
 
-        foreach ($policyIds as $pid) {
-            $wpdb->update(
+        if ($policyIds !== []) {
+            $placeholders = implode(', ', array_fill(0, count($policyIds), '%d'));
+            // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The IN list contains only generated %d placeholders.
+            $wpdb->query($wpdb->prepare(
+                "UPDATE %i SET password_id = %d, updated_at = %s WHERE id IN ({$placeholders})",
                 $policies,
-                ['password_id' => $passwordId, 'updated_at' => current_time('mysql', true)],
-                ['id' => $pid],
-                ['%d', '%s'],
-                ['%d']
-            );
+                $passwordId,
+                current_time('mysql', true),
+                ...$policyIds
+            ));
+            // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
         }
 
         wp_cache_delete('wpapm_active_policies', 'wpapm');
@@ -161,17 +176,20 @@ final class PasswordService
         ];
         $formats = ['%s', '%s', '%s'];
         if ($expiresAt !== null) {
-            $data['expires_at'] = $expiresAt !== '' ? $expiresAt : null;
+            $data['expires_at'] = $this->normalizeExpiration($expiresAt);
             $formats[] = '%s';
         }
 
-        $wpdb->update(
+        $updated = $wpdb->update(
             TableNames::passwords(),
             $data,
             ['id' => $id],
             $formats,
             ['%d']
         );
+        if ($updated === false) {
+            throw new \RuntimeException(__('Could not rotate the password credential.', 'ncdlabs-site-access-policies'));
+        }
 
         if ($revokeSessions) {
             do_action('wpapm_password_rotated', $id);
@@ -181,16 +199,40 @@ final class PasswordService
     public function setExpiration(int $id, ?string $expiresAt): void
     {
         global $wpdb;
-        $wpdb->update(
+        if ($wpdb->update(
             TableNames::passwords(),
             [
-                'expires_at' => $expiresAt !== null && $expiresAt !== '' ? $expiresAt : null,
+                'expires_at' => $this->normalizeExpiration($expiresAt),
                 'updated_at' => current_time('mysql', true),
             ],
             ['id' => $id],
             ['%s', '%s'],
             ['%d']
-        );
+        ) === false) {
+            throw new \RuntimeException(__('Could not update password expiration.', 'ncdlabs-site-access-policies'));
+        }
+    }
+
+    private function normalizeExpiration(mixed $expiresAt): ?string
+    {
+        if ($expiresAt === null || $expiresAt === '') {
+            return null;
+        }
+
+        if (! is_string($expiresAt)) {
+            throw new \InvalidArgumentException(__('Expiration date is invalid.', 'ncdlabs-site-access-policies'));
+        }
+
+        $expiresAt = sanitize_text_field($expiresAt);
+        foreach (['!Y-m-d', '!Y-m-d H:i:s'] as $format) {
+            $date = \DateTimeImmutable::createFromFormat($format, $expiresAt);
+            $errors = \DateTimeImmutable::getLastErrors();
+            if ($date !== false && ($errors === false || ($errors['warning_count'] === 0 && $errors['error_count'] === 0))) {
+                return $date->format('Y-m-d H:i:s');
+            }
+        }
+
+        throw new \InvalidArgumentException(__('Expiration date is invalid.', 'ncdlabs-site-access-policies'));
     }
 
     public function revoke(int $id): void
@@ -203,13 +245,15 @@ final class PasswordService
         $this->assignToPolicies($id, []);
 
         global $wpdb;
-        $wpdb->update(
+        if ($wpdb->update(
             TableNames::passwords(),
             ['status' => 'revoked', 'updated_at' => current_time('mysql', true)],
             ['id' => $id],
             ['%s', '%s'],
             ['%d']
-        );
+        ) === false) {
+            throw new \RuntimeException(__('Could not revoke the password credential.', 'ncdlabs-site-access-policies'));
+        }
         do_action('wpapm_password_rotated', $id);
     }
 

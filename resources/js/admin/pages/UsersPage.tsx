@@ -8,7 +8,7 @@ import { StatusBadge } from '../components/ui/StatusBadge';
 import { UserMultiSelect } from '../components/ui/UserMultiSelect';
 import { ConfirmDialog } from '../components/overlays/ConfirmDialog';
 import { NoticeAlert, type Notice } from './shared/notice';
-import { __ } from '../lib/i18n';
+import { __, _n, sprintf } from '../lib/i18n';
 
 export function UsersPage() {
   const [rows, setRows] = useState<Array<Record<string, unknown>>>([]);
@@ -21,10 +21,14 @@ export function UsersPage() {
     wpUserId: number;
   } | null>(null);
   const [busy, setBusy] = useState(false);
-  const load = () =>
-    api<Array<Record<string, unknown>>>('/users').then((next) => {
+  const load = async () => {
+    try {
+      const next = await api<Array<Record<string, unknown>>>('/users');
       setRows(next.filter((row) => String(row.status ?? '') !== 'revoked'));
-    });
+    } catch (e) {
+      setNotice({ message: (e as Error).message, variant: 'danger' });
+    }
+  };
 
   useEffect(() => { void load(); }, []);
 
@@ -40,17 +44,19 @@ export function UsersPage() {
     if (!selectedIds.length) return;
     setBusy(true);
     try {
-      for (const id of selectedIds) {
-        await api(`/users/${id}/authorize`, { method: 'POST', body: '{}' });
-      }
-      const count = selectedIds.length;
+      const result = await api<{ authorized: number }>('/users/authorize', {
+        method: 'POST',
+        body: JSON.stringify({ user_ids: selectedIds }),
+      });
+      const count = result.authorized;
       setSelectedIds([]);
       setNotice({
-        message: count === 1 ? 'User authorized.' : `${count} users authorized.`,
+        message: sprintf(_n('%d user authorized.', '%d users authorized.', count, 'ncdlabs-site-access-policies'), count),
         variant: 'success',
       });
       await load();
     } catch (e) {
+      await load();
       setNotice({ message: (e as Error).message, variant: 'danger' });
     } finally {
       setBusy(false);
@@ -64,7 +70,7 @@ export function UsersPage() {
     try {
       await api(path, { method: 'POST' });
       setRows((prev) => prev.filter((row) => Number(row.wp_user_id) !== wpUserId));
-      setNotice({ message: 'User authorization revoked.', variant: 'success' });
+      setNotice({ message: __('User authorization revoked.', 'ncdlabs-site-access-policies'), variant: 'success' });
       setRevokeTarget(null);
       await load();
     } catch (e) {
@@ -86,13 +92,16 @@ export function UsersPage() {
           excludeIds={authorizedIds}
         />
         <Button disabled={!selectedIds.length || busy} onClick={() => void authorize()}>
-          {selectedIds.length > 1 ? `Authorize ${selectedIds.length} users` : 'Authorize user'}
+          {selectedIds.length > 1
+            ? sprintf(_n('Authorize %d user', 'Authorize %d users', selectedIds.length, 'ncdlabs-site-access-policies'), selectedIds.length)
+            : __('Authorize user', 'ncdlabs-site-access-policies')}
         </Button>
         <NoticeAlert notice={notice} onDismiss={() => setNotice(null)} />
       </div>
       <div className="wpapm-panel">
         <table className="wpapm-table wpapm-table--responsive">
-          <thead><tr><th>{__('User ID', 'ncdlabs-site-access-policies')}</th><th>{__('Login', 'ncdlabs-site-access-policies')}</th><th>{__('Email', 'ncdlabs-site-access-policies')}</th><th>{__('Status', 'ncdlabs-site-access-policies')}</th><th>{__('Last access', 'ncdlabs-site-access-policies')}</th><th></th></tr></thead>
+          <caption className="screen-reader-text">{__('Authorized WordPress users', 'ncdlabs-site-access-policies')}</caption>
+          <thead><tr><th>{__('User ID', 'ncdlabs-site-access-policies')}</th><th>{__('Login', 'ncdlabs-site-access-policies')}</th><th>{__('Email', 'ncdlabs-site-access-policies')}</th><th>{__('Status', 'ncdlabs-site-access-policies')}</th><th>{__('Last access', 'ncdlabs-site-access-policies')}</th><th scope="col">{__('Actions', 'ncdlabs-site-access-policies')}</th></tr></thead>
           <tbody>
             {rows.length === 0 ? <tr><td colSpan={6}>{__('No authorized users yet.', 'ncdlabs-site-access-policies')}</td></tr> : rows.map((row) => (
               <tr key={String(row.id ?? row.wp_user_id)}>
@@ -111,8 +120,12 @@ export function UsersPage() {
                       const wpUserId = Number(row.wp_user_id ?? row.id);
                       setRevokeTarget({
                         path: `/users/${wpUserId}/revoke`,
-                        title: 'Revoke user?',
-                        body: `This removes authorization for ${String(row.login ?? row.user_login ?? `user ${wpUserId}`)}.`,
+                        title: __('Revoke user?', 'ncdlabs-site-access-policies'),
+                        body: sprintf(
+                          /* translators: %s: WordPress user login */
+                          __('This removes authorization for %s.', 'ncdlabs-site-access-policies'),
+                          String(row.login ?? row.user_login ?? sprintf(__('user %d', 'ncdlabs-site-access-policies'), wpUserId))
+                        ),
                         wpUserId,
                       });
                     }}
@@ -127,7 +140,7 @@ export function UsersPage() {
       </div>
       <ConfirmDialog
         open={revokeTarget !== null}
-        title={revokeTarget?.title ?? 'Revoke user?'}
+        title={revokeTarget?.title ?? __('Revoke user?', 'ncdlabs-site-access-policies')}
         confirmLabel={__('Revoke user', 'ncdlabs-site-access-policies')}
         busy={busy}
         onConfirm={() => void confirmRevoke()}

@@ -68,7 +68,7 @@ final class DeactivationFeedback
             'i18n' => [
                 'title' => __('Before you deactivate', 'ncdlabs-site-access-policies'),
                 'lead' => __(
-                    'If you have a moment, tell us why you are deactivating. Feedback is optional and helps us improve ncdLabs Site Access Policies. You can deactivate without answering.',
+                    'If you have a moment, tell us why you are deactivating. Feedback is optional and helps us improve ncdLabs Site Access Policies. Submitting emails your selected reason and comments to ncdLabs through your site’s WordPress mail. You can deactivate without answering.',
                     'ncdlabs-site-access-policies'
                 ),
                 'reasonLegend' => __('Why are you deactivating?', 'ncdlabs-site-access-policies'),

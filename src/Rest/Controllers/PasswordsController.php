@@ -23,7 +23,7 @@ final class PasswordsController extends AbstractRestController
 
             return new WP_REST_Response($created, 201);
         } catch (\Throwable $e) {
-            return new WP_REST_Response(['message' => $e->getMessage()], 400);
+            return $this->fromThrowable($e);
         }
     }
     public function revokePassword(WP_REST_Request $request): WP_REST_Response
@@ -47,7 +47,7 @@ final class PasswordsController extends AbstractRestController
 
             return new WP_REST_Response(['ok' => true]);
         } catch (\Throwable $e) {
-            return new WP_REST_Response(['message' => $e->getMessage()], 400);
+            return $this->fromThrowable($e);
         }
     }
     public function passwordExpiration(WP_REST_Request $request): WP_REST_Response
@@ -77,7 +77,7 @@ final class PasswordsController extends AbstractRestController
 
             return new WP_REST_Response($this->container->get(PasswordService::class)->find((int) $request['id']));
         } catch (\Throwable $e) {
-            return new WP_REST_Response(['message' => $e->getMessage()], 400);
+            return $this->fromThrowable($e);
         }
     }
 }

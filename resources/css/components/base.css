@@ -84,7 +84,8 @@
   text-decoration: none;
 }
 
-code,
+#wpapm-admin-root code,
+#wpapm-style-guide-root code,
 .wpapm-code {
   font-family: var(--wpapm-font-mono);
   font-size: var(--wpapm-text-code);

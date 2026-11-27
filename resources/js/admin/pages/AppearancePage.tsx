@@ -17,7 +17,13 @@ export function AppearancePage() {
   });
   const [notice, setNotice] = useState<Notice | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const load = () => api<Array<Record<string, unknown>>>('/appearance').then(setRows);
+  const load = async () => {
+    try {
+      setRows(await api<Array<Record<string, unknown>>>('/appearance'));
+    } catch (e) {
+      setNotice({ message: (e as Error).message, variant: 'danger' });
+    }
+  };
   useEffect(() => { void load(); }, []);
 
   const create = async () => {

@@ -21,6 +21,10 @@ final class Hooks
 {
     public static function register(Container $container): void
     {
+        add_action('wp_initialize_site', static function (\WP_Site $site): void {
+            Activator::activateNewSite((int) $site->blog_id);
+        }, 200);
+
         $container->set(Enforcement::class, static function (Container $c): Enforcement {
             return new Enforcement($c);
         });

@@ -11,14 +11,30 @@ type ThemeContextValue = {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 const STORAGE_KEY = 'wpapm-theme';
 
+function readStoredTheme(): ThemeMode {
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    return stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'system';
+  } catch {
+    return 'system';
+  }
+}
+
+function storeTheme(theme: ThemeMode): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, theme);
+  } catch {
+    // Theme selection still applies for the current page when storage is blocked.
+  }
+}
+
 function systemPrefersDark(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemeMode>(() => {
-    const stored = localStorage.getItem(STORAGE_KEY) as ThemeMode | null;
-    return stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'system';
+    return readStoredTheme();
   });
   const [systemDark, setSystemDark] = useState(systemPrefersDark);
   const resolved: 'light' | 'dark' = theme === 'system' ? (systemDark ? 'dark' : 'light') : theme;
@@ -45,7 +61,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       theme,
       resolved,
       setTheme: (next: ThemeMode) => {
-        localStorage.setItem(STORAGE_KEY, next);
+        storeTheme(next);
         setThemeState(next);
       },
     }),

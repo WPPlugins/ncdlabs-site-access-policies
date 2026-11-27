@@ -8,12 +8,12 @@ import { EditableRowActions } from '../components/ui/EditableRowActions';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { ConfirmDialog } from '../components/overlays/ConfirmDialog';
 import { NoticeAlert, type Notice } from './shared/notice';
-import { __ } from '../lib/i18n';
+import { __, sprintf } from '../lib/i18n';
 import { hasFeature } from '../lib/features';
 
 export function PasskeysPage() {
   const unlocked = hasFeature('passkeys');
-  const defaultLabel = window.wpapmAdmin?.user?.name?.trim() || 'Passkey';
+  const defaultLabel = window.wpapmAdmin?.user?.name?.trim() || __('Passkey', 'ncdlabs-site-access-policies');
   const [rows, setRows] = useState<Array<Record<string, unknown>>>([]);
   const [labelDrafts, setLabelDrafts] = useState<Record<string, string>>({});
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -38,7 +38,9 @@ export function PasskeysPage() {
   };
 
   useEffect(() => {
-    if (unlocked) void load();
+    if (unlocked) {
+      void load().catch((e: Error) => setNotice({ message: e.message, variant: 'danger' }));
+    }
   }, [unlocked]);
 
   if (!unlocked) {
@@ -57,8 +59,15 @@ export function PasskeysPage() {
     setNotice(null);
     setEnrolling(true);
     try {
-      if (!window.PublicKeyCredential) {
-        setNotice({ message: 'WebAuthn is not available in this browser.', variant: 'info' });
+      if (
+        !window.isSecureContext ||
+        !window.PublicKeyCredential ||
+        !navigator.credentials?.create
+      ) {
+        setNotice({
+          message: __('Passkey enrollment requires a secure connection and a browser that supports WebAuthn.', 'ncdlabs-site-access-policies'),
+          variant: 'info',
+        });
         return;
       }
       const options = await api<Record<string, unknown>>('/passkeys/register/options', { method: 'POST', body: '{}' });
@@ -66,7 +75,7 @@ export function PasskeysPage() {
         publicKey: preparePublicKeyCreationOptions(options),
       });
       if (!credential || !(credential instanceof PublicKeyCredential)) {
-        setNotice({ message: 'Passkey enrollment was cancelled.', variant: 'info' });
+        setNotice({ message: __('Passkey enrollment was cancelled.', 'ncdlabs-site-access-policies'), variant: 'info' });
         return;
       }
       await api('/passkeys/register', {
@@ -76,7 +85,7 @@ export function PasskeysPage() {
           credential: await credentialToJson(credential),
         }),
       });
-      setNotice({ message: 'Passkey enrolled successfully.', variant: 'success' });
+      setNotice({ message: __('Passkey enrolled successfully.', 'ncdlabs-site-access-policies'), variant: 'success' });
       setEnrollLabel(defaultLabel);
       await load();
     } catch (e) {
@@ -100,7 +109,7 @@ export function PasskeysPage() {
   const saveLabel = async (id: string) => {
     const label = (labelDrafts[id] ?? '').trim();
     if (!label) {
-      setNotice({ message: 'Label is required.', variant: 'danger' });
+      setNotice({ message: __('Label is required.', 'ncdlabs-site-access-policies'), variant: 'danger' });
       return;
     }
     setSavingLabelId(id);
@@ -111,7 +120,7 @@ export function PasskeysPage() {
         body: JSON.stringify({ label }),
       });
       setEditingId(null);
-      setNotice({ message: 'Label updated.', variant: 'success' });
+      setNotice({ message: __('Label updated.', 'ncdlabs-site-access-policies'), variant: 'success' });
       await load();
     } catch (e) {
       setNotice({ message: (e as Error).message, variant: 'danger' });
@@ -127,7 +136,7 @@ export function PasskeysPage() {
       await api(revokeTarget.path, { method: 'POST' });
       setEditingId(null);
       await load();
-      setNotice({ message: 'Passkey revoked.', variant: 'success' });
+      setNotice({ message: __('Passkey revoked.', 'ncdlabs-site-access-policies'), variant: 'success' });
       setRevokeTarget(null);
     } catch (e) {
       setNotice({ message: (e as Error).message, variant: 'danger' });
@@ -143,7 +152,9 @@ export function PasskeysPage() {
     if (name) {
       return name;
     }
-    return row.wp_user_id != null ? `User #${String(row.wp_user_id)}` : '—';
+      return row.wp_user_id != null
+        ? sprintf(__('User #%s', 'ncdlabs-site-access-policies'), String(row.wp_user_id))
+        : '—';
   };
 
   return (
@@ -199,7 +210,7 @@ export function PasskeysPage() {
                         <input
                           type="text"
                           value={draft}
-                          aria-label={`Label for passkey ${id}`}
+                          aria-label={sprintf(__('Label for passkey %s', 'ncdlabs-site-access-policies'), id)}
                           onChange={(e) => setLabelDrafts((prev) => ({ ...prev, [id]: e.target.value }))}
                           autoComplete="off"
                         />
@@ -222,8 +233,11 @@ export function PasskeysPage() {
                         onRevoke={() =>
                           setRevokeTarget({
                             path: `/passkeys/${r.id}/revoke`,
-                            title: 'Revoke passkey?',
-                            body: `The passkey “${currentLabel || draft}” will no longer be accepted.`,
+                            title: __('Revoke passkey?', 'ncdlabs-site-access-policies'),
+                            body: sprintf(
+                              __('The passkey “%s” will no longer be accepted.', 'ncdlabs-site-access-policies'),
+                              currentLabel || draft
+                            ),
                           })
                         }
                       />
@@ -237,7 +251,7 @@ export function PasskeysPage() {
       </div>
       <ConfirmDialog
         open={revokeTarget !== null}
-        title={revokeTarget?.title ?? 'Revoke passkey?'}
+        title={revokeTarget?.title ?? __('Revoke passkey?', 'ncdlabs-site-access-policies')}
         confirmLabel={__('Revoke passkey', 'ncdlabs-site-access-policies')}
         busy={busy}
         onConfirm={() => void confirmRevoke()}

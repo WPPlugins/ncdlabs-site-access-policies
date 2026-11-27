@@ -65,14 +65,14 @@ function extractCapabilitiesFromTree(node: AuthzNode): string[] {
 }
 
 const steps = [
-  'Select scope',
-  'Configure scope',
-  'Authentication',
-  'Authorization',
-  'Session',
-  'Behavior',
-  'Review',
-  'Test & activate',
+  { id: 'select-scope', label: __('Select scope', 'ncdlabs-site-access-policies') },
+  { id: 'configure-scope', label: __('Configure scope', 'ncdlabs-site-access-policies') },
+  { id: 'authentication', label: __('Authentication', 'ncdlabs-site-access-policies') },
+  { id: 'authorization', label: __('Authorization', 'ncdlabs-site-access-policies') },
+  { id: 'session', label: __('Session', 'ncdlabs-site-access-policies') },
+  { id: 'behavior', label: __('Behavior', 'ncdlabs-site-access-policies') },
+  { id: 'review', label: __('Review', 'ncdlabs-site-access-policies') },
+  { id: 'test-activate', label: __('Test & activate', 'ncdlabs-site-access-policies') },
 ] as const;
 
 const scopeTypes = [
@@ -121,7 +121,7 @@ export function PolicyWizardPage() {
   const navigate = useNavigate();
   const editing = Boolean(id && id !== 'new');
   const [step, setStep] = useState(0);
-  const [name, setName] = useState('Staging protection');
+  const [name, setName] = useState<string>(__('Staging protection', 'ncdlabs-site-access-policies'));
   const [scopeType, setScopeType] = useState('entire_site');
   const [scopeValue, setScopeValue] = useState('');
   const [methods, setMethods] = useState<string[]>(['password']);
@@ -138,7 +138,7 @@ export function PolicyWizardPage() {
   const [authMode, setAuthMode] = useState('any');
   const [passwordId, setPasswordId] = useState<number | null>(null);
   const [vaultPasswords, setVaultPasswords] = useState<VaultPassword[]>([]);
-  const [newPasswordName, setNewPasswordName] = useState('Policy password');
+  const [newPasswordName, setNewPasswordName] = useState<string>(__('Policy password', 'ncdlabs-site-access-policies'));
   const [newPasswordValue, setNewPasswordValue] = useState('');
   const [creatingPassword, setCreatingPassword] = useState(false);
   const [authzMode, setAuthzMode] = useState('selected');
@@ -381,7 +381,7 @@ export function PolicyWizardPage() {
     setCreatingPassword(true);
     try {
       const body: Record<string, unknown> = {
-        name: newPasswordName || 'Policy password',
+        name: newPasswordName || __('Policy password', 'ncdlabs-site-access-policies'),
         password: newPasswordValue,
       };
       if (editing && id) {
@@ -441,7 +441,7 @@ export function PolicyWizardPage() {
         hostname: window.location.hostname,
         path: '/',
         authentication_method: methods[0] || '',
-        wordpress_user: window.wpapmAdmin.user.id,
+        wordpress_user: window.wpapmAdmin?.user?.id ?? 0,
       }),
     });
     setSim(result);
@@ -449,14 +449,14 @@ export function PolicyWizardPage() {
 
   const applyCreateDefaults = () => {
     setStep(0);
-    setName('Staging protection');
+    setName(__('Staging protection', 'ncdlabs-site-access-policies'));
     setScopeType('entire_site');
     setScopeValue('');
     setMethods(['password']);
     setPublicAccess(false);
     setAuthMode('any');
     setPasswordId(null);
-    setNewPasswordName('Policy password');
+    setNewPasswordName(__('Policy password', 'ncdlabs-site-access-policies'));
     setNewPasswordValue('');
     setAuthzMode('allow_all');
     setWhoMatch('any');
@@ -596,12 +596,12 @@ export function PolicyWizardPage() {
   return (
     <>
       <PageHeader
-        title={editing ? 'Edit policy' : 'Policy wizard'}
+        title={editing ? __('Edit policy', 'ncdlabs-site-access-policies') : __('Policy wizard', 'ncdlabs-site-access-policies')}
         description={__('What is protected? How should people sign in? Who should have access? What happens afterward?', 'ncdlabs-site-access-policies')}
       />
 
       <ol className="wpapm-wizard-steps" aria-label={__('Policy wizard progress', 'ncdlabs-site-access-policies')}>
-        {steps.map((label, i) => {
+        {steps.map(({ id, label }, i) => {
           const active = i === step;
           const done = i < step;
           const pendingN = steps.length - step - 1;
@@ -614,7 +614,7 @@ export function PolicyWizardPage() {
               : undefined;
           return (
             <li
-              key={label}
+              key={id}
               className={active ? 'active' : done ? 'done' : undefined}
               aria-current={active ? 'step' : undefined}
               style={pendingStyle}
@@ -628,10 +628,10 @@ export function PolicyWizardPage() {
       <div className="wpapm-panel">
         {step === 0 && (
           <div className="wpapm-field">
-            <label>
-              Scope type <HelpTooltip>{__('Choose the requests this policy applies to.', 'ncdlabs-site-access-policies')}</HelpTooltip>
+            <label htmlFor="wpapm-policy-scope-type">
+              {__('Scope type', 'ncdlabs-site-access-policies')} <HelpTooltip>{__('Choose the requests this policy applies to.', 'ncdlabs-site-access-policies')}</HelpTooltip>
             </label>
-            <select value={scopeType} onChange={(e) => setScopeType(e.target.value)}>
+            <select id="wpapm-policy-scope-type" value={scopeType} onChange={(e) => setScopeType(e.target.value)}>
               {scopeTypes.map((s) => (
                 <option key={s.value} value={s.value}>
                   {s.label}
@@ -776,7 +776,9 @@ export function PolicyWizardPage() {
                       disabled={publicAccess || !available}
                       onChange={() => toggleMethod(m)}
                     />
-                    {m.replace('_', ' ')}
+                    {m === 'password'
+                      ? __('Password', 'ncdlabs-site-access-policies')
+                      : __('WordPress login', 'ncdlabs-site-access-policies')}
                   </label>
                 );
               })}
@@ -784,8 +786,8 @@ export function PolicyWizardPage() {
             <FieldError id="wpapm-policy-methods-error">{fieldErrors.methods}</FieldError>
             </fieldset>
             <div className="wpapm-field">
-              <label>{__('Combination', 'ncdlabs-site-access-policies')}</label>
-              <select value={authMode} onChange={(e) => setAuthMode(e.target.value)}>
+              <label htmlFor="wpapm-policy-auth-mode">{__('Combination', 'ncdlabs-site-access-policies')}</label>
+              <select id="wpapm-policy-auth-mode" value={authMode} onChange={(e) => setAuthMode(e.target.value)}>
                 <option value="any">{__('Any selected method', 'ncdlabs-site-access-policies')}</option>
                 <option value="all">{__('All selected methods', 'ncdlabs-site-access-policies')}</option>
               </select>
@@ -908,8 +910,9 @@ export function PolicyWizardPage() {
             {!publicAccess && (
               <>
                 <div className="wpapm-field">
-                  <label>{__('Authorization style', 'ncdlabs-site-access-policies')}</label>
+                  <label htmlFor="wpapm-policy-authz-style">{__('Authorization style', 'ncdlabs-site-access-policies')}</label>
               <select
+                id="wpapm-policy-authz-style"
                 value={authzAdvanced ? 'advanced' : 'simple'}
                 onChange={(e) => {
                   const advanced = e.target.value === 'advanced';
@@ -926,8 +929,9 @@ export function PolicyWizardPage() {
             {!authzAdvanced ? (
               <>
                 <div className="wpapm-field">
-                  <label>{__('Who may access', 'ncdlabs-site-access-policies')}</label>
+                  <label htmlFor="wpapm-policy-authz-mode">{__('Who may access', 'ncdlabs-site-access-policies')}</label>
                   <select
+                    id="wpapm-policy-authz-mode"
                     value={authzMode}
                     onChange={(e) => {
                       setAuthzMode(e.target.value);
@@ -971,8 +975,9 @@ export function PolicyWizardPage() {
                       }}
                     />
                     <div className="wpapm-field">
-                      <label>{__('Capabilities (comma-separated)', 'ncdlabs-site-access-policies')}</label>
+                      <label htmlFor="wpapm-policy-capabilities">{__('Capabilities (comma-separated)', 'ncdlabs-site-access-policies')}</label>
                       <input
+                        id="wpapm-policy-capabilities"
                         value={capabilities}
                         onChange={(e) => {
                           setCapabilities(e.target.value);
@@ -1053,8 +1058,9 @@ export function PolicyWizardPage() {
               {__('Observe only', 'ncdlabs-site-access-policies')}
             </label>
             <div className="wpapm-field">
-              <label>{__('Status', 'ncdlabs-site-access-policies')}</label>
+              <label htmlFor="wpapm-policy-status">{__('Status', 'ncdlabs-site-access-policies')}</label>
               <select
+                id="wpapm-policy-status"
                 value={status}
                 onChange={(e) => {
                   setStatus(e.target.value);

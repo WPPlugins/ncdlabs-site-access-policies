@@ -1,3 +1,5 @@
+import { __ } from '../../lib/i18n';
+
 export type CheckboxOption = {
   value: string;
   title: string;
@@ -27,8 +29,8 @@ export function CheckboxMultiSelect({
   onChange,
   loading = false,
   error = '',
-  emptyMessage = 'No options available.',
-  loadingMessage = 'Loading…',
+  emptyMessage = __('No options available.', 'ncdlabs-site-access-policies'),
+  loadingMessage = __('Loading…', 'ncdlabs-site-access-policies'),
   hint,
   labelHidden = false,
 }: Props) {

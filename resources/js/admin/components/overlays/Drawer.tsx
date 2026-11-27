@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useId, useRef, type ReactNode } from 'react';
 import { __ } from '../../lib/i18n';
+import { useFocusTrap } from './useFocusTrap';
 
 type Props = {
   open: boolean;
@@ -13,25 +14,7 @@ type Props = {
 export function Drawer({ open, title, children, footer, size = 'md', onClose }: Props) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
-  const previousFocus = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-    previousFocus.current = document.activeElement as HTMLElement | null;
-    panelRef.current?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      previousFocus.current?.focus?.();
-    };
-  }, [open, onClose]);
+  useFocusTrap(panelRef, open, onClose);
 
   if (!open) {
     return null;

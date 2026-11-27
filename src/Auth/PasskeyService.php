@@ -249,7 +249,7 @@ final class PasskeyService
         global $wpdb;
         $now = current_time('mysql', true);
         $uuid = wp_generate_uuid4();
-        $wpdb->insert(
+        if ($wpdb->insert(
             TableNames::passkeys(),
             [
                 'uuid' => $uuid,
@@ -267,7 +267,9 @@ final class PasskeyService
                 'updated_at' => $now,
             ],
             ['%s', '%s', '%s', '%s', '%d', '%s', '%s', '%d', '%d', '%d', '%s', '%s', '%s']
-        );
+        ) === false) {
+            throw new \RuntimeException(__('Could not save the passkey credential.', 'ncdlabs-site-access-policies'));
+        }
 
         return [
             'id' => (int) $wpdb->insert_id,
@@ -402,7 +404,10 @@ final class PasskeyService
                 'wp_user_id' => $row['wp_user_id'] !== null ? (int) $row['wp_user_id'] : null,
                 'policy_id' => isset($stored['policy_id']) ? (int) $stored['policy_id'] : null,
             ];
-        } catch (\Throwable) {
+        } catch (\Throwable $error) {
+            if (defined('WP_DEBUG') && WP_DEBUG) {
+                error_log('[WPAPM] Passkey assertion verification failed (' . get_class($error) . ').');
+            }
             return null;
         }
     }
@@ -411,13 +416,15 @@ final class PasskeyService
     {
         $this->assertPro();
         global $wpdb;
-        $wpdb->update(
+        if ($wpdb->update(
             TableNames::passkeys(),
             ['status' => 'revoked', 'updated_at' => current_time('mysql', true)],
             ['id' => $id],
             ['%s', '%s'],
             ['%d']
-        );
+        ) === false) {
+            throw new \RuntimeException(__('Could not update the passkey credential.', 'ncdlabs-site-access-policies'));
+        }
         do_action('wpapm_passkey_revoked', $id);
     }
 

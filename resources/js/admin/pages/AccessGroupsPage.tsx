@@ -10,7 +10,7 @@ import { hasFeature } from '../lib/features';
 import { NoticeAlert, type Notice } from './shared/notice';
 import { FieldError } from '../components/ui/FieldError';
 import { fieldClassName, hasFieldErrors, requiredText, type FieldErrors } from '../lib/formValidation';
-import { __ } from '../lib/i18n';
+import { __, sprintf } from '../lib/i18n';
 
 export function AccessGroupsPage() {
   const unlocked = hasFeature('access_groups');
@@ -21,7 +21,13 @@ export function AccessGroupsPage() {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
-  const load = () => api<Array<Record<string, unknown>>>('/access-groups').then(setRows);
+  const load = async () => {
+    try {
+      setRows(await api<Array<Record<string, unknown>>>('/access-groups'));
+    } catch (e) {
+      setNotice({ message: (e as Error).message, variant: 'danger' });
+    }
+  };
   useEffect(() => {
     if (unlocked) void load();
   }, [unlocked]);
@@ -81,7 +87,7 @@ export function AccessGroupsPage() {
         {members.map((member, index) => (
           <div className="wpapm-actions wpapm-access-group-member" key={index}>
             <select
-              aria-label={`Member ${index + 1} type`}
+              aria-label={sprintf(__('Member %d type', 'ncdlabs-site-access-policies'), index + 1)}
               value={member.type}
               onChange={(e) =>
                 setMembers((current) =>
@@ -99,7 +105,7 @@ export function AccessGroupsPage() {
             {member.type === 'user' ? (
               <UserSelect
                 id={`wpapm-group-member-user-${index}`}
-                aria-label={`Member ${index + 1} user`}
+                aria-label={sprintf(__('Member %d user', 'ncdlabs-site-access-policies'), index + 1)}
                 value={member.value}
                 onChange={(userId) =>
                   setMembers((current) =>
@@ -113,7 +119,7 @@ export function AccessGroupsPage() {
             {member.type === 'role' ? (
               <RoleSelect
                 id={`wpapm-group-member-role-${index}`}
-                aria-label={`Member ${index + 1} role`}
+                aria-label={sprintf(__('Member %d role', 'ncdlabs-site-access-policies'), index + 1)}
                 value={member.value}
                 onChange={(role) =>
                   setMembers((current) =>
@@ -127,7 +133,7 @@ export function AccessGroupsPage() {
             {member.type === 'capability' || member.type === 'email_domain' ? (
               <input
                 value={member.value}
-                aria-label={`Member ${index + 1} value`}
+                aria-label={sprintf(__('Member %d value', 'ncdlabs-site-access-policies'), index + 1)}
                 placeholder={member.type === 'email_domain' ? 'example.com' : 'edit_posts'}
                 onChange={(e) =>
                   setMembers((current) =>

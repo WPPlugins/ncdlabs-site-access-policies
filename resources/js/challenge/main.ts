@@ -74,17 +74,21 @@ function boot(): void {
         (err as HTMLElement).style.display = 'none';
       }
       const password = (document.getElementById('pw') as HTMLInputElement | null)?.value ?? '';
-      const res = await fetch(passwordAction, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': nonce },
-        body: JSON.stringify({ policy_id: policyId, password, return_url: returnUrl }),
-      });
-      const data = (await res.json().catch(() => ({}))) as { message?: string; partial?: boolean };
-      if (res.ok) {
-        finish(data);
-        return;
+      try {
+        const res = await fetch(passwordAction, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': nonce },
+          body: JSON.stringify({ policy_id: policyId, password, return_url: returnUrl }),
+        });
+        const data = (await res.json().catch(() => ({}))) as { message?: string; partial?: boolean };
+        if (res.ok) {
+          finish(data);
+          return;
+        }
+        showErr(data.message);
+      } catch {
+        showErr(authFailed);
       }
-      showErr(data.message);
     });
   }
 
@@ -171,17 +175,21 @@ function boot(): void {
         (err as HTMLElement).style.display = 'none';
       }
       const code = (document.getElementById('rc') as HTMLInputElement | null)?.value ?? '';
-      const res = await fetch(recoveryAction, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': nonce },
-        body: JSON.stringify({ code, return_url: returnUrl }),
-      });
-      const data = (await res.json().catch(() => ({}))) as { message?: string };
-      if (res.ok) {
-        location.href = returnUrl;
-        return;
+      try {
+        const res = await fetch(recoveryAction, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': nonce },
+          body: JSON.stringify({ code, return_url: returnUrl }),
+        });
+        const data = (await res.json().catch(() => ({}))) as { message?: string };
+        if (res.ok) {
+          location.href = returnUrl;
+          return;
+        }
+        showErr(data.message || recoveryFailed);
+      } catch {
+        showErr(recoveryFailed);
       }
-      showErr(data.message || recoveryFailed);
     });
   }
 }

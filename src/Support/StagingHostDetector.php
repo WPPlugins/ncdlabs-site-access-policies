@@ -16,9 +16,11 @@ final class StagingHostDetector
         $host = strtolower($host ?? RequestVars::server('HTTP_HOST'));
         $host = preg_replace('/:\d+$/', '', $host) ?? $host;
 
-        foreach (self::HINTS as $hint) {
-            if (str_contains($host, $hint)) {
-                return true;
+        foreach (explode('.', $host) as $label) {
+            foreach (self::HINTS as $hint) {
+                if (preg_match('/(?:^|[-_])' . preg_quote($hint, '/') . '(?:[0-9]+)?(?:[-_]|$)/', $label)) {
+                    return true;
+                }
             }
         }
 

@@ -42,26 +42,27 @@ final class Privacy
     public static function export(string $email, int $page = 1): array
     {
         $page = max(1, $page);
+        $offset = ($page - 1) * self::PAGE_SIZE;
         $user = get_user_by('email', $email);
         $userId = $user ? (int) $user->ID : 0;
 
         $groups = [
-            1 => static fn (): array => self::exportSessions($userId, $email),
-            2 => static fn (): array => self::exportPasskeys($userId),
-            3 => static fn (): array => self::exportAuthorizedUsers($userId),
-            4 => static fn (): array => self::exportAccessGroupMembers($userId, $email),
-            5 => static fn (): array => self::exportAudit($userId, $email),
+            self::exportSessions($userId, $email, $offset),
+            self::exportPasskeys($userId, $offset),
+            self::exportAuthorizedUsers($userId, $offset),
+            self::exportAccessGroupMembers($userId, $email, $offset),
+            self::exportAudit($userId, $email, $offset),
         ];
-
-        if (! isset($groups[$page])) {
-            return ['data' => [], 'done' => true];
+        $items = [];
+        $hasMore = false;
+        foreach ($groups as [$groupItems, $groupHasMore]) {
+            array_push($items, ...$groupItems);
+            $hasMore = $hasMore || $groupHasMore;
         }
-
-        $items = ($groups[$page])();
 
         return [
             'data' => $items,
-            'done' => $page >= count($groups),
+            'done' => ! $hasMore,
         ];
     }
 
@@ -128,25 +129,28 @@ final class Privacy
     }
 
     /**
-     * @return list<array<string, mixed>>
+     * @return array{list<array<string, mixed>>, bool} Export items and whether another page exists.
      */
-    private static function exportSessions(int $userId, string $email): array
+    private static function exportSessions(int $userId, string $email, int $offset): array
     {
         if ($userId <= 0) {
-            return [];
+            return [[], false];
         }
         global $wpdb;
         $table = TableNames::sessions();
         $rows = $wpdb->get_results(
             $wpdb->prepare(
-                'SELECT id, policy_id, session_type, auth_method, wp_user_id, ip_address, user_agent, created_at, expires_at FROM %i WHERE wp_user_id = %d LIMIT %d',
+                'SELECT id, policy_id, session_type, auth_method, wp_user_id, ip_address, user_agent, created_at, expires_at FROM %i WHERE wp_user_id = %d LIMIT %d OFFSET %d',
                 $table,
                 $userId,
-                self::PAGE_SIZE
+                self::PAGE_SIZE + 1,
+                $offset
             ),
             ARRAY_A
         ) ?: [];
 
+        $hasMore = count($rows) > self::PAGE_SIZE;
+        $rows = array_slice($rows, 0, self::PAGE_SIZE);
         $items = [];
         foreach ($rows as $row) {
             $items[] = [
@@ -167,29 +171,32 @@ final class Privacy
             ];
         }
 
-        return $items;
+        return [$items, $hasMore];
     }
 
     /**
-     * @return list<array<string, mixed>>
+     * @return array{list<array<string, mixed>>, bool} Export items and whether another page exists.
      */
-    private static function exportPasskeys(int $userId): array
+    private static function exportPasskeys(int $userId, int $offset): array
     {
         if ($userId <= 0) {
-            return [];
+            return [[], false];
         }
         global $wpdb;
         $table = TableNames::passkeys();
         $rows = $wpdb->get_results(
             $wpdb->prepare(
-                'SELECT id, wp_user_id, label, status, created_at FROM %i WHERE wp_user_id = %d LIMIT %d',
+                'SELECT id, wp_user_id, label, status, created_at FROM %i WHERE wp_user_id = %d LIMIT %d OFFSET %d',
                 $table,
                 $userId,
-                self::PAGE_SIZE
+                self::PAGE_SIZE + 1,
+                $offset
             ),
             ARRAY_A
         ) ?: [];
 
+        $hasMore = count($rows) > self::PAGE_SIZE;
+        $rows = array_slice($rows, 0, self::PAGE_SIZE);
         $items = [];
         foreach ($rows as $row) {
             $items[] = [
@@ -205,29 +212,32 @@ final class Privacy
             ];
         }
 
-        return $items;
+        return [$items, $hasMore];
     }
 
     /**
-     * @return list<array<string, mixed>>
+     * @return array{list<array<string, mixed>>, bool} Export items and whether another page exists.
      */
-    private static function exportAuthorizedUsers(int $userId): array
+    private static function exportAuthorizedUsers(int $userId, int $offset): array
     {
         if ($userId <= 0) {
-            return [];
+            return [[], false];
         }
         global $wpdb;
         $table = TableNames::authorizedUsers();
         $rows = $wpdb->get_results(
             $wpdb->prepare(
-                'SELECT id, policy_id, wp_user_id, created_at FROM %i WHERE wp_user_id = %d LIMIT %d',
+                'SELECT id, policy_id, wp_user_id, created_at FROM %i WHERE wp_user_id = %d LIMIT %d OFFSET %d',
                 $table,
                 $userId,
-                self::PAGE_SIZE
+                self::PAGE_SIZE + 1,
+                $offset
             ),
             ARRAY_A
         ) ?: [];
 
+        $hasMore = count($rows) > self::PAGE_SIZE;
+        $rows = array_slice($rows, 0, self::PAGE_SIZE);
         $items = [];
         foreach ($rows as $row) {
             $items[] = [
@@ -242,30 +252,33 @@ final class Privacy
             ];
         }
 
-        return $items;
+        return [$items, $hasMore];
     }
 
     /**
-     * @return list<array<string, mixed>>
+     * @return array{list<array<string, mixed>>, bool} Export items and whether another page exists.
      */
-    private static function exportAccessGroupMembers(int $userId, string $email): array
+    private static function exportAccessGroupMembers(int $userId, string $email, int $offset): array
     {
         global $wpdb;
         $table = TableNames::accessGroupMembers();
         $items = [];
+        $hasMore = false;
 
         if ($userId > 0) {
             $rows = $wpdb->get_results(
                 $wpdb->prepare(
-                    'SELECT id, group_id, member_type, member_value FROM %i WHERE member_type = %s AND member_value = %s LIMIT %d',
+                    'SELECT id, group_id, member_type, member_value FROM %i WHERE member_type = %s AND member_value = %s LIMIT %d OFFSET %d',
                     $table,
                     'user',
                     (string) $userId,
-                    self::PAGE_SIZE
+                    self::PAGE_SIZE + 1,
+                    $offset
                 ),
                 ARRAY_A
             ) ?: [];
-            foreach ($rows as $row) {
+            $hasMore = count($rows) > self::PAGE_SIZE;
+            foreach (array_slice($rows, 0, self::PAGE_SIZE) as $row) {
                 $items[] = self::memberItem($row);
             }
         }
@@ -273,20 +286,22 @@ final class Privacy
         if ($email !== '') {
             $rows = $wpdb->get_results(
                 $wpdb->prepare(
-                    'SELECT id, group_id, member_type, member_value FROM %i WHERE member_type = %s AND member_value = %s LIMIT %d',
+                    'SELECT id, group_id, member_type, member_value FROM %i WHERE member_type = %s AND member_value = %s LIMIT %d OFFSET %d',
                     $table,
                     'email',
                     strtolower($email),
-                    self::PAGE_SIZE
+                    self::PAGE_SIZE + 1,
+                    $offset
                 ),
                 ARRAY_A
             ) ?: [];
-            foreach ($rows as $row) {
+            $hasMore = $hasMore || count($rows) > self::PAGE_SIZE;
+            foreach (array_slice($rows, 0, self::PAGE_SIZE) as $row) {
                 $items[] = self::memberItem($row);
             }
         }
 
-        return $items;
+        return [$items, $hasMore];
     }
 
     /**
@@ -308,25 +323,28 @@ final class Privacy
     }
 
     /**
-     * @return list<array<string, mixed>>
+     * @return array{list<array<string, mixed>>, bool} Export items and whether another page exists.
      */
-    private static function exportAudit(int $userId, string $email): array
+    private static function exportAudit(int $userId, string $email, int $offset): array
     {
         global $wpdb;
         $table = TableNames::audit();
         $items = [];
+        $hasMore = false;
 
         if ($userId > 0) {
             $rows = $wpdb->get_results(
                 $wpdb->prepare(
-                    'SELECT id, event_type, policy_id, user_id, ip_address, user_agent, result, reason, created_at FROM %i WHERE user_id = %d ORDER BY id ASC LIMIT %d',
+                    'SELECT id, event_type, policy_id, user_id, ip_address, user_agent, result, reason, created_at FROM %i WHERE user_id = %d ORDER BY id ASC LIMIT %d OFFSET %d',
                     $table,
                     $userId,
-                    self::PAGE_SIZE
+                    self::PAGE_SIZE + 1,
+                    $offset
                 ),
                 ARRAY_A
             ) ?: [];
-            foreach ($rows as $row) {
+            $hasMore = count($rows) > self::PAGE_SIZE;
+            foreach (array_slice($rows, 0, self::PAGE_SIZE) as $row) {
                 $items[] = [
                     'group_id' => 'wpapm-audit',
                     'group_label' => __('Audit events', 'ncdlabs-site-access-policies'),
@@ -346,7 +364,7 @@ final class Privacy
             }
         }
 
-        return $items;
+        return [$items, $hasMore];
     }
 
     private static function eraseSessions(int $userId): bool

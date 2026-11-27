@@ -30,7 +30,9 @@ export function NotificationsPage() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   useEffect(() => {
-    api<Partial<typeof settings>>('/notifications').then((data) => setSettings((current) => ({ ...current, ...data })));
+    api<Partial<typeof settings>>('/notifications')
+      .then((data) => setSettings((current) => ({ ...current, ...data })))
+      .catch((e: Error) => setNotice({ message: e.message, variant: 'danger' }));
   }, []);
 
   const save = async () => {

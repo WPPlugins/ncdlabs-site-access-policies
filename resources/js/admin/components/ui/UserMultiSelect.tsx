@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../../lib/api';
 import { CheckboxMultiSelect } from './CheckboxMultiSelect';
+import { __ } from '../../lib/i18n';
 
 export type SiteUser = {
   id: number;
@@ -64,8 +65,8 @@ export function UserMultiSelect({ id, label, value, onChange, hint, validationEr
       onChange={(values) => onChange(values.map((v) => Number(v)).filter((n) => Number.isInteger(n) && n > 0))}
       loading={loading}
       error={validationError || error}
-      emptyMessage="No WordPress users found on this site."
-      loadingMessage="Loading users…"
+      emptyMessage={__('No WordPress users found on this site.', 'ncdlabs-site-access-policies')}
+      loadingMessage={__('Loading users…', 'ncdlabs-site-access-policies')}
       hint={hint}
     />
   );
@@ -106,12 +107,12 @@ export function UserSelect({ id, label, value, onChange, hint, 'aria-label': ari
   const control = (
     <select
       id={id}
-      aria-label={ariaLabel || label || 'User'}
+      aria-label={ariaLabel || label || __('User', 'ncdlabs-site-access-policies')}
       value={value}
       disabled={loading}
       onChange={(e) => onChange(e.target.value)}
     >
-      <option value="">{loading ? 'Loading users…' : 'Select a user…'}</option>
+      <option value="">{loading ? __('Loading users…', 'ncdlabs-site-access-policies') : __('Select a user…', 'ncdlabs-site-access-policies')}</option>
       {users.map((u) => (
         <option key={u.id} value={String(u.id)}>
           {u.display_name || u.login} (@{u.login})

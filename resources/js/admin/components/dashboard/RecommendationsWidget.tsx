@@ -4,7 +4,7 @@ import { Badge } from '../ui/StatusBadge';
 import { PepperMascot } from '../Pepper';
 import { pepperMessage } from '../../lib/pepper/messages';
 import type { DashboardRecommendation } from './types';
-import { __ } from '../../lib/i18n';
+import { __, _n, sprintf } from '../../lib/i18n';
 
 type Props = {
   recommendations: DashboardRecommendation[];
@@ -14,6 +14,7 @@ type Props = {
 export function RecommendationsWidget({ recommendations, elevate }: Props) {
   const navigate = useNavigate();
   const empty = pepperMessage('dashboard.recommendations.empty');
+  const visibleCount = Math.min(recommendations.length, 3);
 
   return (
     <section
@@ -26,10 +27,10 @@ export function RecommendationsWidget({ recommendations, elevate }: Props) {
           <h2 className="wpapm-section-title">{__('Security Recommendations', 'ncdlabs-site-access-policies')}</h2>
           <p className="wpapm-section-lead">
             {recommendations.length === 0
-              ? 'Nothing urgent right now.'
+              ? __('Nothing urgent right now.', 'ncdlabs-site-access-policies')
               : recommendations.length === 1
-                ? '1 item needs attention.'
-                : `${Math.min(recommendations.length, 3)} highest-priority items.`}
+                ? __('1 item needs attention.', 'ncdlabs-site-access-policies')
+                : sprintf(_n('%d highest-priority item.', '%d highest-priority items.', visibleCount, 'ncdlabs-site-access-policies'), visibleCount)}
           </p>
         </div>
         <Button variant="secondary" onClick={() => navigate('/diagnostics')}>
@@ -46,14 +47,13 @@ export function RecommendationsWidget({ recommendations, elevate }: Props) {
           </div>
         </div>
       ) : (
-        <div className="wpapm-dash-recs__grid" role="list">
+        <div className="wpapm-dash-recs__grid">
           {recommendations.slice(0, 3).map((rec) => {
             const href = rec.href ?? (rec.kind === 'critical_alert' ? `/alerts/${encodeURIComponent(rec.id)}` : '/diagnostics');
             return (
               <button
                 key={rec.id}
                 type="button"
-                role="listitem"
                 className="wpapm-card wpapm-card--interactive wpapm-alert-card"
                 onClick={() => navigate(href)}
               >
@@ -72,7 +72,7 @@ export function RecommendationsWidget({ recommendations, elevate }: Props) {
                 <p className="wpapm-alert-card__summary">{rec.summary}</p>
                 {rec.why ? <p className="wpapm-dash-rec-card__why">{rec.why}</p> : null}
                 {rec.policy_id ? (
-                  <p className="wpapm-alert-card__meta-line">Policy #{rec.policy_id}</p>
+                  <p className="wpapm-alert-card__meta-line">{sprintf(__('Policy #%d', 'ncdlabs-site-access-policies'), rec.policy_id)}</p>
                 ) : null}
                 <span className="wpapm-alert-card__cta">{__('Review & fix', 'ncdlabs-site-access-policies')}</span>
               </button>

@@ -725,6 +725,9 @@ final class CriticalAlertService
      */
     private function fixDiscourageIndexing(): array
     {
+        if ((string) get_option('blog_public', '1') !== '0') {
+            add_option('wpapm_previous_blog_public', (string) get_option('blog_public', '1'), '', false);
+        }
         update_option('blog_public', '0');
 
         return [

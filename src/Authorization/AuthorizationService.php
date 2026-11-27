@@ -229,23 +229,61 @@ final class AuthorizationService
         ];
 
         if ($existing) {
-            $wpdb->update($table, $data, ['wp_user_id' => $userId]);
+            if ($wpdb->update($table, $data, ['wp_user_id' => $userId], ['%s', '%d', '%s', '%s'], ['%d']) === false) {
+                throw new \RuntimeException(__('Could not authorize the WordPress user.', 'ncdlabs-site-access-policies'));
+            }
         } else {
-            $wpdb->insert($table, array_merge($data, [
+            if ($wpdb->insert($table, array_merge($data, [
                 'wp_user_id' => $userId,
                 'created_at' => $now,
-            ]));
+            ]), ['%s', '%d', '%s', '%s', '%d', '%s']) === false) {
+                throw new \RuntimeException(__('Could not authorize the WordPress user.', 'ncdlabs-site-access-policies'));
+            }
         }
+    }
+
+    /** @param list<int> $userIds */
+    public function authorizeUsers(array $userIds): int
+    {
+        $userIds = array_values(array_unique(array_filter(array_map('intval', $userIds), static fn (int $id): bool => $id > 0)));
+        if ($userIds === []) {
+            return 0;
+        }
+
+        global $wpdb;
+        $now = current_time('mysql', true);
+        $values = [];
+        $args = [TableNames::authorizedUsers()];
+        foreach ($userIds as $userId) {
+            $values[] = "(%d, 'authorized', 0, NULL, %s, %s)";
+            $args[] = $userId;
+            $args[] = $now;
+            $args[] = $now;
+        }
+
+        $sql = 'INSERT INTO %i (wp_user_id, status, explicitly_denied, expires_at, created_at, updated_at) VALUES '
+            . implode(', ', $values)
+            . ' ON DUPLICATE KEY UPDATE status = VALUES(status), explicitly_denied = 0, expires_at = NULL, updated_at = VALUES(updated_at)';
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Every interpolated fragment is a fixed placeholder tuple; all values and the table identifier are passed to prepare().
+        if ($wpdb->query($wpdb->prepare($sql, ...$args)) === false) {
+            throw new \RuntimeException(__('Could not authorize the selected WordPress users.', 'ncdlabs-site-access-policies'));
+        }
+
+        return count($userIds);
     }
 
     public function revokeUser(int $userId): void
     {
         global $wpdb;
-        $wpdb->update(
+        if ($wpdb->update(
             TableNames::authorizedUsers(),
             ['status' => 'revoked', 'updated_at' => current_time('mysql', true)],
-            ['wp_user_id' => $userId]
-        );
+            ['wp_user_id' => $userId],
+            ['%s', '%s'],
+            ['%d']
+        ) === false) {
+            throw new \RuntimeException(__('Could not revoke the WordPress user.', 'ncdlabs-site-access-policies'));
+        }
     }
 
     public function denyUser(int $userId): void
@@ -260,9 +298,13 @@ final class AuthorizationService
             'updated_at' => $now,
         ];
         if ($existing) {
-            $wpdb->update($table, $data, ['wp_user_id' => $userId]);
+            if ($wpdb->update($table, $data, ['wp_user_id' => $userId], ['%s', '%d', '%s'], ['%d']) === false) {
+                throw new \RuntimeException(__('Could not deny the WordPress user.', 'ncdlabs-site-access-policies'));
+            }
         } else {
-            $wpdb->insert($table, array_merge($data, ['wp_user_id' => $userId, 'created_at' => $now]));
+            if ($wpdb->insert($table, array_merge($data, ['wp_user_id' => $userId, 'created_at' => $now]), ['%s', '%d', '%s', '%d', '%s']) === false) {
+                throw new \RuntimeException(__('Could not deny the WordPress user.', 'ncdlabs-site-access-policies'));
+            }
         }
     }
 

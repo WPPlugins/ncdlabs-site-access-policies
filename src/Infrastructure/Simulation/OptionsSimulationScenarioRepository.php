@@ -26,11 +26,26 @@ final class OptionsSimulationScenarioRepository implements SimulationScenarioRep
         if (! is_array($raw)) {
             return [];
         }
+
+        // Scenarios can contain test emails and IP addresses. Keep them only as
+        // long as the site's configured audit retention window.
+        $retentionDays = max(1, (int) get_option('wpapm_audit_retention_days', 30));
+        $cutoff = time() - ($retentionDays * DAY_IN_SECONDS);
         $out = [];
+        $kept = [];
         foreach ($raw as $row) {
-            if (is_array($row) && ($row['id'] ?? '') !== '') {
-                $out[] = SimulationScenario::fromArray($row);
+            if (! is_array($row) || ($row['id'] ?? '') === '') {
+                continue;
             }
+            $updated = strtotime((string) ($row['updated_at'] ?? $row['created_at'] ?? ''));
+            if ($updated === false || $updated < $cutoff) {
+                continue;
+            }
+            $kept[] = $row;
+            $out[] = SimulationScenario::fromArray($row);
+        }
+        if (count($kept) !== count($raw)) {
+            $this->persist($out);
         }
 
         return $out;
@@ -86,7 +101,7 @@ final class OptionsSimulationScenarioRepository implements SimulationScenarioRep
         $now = gmdate('c');
         $scenario = new SimulationScenario(
             'sim_' . bin2hex(random_bytes(8)),
-            $name !== '' ? $name : 'Untitled scenario',
+            $name !== '' ? $name : __('Untitled scenario', 'ncdlabs-site-access-policies'),
             $request,
             $now,
             $now,

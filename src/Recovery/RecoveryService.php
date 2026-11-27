@@ -16,17 +16,25 @@ final class RecoveryService
         global $wpdb;
         $table = TableNames::recovery();
         $now = current_time('mysql', true);
+        $insertedIds = [];
 
         for ($i = 0; $i < $count; $i++) {
             $code = strtoupper(wp_generate_password(10, false, false));
             $codes[] = $code;
-            $wpdb->insert($table, [
+            $inserted = $wpdb->insert($table, [
                 'uuid' => wp_generate_uuid4(),
                 'recovery_type' => 'recovery_code',
                 'code_hash' => wp_hash_password($code),
                 'status' => 'enabled',
                 'created_at' => $now,
             ]);
+            if ($inserted === false) {
+                foreach ($insertedIds as $id) {
+                    $wpdb->delete($table, ['id' => $id], ['%d']);
+                }
+                throw new \RuntimeException(__('Could not generate recovery codes. No codes were saved.', 'ncdlabs-site-access-policies'));
+            }
+            $insertedIds[] = (int) $wpdb->insert_id;
         }
 
         return $codes;
@@ -36,7 +44,7 @@ final class RecoveryService
     {
         $token = bin2hex(random_bytes(24));
         global $wpdb;
-        $wpdb->insert(TableNames::recovery(), [
+        $inserted = $wpdb->insert(TableNames::recovery(), [
             'uuid' => wp_generate_uuid4(),
             'recovery_type' => 'break_glass',
             'token_hash' => hash('sha256', $token),
@@ -44,6 +52,9 @@ final class RecoveryService
             'metadata' => wp_json_encode(['label' => __('Break-glass recovery', 'ncdlabs-site-access-policies')]),
             'created_at' => current_time('mysql', true),
         ]);
+        if ($inserted === false) {
+            throw new \RuntimeException(__('Could not create a break-glass credential.', 'ncdlabs-site-access-policies'));
+        }
 
         return [
             'id' => (int) $wpdb->insert_id,
@@ -71,7 +82,9 @@ final class RecoveryService
             return false;
         }
 
-        $wpdb->update($table, ['status' => $status], ['id' => $id], ['%s'], ['%d']);
+        if ($wpdb->update($table, ['status' => $status], ['id' => $id], ['%s'], ['%d']) === false) {
+            throw new \RuntimeException(__('Could not update the break-glass credential.', 'ncdlabs-site-access-policies'));
+        }
 
         return true;
     }
@@ -89,12 +102,12 @@ final class RecoveryService
         );
         foreach ($rows ?: [] as $row) {
             if (wp_check_password($code, (string) $row['code_hash'])) {
-                $wpdb->update($table, [
+                $updated = $wpdb->update($table, [
                     'status' => 'used',
                     'used_at' => current_time('mysql', true),
-                ], ['id' => (int) $row['id']]);
+                ], ['id' => (int) $row['id'], 'status' => 'enabled'], ['%s', '%s'], ['%d', '%s']);
 
-                return true;
+                return $updated === 1;
             }
         }
 
@@ -121,12 +134,12 @@ final class RecoveryService
             return false;
         }
 
-        $wpdb->update($table, [
+        $updated = $wpdb->update($table, [
             'status' => 'used',
             'used_at' => current_time('mysql', true),
-        ], ['id' => (int) $row['id']]);
+        ], ['id' => (int) $row['id'], 'status' => 'enabled'], ['%s', '%s'], ['%d', '%s']);
 
-        return true;
+        return $updated === 1;
     }
 
     public function list(): array

@@ -111,11 +111,12 @@ final class ChallengeRenderer
             'recoveryFailed' => __('Recovery failed', 'ncdlabs-site-access-policies'),
         ]);
 
-        echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Core returns escaped language attributes.
+        echo '<!DOCTYPE html><html ' . get_language_attributes() . '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
         echo '<meta name="robots" content="noindex,nofollow">';
         echo '<title>' . esc_html($title) . '</title>';
         wp_print_styles([self::STYLE_HANDLE]);
-        echo '</head><body class="wpapm-challenge"><div class="card" role="main">';
+        echo '</head><body class="wpapm-challenge"><main class="card">';
         $pepper = WPAPM_PLUGIN_URL . 'resources/images/pepper/pose-03-confident.png';
         echo '<div class="pepper"><img src="' . esc_url($pepper) . '" width="72" height="72" alt="" aria-hidden="true"></div>';
         echo '<h1>' . esc_html($title) . '</h1>';
@@ -146,7 +147,7 @@ final class ChallengeRenderer
             echo '<p class="footer">' . esc_html($support) . '</p>';
         }
         echo '<p class="footer">' . esc_html($footer) . '</p>';
-        echo '</div>';
+        echo '</main>';
         wp_print_scripts([self::SCRIPT_HANDLE]);
         echo '</body></html>';
         exit;

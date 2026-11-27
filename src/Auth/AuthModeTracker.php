@@ -158,6 +158,9 @@ final class AuthModeTracker
 
     private function setCookie(string $token): void
     {
+        if (headers_sent()) {
+            throw new \RuntimeException(__('Could not establish the authentication session because response headers were already sent.', 'ncdlabs-site-access-policies'));
+        }
         $secure = is_ssl() || str_starts_with((string) home_url(), 'https://');
         setcookie(self::COOKIE, $token, [
             'expires' => time() + self::TTL,

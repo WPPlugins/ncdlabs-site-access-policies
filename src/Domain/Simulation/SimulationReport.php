@@ -21,6 +21,7 @@ final readonly class SimulationReport
      * @param list<array<string, mixed>> $policiesEvaluated
      * @param array<string, mixed> $diagnostics
      * @param array<string, mixed> $performance
+     * @param list<string> $authenticationMethods
      */
     public function __construct(
         public string $outcome,
@@ -41,6 +42,7 @@ final readonly class SimulationReport
         public ?EvaluationTrace $trace = null,
         public string $explanation = '',
         public ?string $traceId = null,
+        public array $authenticationMethods = [],
     ) {
     }
 
@@ -64,6 +66,7 @@ final readonly class SimulationReport
             'authentication' => [
                 'required' => $this->authenticationRequired,
                 'satisfied' => $this->authenticationSatisfied,
+                'methods' => $this->authenticationMethods,
             ],
             'authorization' => [
                 'allowed' => $this->authorizationAllowed,

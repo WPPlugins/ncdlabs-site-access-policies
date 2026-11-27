@@ -15,6 +15,8 @@ final class PathPattern
     /** @var array<string, self> */
     private static array $cache = [];
 
+    private const MAX_CACHE_ENTRIES = 256;
+
     private function __construct(
         private readonly string $pattern,
         private readonly string $normalizedPattern,
@@ -28,6 +30,10 @@ final class PathPattern
         $key = 'p:' . $pattern;
         if (isset(self::$cache[$key])) {
             return self::$cache[$key];
+        }
+
+        if (count(self::$cache) >= self::MAX_CACHE_ENTRIES) {
+            array_shift(self::$cache);
         }
 
         $normalized = RequestPath::normalize(str_replace('*', '__WILDCARD__', $pattern));

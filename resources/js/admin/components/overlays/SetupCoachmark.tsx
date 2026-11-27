@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '../ui/Button';
 import { __ } from '../../lib/i18n';
+import { useFocusTrap } from './useFocusTrap';
 
 export type CoachmarkStep = 'nav-settings' | 'setup-rerun';
 
@@ -36,7 +37,9 @@ type Rect = { top: number; left: number; width: number; height: number };
 
 export function SetupCoachmark({ step, onDismiss }: Props) {
   const [rect, setRect] = useState<Rect | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const copy = COPY[step];
+  useFocusTrap(dialogRef, true, onDismiss);
 
   useLayoutEffect(() => {
     let cancelled = false;
@@ -55,7 +58,9 @@ export function SetupCoachmark({ step, onDismiss }: Props) {
         }
         return;
       }
-      el.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+      const reducedMotion = typeof window.matchMedia === 'function'
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
       const r = el.getBoundingClientRect();
       const pad = 6;
       setRect({
@@ -85,16 +90,6 @@ export function SetupCoachmark({ step, onDismiss }: Props) {
     return () => el.classList.remove('wpapm-coachmark-target');
   }, [step]);
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onDismiss();
-      }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onDismiss]);
-
   const tipStyle =
     rect == null
       ? undefined
@@ -104,7 +99,7 @@ export function SetupCoachmark({ step, onDismiss }: Props) {
         } as const);
 
   return (
-    <div className="wpapm-coachmark" role="dialog" aria-modal="true" aria-label={copy.title}>
+    <div ref={dialogRef} className="wpapm-coachmark" role="dialog" aria-modal="true" aria-label={copy.title} tabIndex={-1}>
       {rect ? (
         <div
           className="wpapm-coachmark__spotlight"

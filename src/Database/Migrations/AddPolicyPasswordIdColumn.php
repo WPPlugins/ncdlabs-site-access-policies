@@ -44,18 +44,19 @@ final class AddPolicyPasswordIdColumn implements Migration
             ARRAY_A
         );
 
+        $assignedPolicyIds = $wpdb->get_col($wpdb->prepare(
+            'SELECT id FROM %i WHERE password_id IS NOT NULL',
+            $policies
+        ));
+        $assignedPolicyIds = array_fill_keys(array_map('intval', $assignedPolicyIds ?: []), true);
+
         foreach ($legacy ?: [] as $row) {
             $passwordId = (int) $row['id'];
             $policyId = (int) $row['policy_id'];
             if ($passwordId <= 0 || $policyId <= 0) {
                 continue;
             }
-            $existing = $wpdb->get_var($wpdb->prepare(
-                'SELECT password_id FROM %i WHERE id = %d',
-                $policies,
-                $policyId
-            ));
-            if ($existing !== null && (int) $existing > 0) {
+            if (isset($assignedPolicyIds[$policyId])) {
                 continue;
             }
             $wpdb->update(
@@ -65,6 +66,7 @@ final class AddPolicyPasswordIdColumn implements Migration
                 ['%d'],
                 ['%d']
             );
+            $assignedPolicyIds[$policyId] = true;
         }
 
         // Clear legacy ownership column; association now lives on policies.

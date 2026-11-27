@@ -1,7 +1,7 @@
 import { Button } from '../ui/Button';
 import { EmptyState } from '../feedback/EmptyState';
 import type { ActivityItem } from './types';
-import { __ } from '../../lib/i18n';
+import { __, sprintf } from '../../lib/i18n';
 
 type Props = {
   items: ActivityItem[];
@@ -19,7 +19,7 @@ export function ActivityTimelineWidget({ items, onOpenAudit }: Props) {
           title={__('No Recent Activity', 'ncdlabs-site-access-policies')}
           pose="standingBy"
           compact
-          primaryAction={{ label: 'Open audit log', onClick: onOpenAudit }}
+          primaryAction={{ label: __('Open audit log', 'ncdlabs-site-access-policies'), onClick: onOpenAudit }}
         >
           {__('When policies change or someone authenticates, events appear here in plain language.', 'ncdlabs-site-access-policies')}
         </EmptyState>
@@ -28,7 +28,9 @@ export function ActivityTimelineWidget({ items, onOpenAudit }: Props) {
           <ol className="wpapm-dash-timeline">
             {items.map((item) => {
               const who =
-                item.user_login ?? (item.user_id != null ? `User #${item.user_id}` : 'System');
+                item.user_login ?? (item.user_id != null
+                  ? sprintf(__('User #%d', 'ncdlabs-site-access-policies'), item.user_id)
+                  : __('System', 'ncdlabs-site-access-policies'));
               return (
                 <li key={item.id} className="wpapm-dash-timeline__item">
                   <p className="wpapm-dash-timeline__label">{item.label}</p>

@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { __ } from '../../lib/i18n';
+import { useFocusTrap } from './useFocusTrap';
 
 export type CommandItem = {
   id: string;
@@ -21,6 +22,9 @@ export function CommandPalette({ open, onClose, commands }: Props) {
   const [active, setActive] = useState(0);
   const [wasOpen, setWasOpen] = useState(open);
   const navigate = useNavigate();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const listboxId = useId();
+  useFocusTrap(dialogRef, open, onClose);
 
   if (open !== wasOpen) {
     setWasOpen(open);
@@ -84,10 +88,15 @@ export function CommandPalette({ open, onClose, commands }: Props) {
   return (
     <>
       <div className="wpapm-backdrop" onClick={onClose} aria-hidden="true" />
-      <div className="wpapm-command-palette" role="dialog" aria-modal="true" aria-label={__('Command palette', 'ncdlabs-site-access-policies')}>
+      <div ref={dialogRef} className="wpapm-command-palette" role="dialog" aria-modal="true" aria-label={__('Command palette', 'ncdlabs-site-access-policies')} tabIndex={-1}>
         <input
           className="wpapm-command-palette__input"
-          autoFocus
+          role="combobox"
+          aria-label={__('Search commands', 'ncdlabs-site-access-policies')}
+          aria-autocomplete="list"
+          aria-expanded="true"
+          aria-controls={listboxId}
+          aria-activedescendant={filtered[active] ? `${listboxId}-option-${active}` : undefined}
           placeholder={__('Search commands…', 'ncdlabs-site-access-policies')}
           value={query}
           onChange={(e) => {
@@ -95,15 +104,15 @@ export function CommandPalette({ open, onClose, commands }: Props) {
             setActive(0);
           }}
         />
-        <div className="wpapm-command-palette__list" role="listbox">
+        <div id={listboxId} className="wpapm-command-palette__list" role="listbox" aria-label={__('Commands', 'ncdlabs-site-access-policies')}>
           {filtered.length === 0 ? (
             <p className="wpapm-field-hint" style={{ padding: 12 }}>
               {__('No matching commands.', 'ncdlabs-site-access-policies')}
             </p>
           ) : (
             groups.map((group) => (
-              <div key={group}>
-                <div className="wpapm-command-palette__group">{group}</div>
+              <div key={group} role="group" aria-label={group}>
+                <div className="wpapm-command-palette__group" aria-hidden="true">{group}</div>
                 {filtered
                   .filter((c) => c.group === group)
                   .map((item) => {
@@ -111,6 +120,7 @@ export function CommandPalette({ open, onClose, commands }: Props) {
                     return (
                       <button
                         key={item.id}
+                        id={`${listboxId}-option-${index}`}
                         type="button"
                         role="option"
                         aria-selected={index === active}

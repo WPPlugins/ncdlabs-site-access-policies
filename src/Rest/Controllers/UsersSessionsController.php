@@ -51,6 +51,28 @@ final class UsersSessionsController extends AbstractRestController
 
         return new WP_REST_Response(['ok' => true]);
     }
+    public function authorizeUsers(WP_REST_Request $request): WP_REST_Response
+    {
+        $params = $request->get_json_params() ?: [];
+        $incoming = $params['user_ids'] ?? null;
+        if (! is_array($incoming) || $incoming === [] || count($incoming) > 500) {
+            return new WP_REST_Response(['message' => __('Choose between 1 and 500 users.', 'ncdlabs-site-access-policies')], 400);
+        }
+        foreach ($incoming as $id) {
+            if ((! is_int($id) && (! is_string($id) || ! ctype_digit($id))) || (int) $id < 1) {
+                return new WP_REST_Response(['message' => __('The selected user list is invalid.', 'ncdlabs-site-access-policies')], 400);
+            }
+        }
+
+        $userIds = array_values(array_unique(array_map('intval', $incoming)));
+        $count = $this->container->get(AuthorizationService::class)->authorizeUsers($userIds);
+        $this->container->get(AuditService::class)->log('users_authorized_bulk', [
+            'result' => 'ok',
+            'metadata' => ['user_ids' => $userIds],
+        ]);
+
+        return new WP_REST_Response(['ok' => true, 'authorized' => $count]);
+    }
     public function revokeUser(WP_REST_Request $request): WP_REST_Response
     {
         $this->container->get(AuthorizationService::class)->revokeUser((int) $request['id']);

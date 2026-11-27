@@ -82,7 +82,9 @@ final class PolicyRepository implements PolicyListSource
         $table = TableNames::policies();
         $now = current_time('mysql', true);
         $payload = $this->prepareForDb($data, $now, true);
-        $wpdb->insert($table, $payload['data'], $payload['formats']);
+        if ($wpdb->insert($table, $payload['data'], $payload['formats']) === false) {
+            throw new \RuntimeException(__('Could not create the policy.', 'ncdlabs-site-access-policies'));
+        }
         $id = (int) $wpdb->insert_id;
         $policy = $this->find($id);
         if ($policy) {
@@ -109,7 +111,9 @@ final class PolicyRepository implements PolicyListSource
         $table = TableNames::policies();
         $now = current_time('mysql', true);
         $payload = $this->prepareForDb(array_merge($existing, $data), $now, false);
-        $wpdb->update($table, $payload['data'], ['id' => $id], $payload['formats'], ['%d']);
+        if ($wpdb->update($table, $payload['data'], ['id' => $id], $payload['formats'], ['%d']) === false) {
+            throw new \RuntimeException(__('Could not update the policy.', 'ncdlabs-site-access-policies'));
+        }
         $policy = $this->find($id);
         if ($policy) {
             $this->saveRevision($policy, (string) ($data['change_notes'] ?? 'Updated'));
@@ -141,13 +145,18 @@ final class PolicyRepository implements PolicyListSource
     {
         global $wpdb;
         $table = TableNames::policies();
+        $policiesById = [];
+        foreach ($this->all() as $policy) {
+            $policiesById[(int) $policy['id']] = $policy;
+        }
         $order = 0;
         foreach ($orderedIds as $id) {
-            $policy = $this->find((int) $id);
+            $id = (int) $id;
+            $policy = $policiesById[$id] ?? null;
             if (! $policy || ! empty($policy['is_default'])) {
                 continue;
             }
-            $wpdb->update($table, ['sort_order' => $order++], ['id' => (int) $id], ['%d'], ['%d']);
+            $wpdb->update($table, ['sort_order' => $order++], ['id' => $id], ['%d'], ['%d']);
         }
         $this->bustCache();
     }

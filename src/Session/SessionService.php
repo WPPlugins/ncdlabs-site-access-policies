@@ -60,7 +60,7 @@ final class SessionService
         }
 
         global $wpdb;
-        $wpdb->insert(TableNames::sessions(), [
+        $inserted = $wpdb->insert(TableNames::sessions(), [
             'token_hash' => $hash,
             'policy_id' => isset($data['policy_id']) ? (int) $data['policy_id'] : null,
             'session_type' => (string) ($data['session_type'] ?? 'credential'),
@@ -74,6 +74,9 @@ final class SessionService
             'expires_at' => gmdate('Y-m-d H:i:s', $expires),
             'idle_timeout' => $idle,
         ]);
+        if ($inserted === false) {
+            throw new \RuntimeException(__('Could not create an authentication session.', 'ncdlabs-site-access-policies'));
+        }
 
         $this->setCookie($token, $expires);
 
@@ -182,19 +185,23 @@ final class SessionService
     public function revoke(int $id): void
     {
         global $wpdb;
-        $wpdb->update(
+        if ($wpdb->update(
             TableNames::sessions(),
             ['revoked_at' => gmdate('Y-m-d H:i:s')],
             ['id' => $id],
             ['%s'],
             ['%d']
-        );
+        ) === false) {
+            throw new \RuntimeException(__('Could not revoke the session.', 'ncdlabs-site-access-policies'));
+        }
     }
 
     public function revokeAll(): void
     {
         global $wpdb;
-        $wpdb->query($wpdb->prepare('UPDATE %i SET revoked_at = UTC_TIMESTAMP() WHERE revoked_at IS NULL', TableNames::sessions()));
+        if ($wpdb->query($wpdb->prepare('UPDATE %i SET revoked_at = UTC_TIMESTAMP() WHERE revoked_at IS NULL', TableNames::sessions())) === false) {
+            throw new \RuntimeException(__('Could not revoke sessions.', 'ncdlabs-site-access-policies'));
+        }
         $this->clearCookie();
     }
 
@@ -209,13 +216,15 @@ final class SessionService
 
         global $wpdb;
         $table = TableNames::sessions();
-        $wpdb->query($wpdb->prepare(
+        if ($wpdb->query($wpdb->prepare(
             'UPDATE %i SET revoked_at = UTC_TIMESTAMP()
              WHERE revoked_at IS NULL AND credential_id = %s AND auth_method = %s',
             $table,
             $credentialId,
             $authMethod
-        ));
+        )) === false) {
+            throw new \RuntimeException(__('Could not revoke sessions for the credential.', 'ncdlabs-site-access-policies'));
+        }
 
         // Also drop the current browser cookie if it belongs to a matching (now revoked) session.
         $token = RequestVars::cookie(self::COOKIE);
@@ -240,6 +249,9 @@ final class SessionService
 
     private function setCookie(string $token, int $expires): void
     {
+        if (headers_sent()) {
+            throw new \RuntimeException(__('Could not establish the session because response headers were already sent.', 'ncdlabs-site-access-policies'));
+        }
         setcookie(self::COOKIE, $token, $this->cookieArgs($expires));
         $_COOKIE[self::COOKIE] = $token;
     }
@@ -254,11 +266,18 @@ final class SessionService
     {
         $ip = RequestVars::server('REMOTE_ADDR');
         $anonymize = (bool) get_option('wpapm_anonymize_ip', false);
-        if ($anonymize && str_contains($ip, '.')) {
-            $parts = explode('.', $ip);
-            $parts[3] = '0';
+        if ($anonymize) {
+            $packed = inet_pton($ip);
+            if ($packed === false) {
+                return '';
+            }
+            if (strlen($packed) === 4) {
+                $packed[3] = "\0";
+            } else {
+                $packed = substr($packed, 0, 8) . str_repeat("\0", 8);
+            }
 
-            return implode('.', $parts);
+            return inet_ntop($packed) ?: '';
         }
 
         return substr((string) $ip, 0, 45);

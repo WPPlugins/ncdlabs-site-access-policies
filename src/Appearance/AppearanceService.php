@@ -24,13 +24,13 @@ class AppearanceService
 
     public function listProfiles(): array
     {
-        return [['id' => 0, 'name' => 'Default', 'config' => $this->defaults()]];
+        return [['id' => 0, 'name' => __('Default', 'ncdlabs-site-access-policies'), 'config' => $this->defaults()]];
     }
 
     public function getProfile(int $id): array
     {
         if ($id <= 0) {
-            return ['id' => 0, 'name' => 'Default', 'config' => $this->defaults()];
+            return ['id' => 0, 'name' => __('Default', 'ncdlabs-site-access-policies'), 'config' => $this->defaults()];
         }
 
         foreach ($this->listProfiles() as $profile) {
@@ -39,7 +39,7 @@ class AppearanceService
             }
         }
 
-        return ['id' => 0, 'name' => 'Default', 'config' => $this->defaults()];
+        return ['id' => 0, 'name' => __('Default', 'ncdlabs-site-access-policies'), 'config' => $this->defaults()];
     }
 
     public function saveProfile(array $data): array

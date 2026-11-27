@@ -50,10 +50,7 @@ final class PolicySimulator
             'scope_match_reasoning' => $report->matchedPolicyId !== null
                 ? sprintf('First match: %s', $report->matchedPolicyName)
                 : 'No policy matched',
-            'authentication_requirement' => array_map(
-                static fn ($m) => is_object($m) && isset($m->value) ? $m->value : (string) $m,
-                [],
-            ),
+            'authentication_requirement' => $report->authenticationMethods,
             'authentication_result' => $authResult,
             'authorization_summary' => null,
             'authorization_result' => $report->authorizationAllowed ? 'allow' : ($report->authenticationRequired && ! $report->authenticationSatisfied ? 'n/a' : 'deny'),

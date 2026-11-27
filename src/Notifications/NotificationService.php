@@ -28,12 +28,15 @@ class NotificationService
         $basicEvents = ['lockout_threshold', 'recovery_used', 'administrator_lockout_risk'];
 
         if ($email && (in_array($event, $basicEvents, true) || ! empty($settings['email_all']))) {
-            wp_mail(
+            $sent = wp_mail(
                 $email,
                 /* translators: %s: value */
                 sprintf(__('[WPAPM] %s', 'ncdlabs-site-access-policies'), $event),
                 wp_json_encode($context, JSON_PRETTY_PRINT) ?: $event
             );
+            if (! $sent && defined('WP_DEBUG') && WP_DEBUG) {
+                error_log('[WPAPM] Notification email could not be sent.');
+            }
         }
 
         $this->dispatchPremiumChannels($event, $context, $settings);
@@ -77,7 +80,7 @@ class NotificationService
 
         $existing = $this->settings();
         $merged = array_merge($existing, $clean);
-        update_option('wpapm_notifications', $merged);
+        update_option('wpapm_notifications', $merged, false);
 
         return $merged;
     }

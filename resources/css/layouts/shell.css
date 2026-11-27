@@ -297,6 +297,10 @@ a.wpapm-nav__badge:focus-visible {
 
 .wpapm-mobile-nav-backdrop {
   display: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
 }
 
 .wpapm-nav-mobile-only {

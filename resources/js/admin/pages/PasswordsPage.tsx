@@ -11,7 +11,7 @@ import { ConfirmDialog } from '../components/overlays/ConfirmDialog';
 import { CheckboxMultiSelect } from '../components/ui/CheckboxMultiSelect';
 import { FieldError } from '../components/ui/FieldError';
 import { fieldClassName, hasFieldErrors, passwordError, requiredText, type FieldErrors } from '../lib/formValidation';
-import { __ } from '../lib/i18n';
+import { __, sprintf } from '../lib/i18n';
 
 type VaultPassword = {
   id: number;
@@ -290,7 +290,7 @@ export function PasswordsPage() {
                     {__('Rotate password', 'ncdlabs-site-access-policies')}
                   </h4>
                   <PasswordInput
-                    aria-label={`New password for ${r.name}`}
+                    aria-label={sprintf(__('New password for %s', 'ncdlabs-site-access-policies'), r.name)}
                     value={rotationPasswords[id] || ''}
                     onChange={(e) => {
                       setRotationPasswords((current) => ({ ...current, [id]: e.target.value }));
@@ -312,7 +312,7 @@ export function PasswordsPage() {
                   </h4>
                   <input
                     type="date"
-                    aria-label={`Expiration for ${r.name}`}
+                    aria-label={sprintf(__('Expiration for %s', 'ncdlabs-site-access-policies'), r.name)}
                     value={expirations[id] || ''}
                     onChange={(e) =>
                       setExpirations((current) => ({ ...current, [id]: e.target.value }))

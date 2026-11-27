@@ -127,8 +127,22 @@ final class OptionsEvaluationTraceDiagnosticsApi implements EvaluationTraceDiagn
     private function stored(): array
     {
         $raw = get_option(self::TRACES_OPTION, []);
+        if (! is_array($raw)) {
+            return [];
+        }
 
-        return is_array($raw) ? array_values($raw) : [];
+        $days = max(1, (int) get_option('wpapm_audit_retention_days', 30));
+        $cutoffMs = (time() - ($days * DAY_IN_SECONDS)) * 1000;
+        $rows = array_values(array_filter($raw, static function ($row) use ($cutoffMs): bool {
+            return is_array($row)
+                && isset($row['completed_at_ms'])
+                && (float) $row['completed_at_ms'] >= $cutoffMs;
+        }));
+        if (count($rows) !== count($raw)) {
+            update_option(self::TRACES_OPTION, $rows, false);
+        }
+
+        return $rows;
     }
 
     /**

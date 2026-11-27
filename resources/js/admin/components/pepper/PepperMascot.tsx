@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { __, sprintf } from '../../lib/i18n';
 import {
   PEPPER_POSE_FILES,
   PEPPER_SIZE_PX,
@@ -49,7 +50,7 @@ export function PepperMascot({
         src={src}
         width={px}
         height={px}
-        alt={decorative ? '' : alt ?? `PePper, ${pose}`}
+        alt={decorative ? '' : alt ?? sprintf(__('PePper pose: %s', 'ncdlabs-site-access-policies'), pose)}
         aria-hidden={decorative ? true : undefined}
         loading={lazy ? 'lazy' : 'eager'}
         decoding="async"

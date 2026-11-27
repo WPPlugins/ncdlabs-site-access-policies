@@ -92,8 +92,13 @@ export function PoliciesPage() {
       ...ids.map((policyId) => byId.get(policyId)).filter((policy): policy is Policy => Boolean(policy)),
       ...defaultPolicies,
     ]);
-    await api('/policies/reorder', { method: 'POST', body: JSON.stringify({ ids }) });
-    load();
+    try {
+      await api('/policies/reorder', { method: 'POST', body: JSON.stringify({ ids }) });
+      load();
+    } catch (e) {
+      setActionError((e as Error).message || 'Unable to reorder policies.');
+      load();
+    }
   };
 
   const move = async (id: number, dir: -1 | 1) => {

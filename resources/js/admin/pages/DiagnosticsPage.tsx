@@ -9,6 +9,7 @@ import type { PepperPose } from '../components/pepper/poses';
 import { Button } from '../components/ui/Button';
 import { Badge, type BadgeTone } from '../components/ui/StatusBadge';
 import { __ } from '../lib/i18n';
+import { safeInternalPath } from '../lib/safeNavigation';
 
 type StatusTone = 'ok' | 'warn' | 'fail' | 'info';
 
@@ -398,7 +399,7 @@ export function DiagnosticsPage() {
             <p className="wpapm-status-card__detail">{check.detail}</p>
             {check.action && (check.tone === 'warn' || check.tone === 'fail') ? (
               <div className="wpapm-status-card__action">
-                <Button variant="link" size="compact" onClick={() => navigate(check.action!.href)}>
+                <Button variant="link" size="compact" onClick={() => { const path = safeInternalPath(check.action!.href); if (path) navigate(path); }}>
                   {check.action.label}
                 </Button>
               </div>
@@ -419,7 +420,7 @@ export function DiagnosticsPage() {
                   <p className="wpapm-status-row__label">{issue.message}</p>
                   {issue.meta ? <p className="wpapm-status-row__detail">{issue.meta}</p> : null}
                   {issue.href ? (
-                    <Button variant="link" size="compact" onClick={() => navigate(issue.href!)}>
+                    <Button variant="link" size="compact" onClick={() => { const path = safeInternalPath(issue.href); if (path) navigate(path); }}>
                       {issue.remediate_label}
                     </Button>
                   ) : null}
